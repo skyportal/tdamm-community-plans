@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/attribution.schema.json",
   "title": "Campaign Publication, Data Release, and Attribution Policy",
-  "description": "Public visibility, archive publication, DOI, and credit rules for coordinated campaigns.",
+  "description": "Open-science publication, proprietary-period, archive, DOI, and lifecycle credit rules aligned with the 4th TDAMM Workshop White Paper and Rubin ToO 2026.",
   "type": "object",
   "additionalProperties": false,
   "required": ["auto_publish", "data_release_policy"],
@@ -17,10 +17,17 @@
       "enum": [
         "immediate_public",
         "quicklook_immediate_reduced_24h",
+        "rubin_alerts_immediate_pixels_80h",
         "embargoed_then_public",
         "rehearsal_internal"
       ],
-      "description": "Policy governing when quick-look and reduced data products are linked to public campaign pages."
+      "description": "Policy governing when alerts, quick-look products, and pixel/reduced data become public."
+    },
+    "proprietary_period_hours": {
+      "type": "number",
+      "minimum": 0,
+      "default": 0,
+      "description": "Proprietary period in hours (0 = immediate public release per TDAMM Community Observing Plans finding; 80 = Rubin pixel embargo with immediate public alerts)."
     },
     "public_summary": {
       "type": "string",
@@ -31,7 +38,7 @@
       "type": "array",
       "uniqueItems": true,
       "default": [],
-      "description": "Target public archives where campaign products and DOIs will be registered.",
+      "description": "Target public archives and repositories where campaign products and DOIs will be registered.",
       "items": {
         "type": "string",
         "minLength": 1,
@@ -42,6 +49,22 @@
       "type": "boolean",
       "default": false,
       "description": "Whether final reduced campaign data products are expected to carry a persistent DOI."
+    },
+    "credit_roles": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "Lifecycle contributions recognized by the campaign credit policy (TDAMM Finding: strategy development, coordinated execution, data analysis/service, product citation).",
+      "items": {
+        "type": "string",
+        "enum": [
+          "strategy_design",
+          "trigger_advocate",
+          "facility_execution",
+          "broker_filtering",
+          "data_reduction_and_analysis",
+          "community_data_product_citation"
+        ]
+      }
     },
     "acknowledgment_templates": {
       "type": "object",

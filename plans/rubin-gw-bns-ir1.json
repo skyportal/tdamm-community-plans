@@ -1,0 +1,480 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-gw-bns-ir1",
+  "title": "Rubin Observatory IR1 Binary Neutron Star Merger ToO Strategy (Gold/Silver/Bronze)",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 2.1 Binary Neutron Star merger strategy for IGWN IR1. Implements Initial-only human-vetted alert filtering, chirp-mass and Omega_obs cuts, Gold/Silver/Bronze tier selection, 3x30 s multi-exposure depth (avoiding long single-exposure CCD artifacts and shallow IR1 templates), 30-minute intra-night asteroid rejection, and Rubin ToO Advisory Board escalation rules.",
+  "version": "2026.1.0",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 2.1",
+    "4th TDAMM Workshop White Paper (2026), Compact Binary Mergers Community Observing Plan"
+  ],
+  "contacts": [
+    {
+      "name": "Rubin TVS-MMA Working Group",
+      "role": "Science Case Lead",
+      "affiliation": "LSST Transients and Variable Stars Science Collaboration"
+    },
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "bns",
+    "alert_channels": ["gcn_kafka", "gracedb"],
+    "notice_stage": ["initial"],
+    "active_season_constraint": "during_gw_run",
+    "criteria": {
+      "area_metric": "observable_90",
+      "max_area_deg2": 1500,
+      "trim_to_area_deg2": 1500,
+      "min_observable_probability": 0.1,
+      "max_distance_mpc": null,
+      "max_far_hz": 1.6e-8,
+      "min_bns_nsbh_prob": 0.9,
+      "min_has_ns": 0.5,
+      "min_has_remnant": 0.1,
+      "chirp_mass_solar": {
+        "max": 2.3,
+        "min_probability": 0.9
+      },
+      "min_galactic_latitude_deg": 10,
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "tiers": [
+      {
+        "tier_id": "gold",
+        "title": "Gold BNS Localization (Omega_obs <= 100 deg^2)",
+        "max_area_deg2": 100,
+        "notes": "Night 0: 3 scans ugri (griz in bright time), 30 s; Nights 1-3: 1 scan giz, 3x30 s."
+      },
+      {
+        "tier_id": "silver",
+        "title": "Silver BNS Localization (100 < Omega_obs <= 500 deg^2)",
+        "min_area_deg2": 100,
+        "max_area_deg2": 500,
+        "notes": "Night 0: 2 scans gi, 30 s; Nights 1-3: 1 scan gi, 3x30 s."
+      },
+      {
+        "tier_id": "bronze",
+        "title": "Bronze BNS Localization (500 < Omega_obs <= 1500 deg^2)",
+        "min_area_deg2": 500,
+        "max_area_deg2": 1500,
+        "notes": "Nights 0-3: 1 scan gi, 30 s (~6.4 hr/night for 1500 deg^2)."
+      },
+      {
+        "tier_id": "very_large",
+        "title": "Very Large Skymap (Omega_obs > 1500 deg^2)",
+        "min_area_deg2": 1500,
+        "requires_advisory_board": true,
+        "notes": "Escalate to Rubin ToO Advisory Board for WFD survey prioritization over 3 nights."
+      }
+    ],
+    "broker_filters": ["boom:rubin-gw-kilonova"]
+  },
+  "objectives": {
+    "science_case": "bns_kilonova",
+    "summary": "Tile IR1 BNS localizations up to 1500 deg^2 across 4 nights in at least 2 filters with 30-min repeat separation to discover and photometrically classify kilonovae out to 225-300 Mpc.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "tier_id": "gold",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Gold Night 0 rapid 4-band discovery (~0.85 hr per scan x 3 scans)."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "gold",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 72,
+        "results_within_hours": 96,
+        "notes": "Gold Nights 1-3 deeper 3x30 s giz light-curve and color evolution."
+      },
+      {
+        "phase": "search",
+        "tier_id": "silver",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 12,
+        "results_within_hours": 24
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "silver",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 72,
+        "results_within_hours": 96
+      },
+      {
+        "phase": "search",
+        "tier_id": "bronze",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 12,
+        "results_within_hours": 24
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "bronze",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 72,
+        "results_within_hours": 96
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "hybrid",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": ["gcn_circular", "tns_astronote", "treasure_map", "across"],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Halt further observations immediately and issue community abort notice."
+      },
+      {
+        "condition": "skymap_updated",
+        "action": "retile_next_epoch",
+        "notes": "Update observing strategy for next scheduled epoch to tile the revised localization."
+      },
+      {
+        "condition": "classification_changed",
+        "action": "auto_start_and_escalate",
+        "notes": "If BBH reclassifies to BNS/NSBH during Chilean night, start automated strategy immediately while consulting ToO Advisory Board."
+      },
+      {
+        "condition": "localization_tier_changed",
+        "action": "switch_tier_next_epoch",
+        "notes": "Switch to updated Gold/Silver/Bronze strategy for the next scheduled epoch."
+      },
+      {
+        "condition": "exceptional_proximity_or_area",
+        "action": "auto_start_and_escalate",
+        "notes": "For Omega_obs < 20 deg^2 or D < 25 Mpc (where 30 s exposures may saturate), execute automated Gold Night 0 then escalate to Advisory Board."
+      },
+      {
+        "condition": "galactic_plane_overlap",
+        "action": "escalate_to_advisory_board",
+        "notes": "Gold/Silver BNS falling mostly inside |b| <= 10 deg requires Advisory Board review."
+      },
+      {
+        "condition": "very_large_skymap",
+        "action": "switch_to_wfd_reordering",
+        "notes": "For significant BNS with Omega_obs >> 1500 deg^2, coordinate WFD survey prioritization over 3 nights."
+      },
+      {
+        "condition": "counterpart_confirmed",
+        "action": "continue_modify_or_halt_by_board",
+        "notes": "Once a counterpart is unambiguously confirmed, ToO Advisory Board decides whether to continue, modify, or halt."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 2,
+      "hours_per_trigger": 25.6,
+      "annual_time_budget_hours": 51.2,
+      "evaluation_horizon_years": 10
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Use single-visit 30 s exposures on Nights 1-3 (4-filter griz for Gold, 3-filter giz for Silver) if multi-exposure 3x30 s is not possible in IR1.",
+        "science_impact": "Still recovers bright kilonovae out to ~400 Mpc with reduced faint-end depth."
+      },
+      {
+        "priority": 2,
+        "description": "Reduce Gold filters from 4 (ugri/griz) to 3 (ugi in dark time, giz in bright time/later epochs).",
+        "science_impact": "Preserves kilonova identification with slightly narrower SED leverage."
+      },
+      {
+        "priority": 3,
+        "description": "Raise minimum cumulative probability threshold from 10% up to at most 20%.",
+        "science_impact": "Saves time on poorly visible events without skipping high-significance triggers."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-gold-n0",
+      "title": "Rubin Gold Night 0 rapid 4-band scans",
+      "phase": "search",
+      "tiers": ["gold"],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin IR1 GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 720,
+      "cadence": {
+        "strategy": "explicit_epochs",
+        "epoch_offsets_hours": [1, 3, 5],
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 3
+      },
+      "expected_turnaround_hours": 4,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filters": "u,g,r,i",
+        "bright_time_filters": "g,r,i,z",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 3,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [0],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-gold-n123",
+      "title": "Rubin Gold Nights 1-3 deep 3x30 s giz monitoring",
+      "phase": "characterization",
+      "tiers": ["gold"],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin IR1 GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "strategy": "explicit_epochs",
+        "epoch_offsets_hours": [24, 48, 72],
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 3
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filters": "g,i,z",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 3,
+        "n_scans": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [1, 2, 3],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-silver-n0",
+      "title": "Rubin Silver Night 0 two-scan gi tiling",
+      "phase": "search",
+      "tiers": ["silver"],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin IR1 GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 720,
+      "cadence": {
+        "strategy": "explicit_epochs",
+        "epoch_offsets_hours": [1, 5],
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 2
+      },
+      "expected_turnaround_hours": 6,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 2,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 500,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [0],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-silver-n123",
+      "title": "Rubin Silver Nights 1-3 deep 3x30 s gi monitoring",
+      "phase": "characterization",
+      "tiers": ["silver"],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin IR1 GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "strategy": "explicit_epochs",
+        "epoch_offsets_hours": [24, 48, 72],
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 3
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 3,
+        "n_scans": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 500,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [1, 2, 3],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-bronze-n0",
+      "title": "Rubin Bronze Night 0 wide-area gi scan (<=1500 deg^2)",
+      "phase": "search",
+      "tiers": ["bronze"],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin IR1 GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 720,
+      "cadence": {
+        "strategy": "single",
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 1
+      },
+      "expected_turnaround_hours": 8,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 1500,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [0],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-bronze-n123",
+      "title": "Rubin Bronze Nights 1-3 gi monitoring (<=1500 deg^2)",
+      "phase": "characterization",
+      "tiers": ["bronze"],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin IR1 GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "strategy": "explicit_epochs",
+        "epoch_offsets_hours": [24, 48, 72],
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 3
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 1500,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [1, 2, 3],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Live Rubin Observatory IR1 BNS gravitational-wave ToO campaign (immediate public alerts; images released after 80 h embargo).",
+    "archive_targets": ["Rubin Science Platform", "Treasure Map", "TNS"],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

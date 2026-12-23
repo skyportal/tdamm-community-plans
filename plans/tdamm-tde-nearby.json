@@ -1,0 +1,340 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "tdamm-tde-nearby",
+  "title": "TDAMM Nearby Tidal Disruption Event (<65 Mpc) Pre-Peak & Multi-Year Plan",
+  "description": "Implements the 4th TDAMM Workshop White Paper Section 6.2 Community Observing Plan for nearby (<65 Mpc, z < 0.015) tidal disruption events. Captures pre-peak optical/spectroscopic/X-ray/radio rise within 24 hours, daily/logarithmic monitoring across weeks to months, and multi-year late-time QPE/outflow follow-up with immediate public data release.",
+  "version": "1.0.0",
+  "status": "draft",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "4th TDAMM Workshop White Paper (2026), Tidal Disruption Events Community Observing Plan (Table 8-10)"
+  ],
+  "contacts": [
+    {
+      "name": "TDAMM TDE Working Group",
+      "role": "Science Case Coordinator",
+      "affiliation": "NASA/NSF 4th TDAMM Workshop"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "tde",
+    "subclass": "nearby_tde",
+    "alert_channels": ["tns", "atel", "gcn_circular"],
+    "notice_stage": ["initial", "update"],
+    "criteria": {
+      "max_distance_mpc": 65,
+      "max_redshift": 0.015,
+      "require_broker_match": true
+    },
+    "broker_filters": ["boom:tde-nuclear-nearby"]
+  },
+  "objectives": {
+    "science_case": "tde_nearby",
+    "summary": "Secure pre-peak multiwavelength spectroscopy, X-ray timing, and radio first-look observations for TDEs within 65 Mpc, transitioning to logarithmic monitoring and late-time QPE/outflow tracking.",
+    "phase_objectives": [
+      {
+        "phase": "early_followup",
+        "min_facilities": 3,
+        "required_wavelengths": ["optical", "spectroscopy", "xray", "radio"],
+        "observe_within_hours": 24,
+        "results_within_hours": 48,
+        "notes": "T0 to 24 hr: confirm TDE classification, establish X-ray/optical baseline, and obtain radio first look."
+      },
+      {
+        "phase": "monitoring",
+        "min_facilities": 2,
+        "required_wavelengths": ["optical", "radio"],
+        "observe_within_hours": 168,
+        "results_within_hours": 240,
+        "notes": "T0+1 to 7 days and weeks-months logarithmic tracking of rise physics and outflow launch."
+      },
+      {
+        "phase": "late_time",
+        "min_facilities": 2,
+        "required_wavelengths": ["xray", "radio"],
+        "observe_within_hours": 8760,
+        "results_within_hours": 9000,
+        "notes": "T0 + ~1 yr to years: X-ray QPE timing and late-time radio outflow flaring."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "advisory_board_vetted",
+    "advisory_body": "TDAMM Trigger Advocate Committee",
+    "review_sla_hours": 12,
+    "communication_channels": ["tns_astronote", "atel", "gcn_circular", "tdamm_slack"],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "resource_budget": {
+      "expected_triggers_per_year": 0.1,
+      "hours_per_trigger": 20.0,
+      "annual_time_budget_hours": 2.0,
+      "evaluation_horizon_years": 5
+    }
+  },
+  "steps": [
+    {
+      "key": "lco-tde-early",
+      "title": "LCO 1m multi-band pre-peak optical photometry",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "wavelength_regime": "optical",
+        "program_hint": "LCO TDE Key Project"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 6,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "RAPID_RESPONSE",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 120,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "soar-tde-class",
+      "title": "SOAR Goodman rapid TDE classification spectrum",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "soar-ghts",
+        "instrument": "SOAR GHTS",
+        "wavelength_regime": "spectroscopy",
+        "program_hint": "AEON SOAR TDE"
+      },
+      "start_minute": 120,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 12,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 180,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "TIME_CRITICAL",
+        "instrument_type": "SOAR_GHTS_BLUECAM",
+        "instrument_mode": ["GHTS_B_400m1_2x2"],
+        "include_calibrations": true,
+        "exposure_time": 600,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "nicer-tde-early",
+      "title": "NICER early X-ray disk-formation baseline",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "wavelength_regime": "xray",
+        "program_hint": "NICER TDE ToO"
+      },
+      "start_minute": 180,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 18,
+      "counterpart": "confirmed",
+      "require_approval": true,
+      "approval_timeout_minutes": 180,
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Next Day",
+        "TargetCategory": "Active Galaxies and Quasars",
+        "ObservationTime": 6,
+        "ExpectedCountRate": 2.0,
+        "JustificationToO": "Pre-peak soft X-ray monitoring of a nearby (<65 Mpc) TDE to probe accretion disk formation.",
+        "JustificationExposure": "6 ks captures early soft X-ray turn-on and sub-day variability.",
+        "MonitoringProgram": "Y",
+        "MonitoringCriteria": "Daily 2 ks visits for 7 days, then logarithmic.",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "N",
+        "CoordinatedObservation": "Y",
+        "CoordinatingObservatory": "LCO, SOAR, VLA",
+        "CoordinatedObservationDescription": "4th TDAMM Workshop Nearby TDE Community Observing Plan.",
+        "UninterruptedObservation": "N"
+      }
+    },
+    {
+      "key": "vla-tde-firstlook",
+      "title": "VLA rapid radio first look for early outflow launch",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM TDE"
+      },
+      "start_minute": 240,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 24,
+      "counterpart": "confirmed",
+      "require_approval": true,
+      "approval_timeout_minutes": 240,
+      "auto_send": false,
+      "payload": {
+        "bands": ["C", "X", "Ku"],
+        "exposure_time_minutes": 45,
+        "urgency": "rapid_response",
+        "target_rms_ujy": 20,
+        "justification": "Establish earliest radio outflow constraint prior to optical peak."
+      }
+    },
+    {
+      "key": "lco-tde-daily",
+      "title": "LCO 1m daily-to-logarithmic optical light curve",
+      "phase": "monitoring",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "wavelength_regime": "optical",
+        "program_hint": "LCO TDE Key Project"
+      },
+      "start_minute": 1440,
+      "end_minute": 129600,
+      "cadence": {
+        "strategy": "logarithmic",
+        "delta_log_t_dex": 0.2,
+        "n_epochs": 15
+      },
+      "expected_turnaround_hours": 24,
+      "counterpart": "confirmed",
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "NORMAL",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 120,
+        "exposure_counts": 1,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.0
+      }
+    },
+    {
+      "key": "vla-tde-monitoring",
+      "title": "VLA multi-epoch outflow & jet evolution monitoring",
+      "phase": "monitoring",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM TDE"
+      },
+      "start_minute": 4320,
+      "end_minute": 259200,
+      "cadence": {
+        "strategy": "logarithmic",
+        "delta_log_t_dex": 0.3,
+        "n_epochs": 8
+      },
+      "expected_turnaround_hours": 72,
+      "counterpart": "confirmed",
+      "auto_send": false,
+      "payload": {
+        "bands": ["S", "C", "X", "Ku"],
+        "exposure_time_minutes": 60,
+        "urgency": "monitoring",
+        "target_rms_ujy": 15,
+        "justification": "Track self-absorbed synchrotron peak evolution across super-to-sub-Eddington transition."
+      }
+    },
+    {
+      "key": "nicer-tde-qpe",
+      "title": "NICER late-time high-cadence X-ray QPE search",
+      "phase": "late_time",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "wavelength_regime": "xray",
+        "program_hint": "NICER TDE Late-Time"
+      },
+      "start_minute": 259200,
+      "end_minute": 1051200,
+      "cadence": {
+        "strategy": "fixed_interval",
+        "interval_hours": 720,
+        "n_epochs": 6
+      },
+      "expected_turnaround_hours": 72,
+      "counterpart": "confirmed",
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Within a Week",
+        "TargetCategory": "Active Galaxies and Quasars",
+        "ObservationTime": 20,
+        "ExpectedCountRate": 0.5,
+        "JustificationToO": "Search for late-time quasi-periodic eruptions (QPEs) in a confirmed nearby TDE.",
+        "JustificationExposure": "20 ks per epoch provides high-cadence timing sensitivity to recurring X-ray flares.",
+        "MonitoringProgram": "Y",
+        "MonitoringCriteria": "Monthly 20 ks campaigns starting 6-12 months post-peak.",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "N",
+        "CoordinatedObservation": "N",
+        "UninterruptedObservation": "N"
+      }
+    },
+    {
+      "key": "vla-tde-late",
+      "title": "VLA late-time radio rebrightening & delayed-outflow check",
+      "phase": "late_time",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM TDE"
+      },
+      "start_minute": 259200,
+      "end_minute": 1051200,
+      "cadence": {
+        "strategy": "logarithmic",
+        "delta_log_t_dex": 0.3,
+        "n_epochs": 4
+      },
+      "expected_turnaround_hours": 120,
+      "counterpart": "confirmed",
+      "auto_send": false,
+      "payload": {
+        "bands": ["S", "C", "X"],
+        "exposure_time_minutes": 60,
+        "urgency": "monitoring",
+        "target_rms_ujy": 15,
+        "justification": "Detect delayed radio flares and late-time jet turn-on."
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "immediate_public",
+    "proprietary_period_hours": 0,
+    "public_summary": "Community observing campaign for a nearby (<65 Mpc) tidal disruption event with zero proprietary period.",
+    "archive_targets": ["NASA HEASARC", "NRAO Archive", "LCO Science Archive", "TNS", "Zenodo"],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

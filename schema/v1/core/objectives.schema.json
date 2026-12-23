@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/objectives.schema.json",
   "title": "Campaign Science Objectives and Responsiveness Constraints",
-  "description": "Per-plan, science-case-specific facility quorum (X facilities) and result-turnaround (Y hours/days) requirements.",
+  "description": "Per-plan, science-case-specific facility quorum (X facilities), wavelength diversity, and result-turnaround (Y hours/days) requirements.",
   "type": "object",
   "additionalProperties": false,
   "required": ["science_case", "phase_objectives"],
@@ -13,8 +13,25 @@
         "bns_kilonova",
         "nsbh_kilonova",
         "bbh_agn_flare",
+        "ssm_merger",
+        "lensed_bns",
         "grb_afterglow",
+        "grb_merger_long",
+        "grb_vhe",
+        "grb_polarized",
+        "grb_ultra_long",
+        "grb_lensed",
         "neutrino_counterpart",
+        "neutrino_ehe",
+        "neutrino_coincidence",
+        "tde_nearby",
+        "tde_jetted",
+        "xrb_outburst",
+        "nova_fast_or_recurrent",
+        "supernova_nearby_or_fbot",
+        "magnetar_flare_or_state_change",
+        "solar_system_pha",
+        "galactic_supernova",
         "rehearsal_drill",
         "custom"
       ],
@@ -29,7 +46,7 @@
     "phase_objectives": {
       "type": "array",
       "minItems": 1,
-      "maxItems": 10,
+      "maxItems": 12,
       "description": "Responsiveness and quorum constraints per observing phase. Different science cases set distinct (min_facilities, observe_within_hours, results_within_hours) targets.",
       "items": {
         "type": "object",
@@ -43,13 +60,40 @@
         "properties": {
           "phase": {
             "type": "string",
-            "enum": ["prompt", "search", "characterization"],
+            "enum": [
+              "prompt",
+              "search",
+              "early_followup",
+              "characterization",
+              "monitoring",
+              "late_time",
+              "state_transition"
+            ],
             "description": "Observing phase to which these constraints apply."
+          },
+          "tier_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$",
+            "description": "Optional trigger tier scope (e.g. 'gold', 'silver', 'bronze') if objectives vary by tier."
           },
           "min_facilities": {
             "type": "integer",
             "minimum": 1,
             "description": "Minimum number of distinct participating facilities (X) needed to observe during this phase."
+          },
+          "required_wavelengths": {
+            "type": "array",
+            "uniqueItems": true,
+            "description": "Optional electromagnetic/messenger regimes required to achieve full multiwavelength coverage in this phase.",
+            "items": {
+              "type": "string",
+              "enum": ["gamma", "vhe", "xray", "uv", "optical", "nir", "mir", "radio", "spectroscopy", "polarimetry", "astrometry", "neutrino"]
+            }
+          },
+          "require_strict_simultaneity": {
+            "type": "boolean",
+            "default": false,
+            "description": "Require strictly simultaneous multiwavelength observations (critical for XRB accretion-jet and nova shock campaigns)."
           },
           "observe_within_hours": {
             "type": "number",

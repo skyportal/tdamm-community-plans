@@ -1,0 +1,317 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "tdamm-grb-ulgrb-multifacility",
+  "title": "TDAMM & Rubin Ultra-Long / Multiply-Triggered GRB Multi-Facility Plan",
+  "description": "Coordinated multi-wavelength observing plan for ultra-long (T90 > 500 s) and multiply-triggered GRBs combining Rubin ToO 2026 Section 4.5 (Table 10) optical localization with 4th TDAMM Workshop White Paper Section 6.1 rapid optical, spectroscopic, X-ray, and logarithmic radio follow-up.",
+  "version": "1.0.0",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "4th TDAMM Workshop White Paper (2026), Gamma-Ray Bursts Community Observing Plan",
+    "Margutti et al. (2026), Rubin ToO Revised Strategy 2026, Section 4.5, Table 10"
+  ],
+  "contacts": [
+    {
+      "name": "TDAMM GRB Working Group",
+      "role": "Science Case Coordinator",
+      "affiliation": "NASA/NSF 4th TDAMM Workshop"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "ultra_long_grb",
+    "alert_channels": ["gcn_kafka", "gcn_circular"],
+    "notice_stage": ["initial", "update"],
+    "active_season_constraint": "always",
+    "criteria": {
+      "area_metric": "full_50",
+      "min_area_deg2": 1,
+      "max_area_deg2": 360,
+      "min_observable_probability": 0.5,
+      "duration_t90_sec": { "min": 500 },
+      "require_repeated_flaring": true,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0,
+      "observable_within_hours": 12
+    },
+    "broker_filters": ["boom:grb-afterglow-fast"]
+  },
+  "objectives": {
+    "science_case": "grb_ultra_long",
+    "summary": "Localize poorly localized ultra-long GRBs to sub-arcsecond precision within 24 hours, obtain early redshift spectroscopy and X-ray afterglow tracking, and follow multi-week logarithmic optical/radio evolution to separate collapsar, HeC-BH, and jetted-TDE progenitors.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 2,
+        "required_wavelengths": ["optical", "xray"],
+        "observe_within_hours": 24,
+        "results_within_hours": 36,
+        "notes": "Rubin wide-field tiling plus rapid LCO/NICER confirmation once counterpart is localized."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 2,
+        "required_wavelengths": ["spectroscopy", "radio"],
+        "observe_within_hours": 168,
+        "results_within_hours": 240,
+        "notes": "Redshift spectroscopy and early radio afterglow detection within 1 week."
+      },
+      {
+        "phase": "late_time",
+        "min_facilities": 1,
+        "required_wavelengths": ["radio"],
+        "observe_within_hours": 720,
+        "results_within_hours": 960,
+        "notes": "Logarithmic (delta log t = 0.3 dex) late-time radio afterglow monitoring."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "hybrid",
+    "advisory_body": "TDAMM Trigger Advocate Committee & Rubin ToO Advisory Board",
+    "review_sla_hours": 12,
+    "communication_channels": ["gcn_circular", "tns_astronote", "across"],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately"
+      },
+      {
+        "condition": "arcmin_localization_received",
+        "action": "abort_immediately",
+        "notes": "Abort Rubin wide-field tiling if SVOM/Einstein Probe delivers an arcminute X-ray localization and hand off to narrow-field steps."
+      },
+      {
+        "condition": "counterpart_confirmed",
+        "action": "continue_modify_or_halt_by_board",
+        "notes": "Halt wide-field search once optical afterglow is confirmed."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 1,
+      "hours_per_trigger": 2.0,
+      "annual_time_budget_hours": 2.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Drop g-band on Night 1 (retain r and z for afterglow color).",
+        "science_impact": "Reduces SED resolution while preserving optical color constraint."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-ulgrb-n01",
+      "title": "Rubin Night 0 (g,z,g) and Night 1 (g,r,z) afterglow tiling",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ULGRB ToO"
+      },
+      "start_minute": 30,
+      "end_minute": 1440,
+      "cadence": {
+        "strategy": "explicit_epochs",
+        "epoch_offsets_hours": [1, 24],
+        "min_visit_separation_minutes": 30,
+        "n_epochs": 2
+      },
+      "expected_turnaround_hours": 6,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "filter_sequence": ["g", "z", "g"],
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [0, 1]
+      }
+    },
+    {
+      "key": "lco-afterglow-phot",
+      "title": "LCO 1m Sinistro rapid afterglow decline monitoring",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "wavelength_regime": "optical",
+        "program_hint": "LCO GRB Key Project"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 4,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "RAPID_RESPONSE",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 180,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.8
+      }
+    },
+    {
+      "key": "nicer-xray-afterglow",
+      "title": "NICER early X-ray afterglow & variability monitoring",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "wavelength_regime": "xray",
+        "program_hint": "NICER GRB ToO"
+      },
+      "start_minute": 120,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 12,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 120,
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Next Day",
+        "TargetCategory": "Other",
+        "ObservationTime": 10,
+        "ExpectedCountRate": 1.0,
+        "JustificationToO": "Early X-ray light curve and spectral variability of a rare ultra-long GRB counterpart.",
+        "JustificationExposure": "10 ks tracks prolonged central-engine activity and flaring.",
+        "MonitoringProgram": "Y",
+        "MonitoringCriteria": "Daily 2 ks visits for 5 days.",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "N",
+        "CoordinatedObservation": "Y",
+        "CoordinatingObservatory": "Rubin, LCO, SOAR, VLA",
+        "CoordinatedObservationDescription": "TDAMM Community Observing Plan for ultra-long GRBs.",
+        "UninterruptedObservation": "N"
+      }
+    },
+    {
+      "key": "soar-redshift-spec",
+      "title": "SOAR Goodman rapid redshift & progenitor spectroscopy",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "soar-ghts",
+        "instrument": "SOAR GHTS",
+        "wavelength_regime": "spectroscopy",
+        "program_hint": "AEON SOAR GRB"
+      },
+      "start_minute": 1440,
+      "end_minute": 4320,
+      "expected_turnaround_hours": 18,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 120,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "TIME_CRITICAL",
+        "instrument_type": "SOAR_GHTS_REDCAM",
+        "instrument_mode": ["GHTS_R_400m1_2x2"],
+        "include_calibrations": true,
+        "exposure_time": 900,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "vla-early-radio",
+      "title": "VLA early broadband radio afterglow detection",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM GRB ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 10080,
+      "cadence": {
+        "strategy": "fixed_interval",
+        "interval_hours": 48,
+        "n_epochs": 3
+      },
+      "expected_turnaround_hours": 48,
+      "counterpart": "confirmed",
+      "require_approval": true,
+      "approval_timeout_minutes": 240,
+      "auto_send": false,
+      "payload": {
+        "bands": ["C", "X", "Ku"],
+        "exposure_time_minutes": 60,
+        "urgency": "time_critical",
+        "polarimetry": true,
+        "target_rms_ujy": 15,
+        "justification": "Early broadband radio localization and synchrotron self-absorption peak measurement."
+      }
+    },
+    {
+      "key": "vla-latetime-log",
+      "title": "VLA logarithmic late-time afterglow monitoring",
+      "phase": "late_time",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM GRB ToO"
+      },
+      "start_minute": 10080,
+      "end_minute": 259200,
+      "cadence": {
+        "strategy": "logarithmic",
+        "delta_log_t_dex": 0.3,
+        "n_epochs": 6
+      },
+      "expected_turnaround_hours": 120,
+      "counterpart": "confirmed",
+      "start_after": "vla-early-radio",
+      "auto_send": false,
+      "payload": {
+        "bands": ["S", "C", "X"],
+        "exposure_time_minutes": 60,
+        "urgency": "monitoring",
+        "target_rms_ujy": 10,
+        "justification": "Logarithmic (delta log t = 0.3 dex) late-time tracking of jet break and circumburst density."
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "immediate_public",
+    "proprietary_period_hours": 0,
+    "public_summary": "Open TDAMM multi-facility campaign for an ultra-long GRB across optical, spectroscopy, X-ray, and radio bands with zero proprietary period.",
+    "archive_targets": ["NASA HEASARC", "NRAO Archive", "LCO Science Archive", "Zenodo"],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

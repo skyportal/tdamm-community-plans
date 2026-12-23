@@ -1,0 +1,256 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "tdamm-xrb-outburst-simultaneous",
+  "title": "TDAMM Bright LMXRB Outburst Strictly Simultaneous Multiwavelength Plan",
+  "description": "Implements the 4th TDAMM Workshop White Paper Section 6.3 Community Observing Plan for exceptionally bright or predictable Low-Mass Black Hole X-ray Binary outbursts. Enforces strict multiwavelength simultaneity between NICER fast X-ray timing, VLA sub-array radio, and LCO optical photometry across rising hard-state and state-transition phases.",
+  "version": "1.0.0",
+  "status": "draft",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "4th TDAMM Workshop White Paper (2026), X-ray Binaries Community Observing Plan (Tables 11-12)"
+  ],
+  "contacts": [
+    {
+      "name": "TDAMM XRB Working Group",
+      "role": "Science Case Coordinator",
+      "affiliation": "NASA/NSF 4th TDAMM Workshop"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "xrb",
+    "subclass": "bright_lmxrb_outburst",
+    "alert_channels": ["gcn_kafka", "atel", "xbnews", "voevent"],
+    "notice_stage": ["initial", "update"],
+    "criteria": {
+      "max_galactic_latitude_deg": 15,
+      "require_multiwavelength_confirmation": ["xray", "optical"]
+    }
+  },
+  "objectives": {
+    "science_case": "xrb_outburst",
+    "summary": "Execute strictly simultaneous X-ray timing, optical, and sub-array radio observations across hard-state rise and jet-quenching state transitions.",
+    "phase_objectives": [
+      {
+        "phase": "early_followup",
+        "min_facilities": 3,
+        "required_wavelengths": ["xray", "radio", "optical"],
+        "require_strict_simultaneity": true,
+        "observe_within_hours": 48,
+        "results_within_hours": 72,
+        "notes": "Strictly simultaneous (<=15 min overlap) X-ray/radio/optical epoch during hard-state rise."
+      },
+      {
+        "phase": "state_transition",
+        "min_facilities": 2,
+        "required_wavelengths": ["xray", "radio"],
+        "require_strict_simultaneity": true,
+        "observe_within_hours": 336,
+        "results_within_hours": 384,
+        "notes": "Event-driven simultaneous X-ray timing and radio coverage of core-jet quenching and ejecta launch."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "advisory_board_vetted",
+    "advisory_body": "TDAMM Trigger Advocate Committee",
+    "review_sla_hours": 12,
+    "communication_channels": ["atel", "gcn_circular", "across", "tdamm_slack"],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "saturation_or_bright_limit",
+        "action": "adjust_exposure_or_subarray",
+        "notes": "For extreme outbursts (>10 Crab), switch X-ray detectors to bright-source modes and use radio sub-arraying."
+      },
+      {
+        "condition": "state_transition_detected",
+        "action": "escalate_to_advisory_board",
+        "notes": "Trigger state_transition simultaneous X-ray/radio block upon hard-to-soft transition indicator."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 1,
+      "hours_per_trigger": 15.0,
+      "annual_time_budget_hours": 15.0
+    }
+  },
+  "steps": [
+    {
+      "key": "nicer-xrb-rise",
+      "title": "NICER fast X-ray timing during hard-state rise",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "wavelength_regime": "xray",
+        "program_hint": "NICER XRB Outburst"
+      },
+      "start_minute": 360,
+      "end_minute": 2880,
+      "expected_turnaround_hours": 12,
+      "require_approval": true,
+      "approval_timeout_minutes": 180,
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Next Day",
+        "TargetCategory": "X-Ray Binaries",
+        "ObservationTime": 5,
+        "ExpectedCountRate": 500,
+        "JustificationToO": "Strictly simultaneous X-ray timing during hard-state rise of a bright LMXRB outburst.",
+        "JustificationExposure": "5 ks maps QPO frequency evolution and cross-correlation lags with radio/optical.",
+        "MonitoringProgram": "Y",
+        "MonitoringCriteria": "Daily 2 ks timing visits across rise.",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "Y",
+        "CoordinatedObservation": "Y",
+        "CoordinatingObservatory": "VLA, LCO",
+        "CoordinatedObservationDescription": "Strict simultaneity (+/- 15 min) with VLA and LCO.",
+        "UninterruptedObservation": "N"
+      }
+    },
+    {
+      "key": "vla-xrb-rise-sim",
+      "title": "VLA sub-array radio simultaneous with NICER",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM XRB"
+      },
+      "start_minute": 360,
+      "end_minute": 2880,
+      "simultaneous_with": "nicer-xrb-rise",
+      "simultaneity_tolerance_minutes": 15,
+      "expected_turnaround_hours": 24,
+      "require_approval": true,
+      "approval_timeout_minutes": 180,
+      "auto_send": false,
+      "payload": {
+        "bands": ["C", "X", "Ku"],
+        "exposure_time_minutes": 90,
+        "urgency": "time_critical",
+        "polarimetry": true,
+        "subarray_mode": true,
+        "justification": "Simultaneous multi-band radio core jet flux and spectral index during NICER timing block."
+      }
+    },
+    {
+      "key": "lco-xrb-rise-sim",
+      "title": "LCO 1m optical monitoring simultaneous with NICER/VLA",
+      "phase": "early_followup",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "wavelength_regime": "optical",
+        "program_hint": "LCO XRB Monitoring"
+      },
+      "start_minute": 360,
+      "end_minute": 2880,
+      "simultaneous_with": "nicer-xrb-rise",
+      "simultaneity_tolerance_minutes": 15,
+      "expected_turnaround_hours": 6,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "TIME_CRITICAL",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 30,
+        "exposure_counts": 5,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "nicer-xrb-trans",
+      "title": "NICER X-ray timing across state transition / ejecta launch",
+      "phase": "state_transition",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "wavelength_regime": "xray",
+        "program_hint": "NICER XRB State Transition"
+      },
+      "start_minute": 10080,
+      "end_minute": 43200,
+      "cadence": {
+        "strategy": "event_driven",
+        "n_epochs": 4
+      },
+      "expected_turnaround_hours": 24,
+      "require_approval": true,
+      "approval_timeout_minutes": 240,
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Next Day",
+        "TargetCategory": "X-Ray Binaries",
+        "ObservationTime": 6,
+        "ExpectedCountRate": 1000,
+        "JustificationToO": "Capture Type-B QPO onset and hard-to-soft state transition coincident with discrete radio jet ejection.",
+        "JustificationExposure": "6 ks resolves QPO transition timing.",
+        "MonitoringProgram": "N",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "Y",
+        "CoordinatedObservation": "Y",
+        "CoordinatingObservatory": "VLA",
+        "CoordinatedObservationDescription": "Simultaneous with VLA ejecta-launch monitoring.",
+        "UninterruptedObservation": "N"
+      }
+    },
+    {
+      "key": "vla-xrb-trans-sim",
+      "title": "VLA radio ejecta-launch monitoring simultaneous with NICER",
+      "phase": "state_transition",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "vla",
+        "instrument": "VLA",
+        "wavelength_regime": "radio",
+        "program_hint": "VLA TDAMM XRB"
+      },
+      "start_minute": 10080,
+      "end_minute": 43200,
+      "cadence": {
+        "strategy": "event_driven",
+        "n_epochs": 4
+      },
+      "simultaneous_with": "nicer-xrb-trans",
+      "simultaneity_tolerance_minutes": 15,
+      "expected_turnaround_hours": 48,
+      "require_approval": true,
+      "approval_timeout_minutes": 240,
+      "auto_send": false,
+      "payload": {
+        "bands": ["C", "X", "Ku"],
+        "exposure_time_minutes": 90,
+        "urgency": "time_critical",
+        "polarimetry": true,
+        "subarray_mode": true,
+        "justification": "Capture core-jet quenching and discrete ballistic ejecta launch simultaneously with NICER."
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "immediate_public",
+    "proprietary_period_hours": 0,
+    "public_summary": "Strictly simultaneous multiwavelength community campaign for a bright X-ray binary outburst.",
+    "archive_targets": ["NASA HEASARC", "NRAO Archive", "LCO Science Archive", "Zenodo"],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

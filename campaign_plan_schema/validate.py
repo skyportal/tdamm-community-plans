@@ -16,11 +16,24 @@ from referencing.jsonschema import DRAFT202012
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCHEMA_ROOT = REPO_ROOT / "schema" / "v1"
 
+# Strict minute bounds enforced by SkyPortal for GW campaigns.
 GW_PHASES: dict[str, tuple[int, int]] = {
     "prompt": (0, 60),
     "search": (60, 1440),
     "characterization": (1440, 20160),
 }
+
+ALL_PHASES: frozenset[str] = frozenset(
+    {
+        "prompt",
+        "search",
+        "early_followup",
+        "characterization",
+        "monitoring",
+        "late_time",
+        "state_transition",
+    }
+)
 
 
 @dataclass
@@ -49,7 +62,9 @@ def load_registry(schema_root: Path = SCHEMA_ROOT) -> tuple[Registry, dict[str, 
         by_relpath[rel] = schema
         schema_id = schema.get("$id")
         if schema_id:
-            resources.append((schema_id, Resource.from_contents(schema, default_specification=DRAFT202012)))
+            resources.append(
+                (schema_id, Resource.from_contents(schema, default_specification=DRAFT202012))
+            )
     return Registry().with_resources(resources), by_relpath
 
 
@@ -103,7 +118,6 @@ def _validate_facility_payloads(
                     f"facility[{key}/{facility_id}][{_format_path(err.path)}]: {err.message}"
                 )
         elif step.get("request_kind") == "observation_plan":
-            # Fall back to shared gwemopt-tiling schema for unregistered wide-field facilities.
             tvalidator = Draft202012Validator(
                 schemas["facilities/gwemopt-tiling.schema.json"], registry=registry
             )
@@ -120,7 +134,6 @@ def _validate_facility_payloads(
                 f"step[{key}]: no dedicated facility schema for '{facility_id}'; payload structure not facility-checked"
             )
 
-        # Ensure request_kind and payload style agree for dual-mode facilities like WINTER.
         if facility_id == "winter":
             if step.get("request_kind") == "observation_plan" and "schedule_type" not in payload:
                 report.errors.append(
@@ -132,29 +145,87 @@ def _validate_facility_payloads(
                 )
 
 
+def _check_min_max(
+    container: dict[str, Any],
+    min_key: str,
+    max_key: str,
+    label: str,
+    report: ValidationReport,
+) -> None:
+    lo = container.get(min_key)
+    hi = container.get(max_key)
+    if isinstance(lo, (int, float)) and isinstance(hi, (int, float)) and lo >= hi:
+        report.errors.append(f"{label}: {min_key} ({lo}) must be less than {max_key} ({hi})")
+
+
 def _validate_semantics(plan: dict[str, Any], report: ValidationReport) -> None:
     mode = plan.get("mode", "production")
     dry_run = plan.get("dry_run")
     attribution = plan.get("attribution") or {}
     trigger = plan.get("trigger") or {}
+    trigger_type = trigger.get("trigger_type", "gw")
     criteria = trigger.get("criteria") or {}
     steps = plan.get("steps") or []
+    governance = plan.get("governance") or {}
 
     if mode == "production" and dry_run is True:
         report.errors.append("mode: production plans cannot enable dry_run")
     if mode == "rehearsal" and attribution.get("auto_publish") is True:
         report.errors.append("attribution.auto_publish: rehearsal plans cannot enable auto_publish")
 
+    # Validate trigger numeric range consistency.
+    _check_min_max(criteria, "min_area_deg2", "max_area_deg2", "trigger.criteria", report)
+    _check_min_max(criteria, "min_redshift", "max_redshift", "trigger.criteria", report)
+    _check_min_max(
+        criteria,
+        "min_galactic_latitude_deg",
+        "max_galactic_latitude_deg",
+        "trigger.criteria",
+        report,
+    )
+    if isinstance(criteria.get("chirp_mass_solar"), dict):
+        _check_min_max(
+            criteria["chirp_mass_solar"], "min", "max", "trigger.criteria.chirp_mass_solar", report
+        )
+    if isinstance(criteria.get("duration_t90_sec"), dict):
+        _check_min_max(
+            criteria["duration_t90_sec"], "min", "max", "trigger.criteria.duration_t90_sec", report
+        )
+
+    # Validate trigger tiers.
+    declared_tiers: set[str] = set()
+    for tier in trigger.get("tiers") or []:
+        if not isinstance(tier, dict):
+            continue
+        tid = tier.get("tier_id")
+        if tid in declared_tiers:
+            report.errors.append(f"trigger.tiers: duplicate tier_id '{tid}'")
+        if tid:
+            declared_tiers.add(tid)
+        _check_min_max(tier, "min_area_deg2", "max_area_deg2", f"trigger.tiers[{tid}]", report)
+
+    # Validate governance downscoping priorities.
+    seen_descope_priorities: set[int] = set()
+    for opt in governance.get("downscoping_options") or []:
+        if not isinstance(opt, dict):
+            continue
+        prio = opt.get("priority")
+        if prio in seen_descope_priorities:
+            report.errors.append(f"governance.downscoping_options: duplicate priority {prio}")
+        if isinstance(prio, int):
+            seen_descope_priorities.add(prio)
+
     has_broker_filters = bool(trigger.get("broker_filters") or trigger.get("broker_filter_ids"))
-    needs_broker = bool(criteria.get("require_broker_match")) or any(
-        isinstance(step, dict) and step.get("counterpart") for step in steps
+    needs_broker = bool(criteria.get("require_broker_match")) or (
+        trigger_type == "gw"
+        and any(isinstance(step, dict) and step.get("counterpart") for step in steps)
     )
     if needs_broker and not has_broker_filters:
         report.errors.append(
-            "trigger: broker activation and counterpart steps require trigger.broker_filters (or broker_filter_ids)"
+            "trigger: broker activation and GW counterpart steps require trigger.broker_filters (or broker_filter_ids)"
         )
 
-    seen_keys: set[str] = set()
+    seen_steps: dict[str, dict[str, Any]] = {}
     steps_by_phase: dict[str, list[dict[str, Any]]] = {}
 
     for step in steps:
@@ -168,23 +239,38 @@ def _validate_semantics(plan: dict[str, Any], report: ValidationReport) -> None:
         counterpart = step.get("counterpart")
         payload = step.get("payload") or {}
 
-        if key in seen_keys:
+        if key in seen_steps:
             report.errors.append(f"step[{key}]: duplicate step key")
 
-        bounds = GW_PHASES.get(phase)
-        if bounds is None:
-            report.errors.append(f"step[{key}]: unknown GW observing phase '{phase}'")
+        if phase not in ALL_PHASES:
+            report.errors.append(f"step[{key}]: unknown observing phase '{phase}'")
         elif isinstance(start_min, int) and isinstance(end_min, int):
-            pstart, pend = bounds
             if not (0 <= start_min < end_min):
-                report.errors.append(f"step[{key}]: start_minute must be nonnegative and < end_minute")
-            elif not (pstart <= start_min < end_min <= pend):
                 report.errors.append(
-                    f"step[{key}]: {phase} window ({start_min}-{end_min} min) must fall within {pstart}-{pend} min"
+                    f"step[{key}]: start_minute must be nonnegative and < end_minute"
+                )
+            elif trigger_type == "gw" and phase in GW_PHASES:
+                pstart, pend = GW_PHASES[phase]
+                if not (pstart <= start_min < end_min <= pend):
+                    report.errors.append(
+                        f"step[{key}]: {phase} window ({start_min}-{end_min} min) must fall within {pstart}-{pend} min"
+                    )
+
+        step_tiers = step.get("tiers") or []
+        for tid in step_tiers:
+            if declared_tiers and tid not in declared_tiers:
+                report.errors.append(
+                    f"step[{key}]: tier '{tid}' is not declared in trigger.tiers ({sorted(declared_tiers)})"
+                )
+            elif not declared_tiers:
+                report.errors.append(
+                    f"step[{key}]: step references tier '{tid}' but trigger.tiers is not defined"
                 )
 
         if step.get("approval_timeout_minutes") is not None and not step.get("require_approval"):
-            report.errors.append(f"step[{key}]: approval_timeout_minutes requires require_approval=true")
+            report.errors.append(
+                f"step[{key}]: approval_timeout_minutes requires require_approval=true"
+            )
 
         if step.get("require_quality_check") and not step.get("accepted_quality", ["pass"]):
             report.errors.append(
@@ -192,8 +278,10 @@ def _validate_semantics(plan: dict[str, Any], report: ValidationReport) -> None:
             )
 
         if req_kind == "followup":
-            if not counterpart:
-                report.errors.append(f"step[{key}]: followup steps require a counterpart ('candidate' or 'confirmed')")
+            if trigger_type == "gw" and not counterpart:
+                report.errors.append(
+                    f"step[{key}]: GW followup steps require a counterpart ('candidate' or 'confirmed')"
+                )
             if step.get("min_observed_fraction") is not None:
                 report.errors.append(
                     f"step[{key}]: min_observed_fraction applies only to observation_plan steps"
@@ -207,46 +295,82 @@ def _validate_semantics(plan: dict[str, Any], report: ValidationReport) -> None:
                     f"step[{key}]: counterpart observation_plan steps require gwemopt tiling"
                 )
 
-        if step.get("check_observability") and not counterpart:
-            report.errors.append(f"step[{key}]: check_observability requires a counterpart target")
+        if step.get("check_observability") and trigger_type == "gw" and not counterpart:
+            report.errors.append(
+                f"step[{key}]: check_observability on GW plans requires a counterpart target"
+            )
 
         if step.get("start_after") and step.get("fallback_for"):
             report.errors.append(f"step[{key}]: cannot combine start_after and fallback_for")
 
-        for dep_field in ("start_after", "fallback_for", "cancel_if_observed"):
+        if step.get("simultaneity_tolerance_minutes") is not None and not step.get(
+            "simultaneous_with"
+        ):
+            report.errors.append(
+                f"step[{key}]: simultaneity_tolerance_minutes requires simultaneous_with"
+            )
+
+        for dep_field in ("start_after", "fallback_for", "cancel_if_observed", "simultaneous_with"):
             dep = step.get(dep_field)
-            if dep is not None and dep not in seen_keys:
+            if dep is not None and dep not in seen_steps:
                 report.errors.append(
                     f"step[{key}]: {dep_field}='{dep}' must reference an earlier step in the plan"
                 )
 
-        seen_keys.add(key)
+        sim_ref = step.get("simultaneous_with")
+        if sim_ref and sim_ref in seen_steps:
+            other = seen_steps[sim_ref]
+            o_start, o_end = other.get("start_minute"), other.get("end_minute")
+            if (
+                isinstance(start_min, int)
+                and isinstance(end_min, int)
+                and isinstance(o_start, int)
+                and isinstance(o_end, int)
+                and (end_min <= o_start or o_end <= start_min)
+            ):
+                report.errors.append(
+                    f"step[{key}]: simultaneous_with='{sim_ref}' has non-overlapping windows ({start_min}-{end_min} vs {o_start}-{o_end} min)"
+                )
+
+        seen_steps[key] = step
         if phase:
             steps_by_phase.setdefault(phase, []).append(step)
 
-    _validate_objectives(plan, steps_by_phase, report)
+    _validate_objectives(plan, steps_by_phase, declared_tiers, report)
 
 
 def _validate_objectives(
     plan: dict[str, Any],
     steps_by_phase: dict[str, list[dict[str, Any]]],
+    declared_tiers: set[str],
     report: ValidationReport,
 ) -> None:
     objectives = plan.get("objectives") or {}
     phase_objectives = objectives.get("phase_objectives") or []
-    seen_phases: set[str] = set()
+    seen_scopes: set[tuple[str | None, str | None]] = set()
 
     for obj in phase_objectives:
         if not isinstance(obj, dict):
             continue
         phase = obj.get("phase")
-        if phase in seen_phases:
-            report.errors.append(f"objectives: duplicate phase_objectives entry for '{phase}'")
-        seen_phases.add(phase)
+        tier_id = obj.get("tier_id")
+        scope = (phase, tier_id)
+        label = f"objectives[{phase}/{tier_id}]" if tier_id else f"objectives[{phase}]"
+
+        if scope in seen_scopes:
+            report.errors.append(f"{label}: duplicate phase_objectives entry")
+        seen_scopes.add(scope)
+
+        if tier_id and tier_id not in declared_tiers:
+            report.errors.append(
+                f"{label}: tier_id '{tier_id}' is not declared in trigger.tiers"
+            )
 
         min_fac = obj.get("min_facilities")
         obs_hours = obj.get("observe_within_hours")
         res_hours = obj.get("results_within_hours")
+        req_waves = set(obj.get("required_wavelengths") or [])
+        req_sim = bool(obj.get("require_strict_simultaneity", False))
 
         if (
             isinstance(obs_hours, (int, float))
@@ -254,24 +378,40 @@ def _validate_objectives(
             and obs_hours > res_hours
         ):
             report.errors.append(
-                f"objectives[{phase}]: observe_within_hours ({obs_hours}) cannot exceed results_within_hours ({res_hours})"
+                f"{label}: observe_within_hours ({obs_hours}) cannot exceed results_within_hours ({res_hours})"
             )
 
-        phase_steps = steps_by_phase.get(phase, [])
+        phase_steps = [
+            s
+            for s in steps_by_phase.get(phase, [])
+            if tier_id is None or not s.get("tiers") or tier_id in s.get("tiers", [])
+        ]
+
         eligible_facilities: set[str] = set()
+        covered_waves: set[str] = set()
+        has_simultaneous = False
+
         for step in phase_steps:
             key = step.get("key", "<unknown>")
-            fid = (step.get("facility") or {}).get("facility_id")
+            fac = step.get("facility") or {}
+            fid = fac.get("facility_id")
+            wave = fac.get("wavelength_regime")
             start_min = step.get("start_minute")
             turnaround = step.get("expected_turnaround_hours")
 
+            if step.get("simultaneous_with"):
+                has_simultaneous = True
+
             if isinstance(start_min, int) and isinstance(obs_hours, (int, float)):
                 start_hr = start_min / 60.0
-                if start_hr < obs_hours and fid:
-                    eligible_facilities.add(fid)
-                elif start_hr >= obs_hours:
+                if start_hr < obs_hours:
+                    if fid:
+                        eligible_facilities.add(fid)
+                    if wave:
+                        covered_waves.add(wave)
+                else:
                     report.errors.append(
-                        f"objectives[{phase}]: step '{key}' starts at {start_hr:.1f} h, after observe_within_hours ({obs_hours} h)"
+                        f"{label}: step '{key}' starts at {start_hr:.1f} h, after observe_within_hours ({obs_hours} h)"
                     )
 
                 if (
@@ -280,12 +420,23 @@ def _validate_objectives(
                     and start_hr + turnaround > res_hours
                 ):
                     report.errors.append(
-                        f"objectives[{phase}]: step '{key}' earliest result ({start_hr + turnaround:.1f} h) exceeds results_within_hours ({res_hours} h)"
+                        f"{label}: step '{key}' earliest result ({start_hr + turnaround:.1f} h) exceeds results_within_hours ({res_hours} h)"
                     )
 
         if isinstance(min_fac, int) and len(eligible_facilities) < min_fac:
             report.errors.append(
-                f"objectives[{phase}]: min_facilities={min_fac} requires at least {min_fac} distinct facilities starting before {obs_hours} h, found {len(eligible_facilities)} ({sorted(eligible_facilities)})"
+                f"{label}: min_facilities={min_fac} requires at least {min_fac} distinct facilities starting before {obs_hours} h, found {len(eligible_facilities)} ({sorted(eligible_facilities)})"
+            )
+
+        missing_waves = sorted(req_waves - covered_waves)
+        if missing_waves:
+            report.errors.append(
+                f"{label}: required_wavelengths missing coverage from participating steps: {missing_waves}"
+            )
+
+        if req_sim and not has_simultaneous:
+            report.errors.append(
+                f"{label}: require_strict_simultaneity=true requires at least one step in phase '{phase}' to declare simultaneous_with"
             )
 
 

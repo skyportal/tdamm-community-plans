@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/vla.schema.json",
+  "title": "VLA / Broadband Radio Follow-up Payload",
+  "description": "Payload schema for NRAO VLA and comparable centimeter/millimeter radio follow-up observations in coordinated TDAMM campaigns (GRBs, TDEs, XRBs, Novae, Supernovae, Magnetars, CBMs).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["bands", "exposure_time_minutes", "urgency"],
+  "properties": {
+    "bands": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["P", "L", "S", "C", "X", "Ku", "K", "Ka", "Q"]
+      },
+      "description": "Requested VLA receiver bands (e.g. ['C', 'X', 'Ku'])."
+    },
+    "exposure_time_minutes": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Total scheduling block duration in minutes (including calibrators)."
+    },
+    "urgency": {
+      "type": "string",
+      "enum": ["rapid_response", "time_critical", "standard_too", "monitoring"]
+    },
+    "polarimetry": {
+      "type": "boolean",
+      "default": false,
+      "description": "Include full-Stokes polarization calibration."
+    },
+    "subarray_mode": {
+      "type": "boolean",
+      "default": false,
+      "description": "Use sub-arraying for simultaneous multi-band coverage of bright sources (e.g. XRB outbursts)."
+    },
+    "target_rms_ujy": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Target continuum sensitivity (1-sigma RMS in microJansky)."
+    },
+    "justification": {
+      "type": "string",
+      "maxLength": 1000
+    }
+  }
+}

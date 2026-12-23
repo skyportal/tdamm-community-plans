@@ -5,7 +5,15 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from .validate import validate_plan
+from .validate import GW_PHASES, validate_plan
+
+SKYPORTAL_GW_CRITERIA_KEYS = (
+    "max_area_deg2",
+    "max_distance_mpc",
+    "min_has_ns",
+    "require_grb",
+    "require_broker_match",
+)
 
 
 def compile_to_skyportal(
@@ -14,6 +22,7 @@ def compile_to_skyportal(
     group_id: int,
     allocation_map: Mapping[str, int] | None = None,
     broker_filter_map: Mapping[str, int] | None = None,
+    tier_id: str | None = None,
     validate: bool = True,
 ) -> dict[str, Any]:
     """Translate a portable community campaign plan into a SkyPortal POST /api/campaign_plans/{group_id} body.
@@ -31,6 +40,10 @@ def compile_to_skyportal(
     broker_filter_map:
         Mapping from portable ``trigger.broker_filters`` names (e.g. ``"boom:gw-kilonova-fast"``)
         to local SkyPortal ``Filter.id`` integers.
+    tier_id:
+        Optional tier selector (e.g. ``"gold"``, ``"silver"``, ``"bronze"``) when compiling
+        a multi-tier plan into a single SkyPortal CampaignPlanInput. Applies tier area/distance
+        overrides and selects only steps active in that tier.
     validate:
         When True (default), validate the community plan first and raise ValueError on errors.
     """
@@ -42,11 +55,30 @@ def compile_to_skyportal(
         if not report.ok:
             raise ValueError("Invalid campaign plan:\n" + "\n".join(report.errors))
 
+    trigger = plan["trigger"]
+    if trigger["trigger_type"] != "gw":
+        raise ValueError(
+            f"SkyPortal CampaignPlanInput currently supports trigger_type='gw' only (got '{trigger['trigger_type']}')"
+        )
+
     alloc_map = dict(allocation_map or {})
     filter_map = dict(broker_filter_map or {})
 
-    trigger = plan["trigger"]
-    criteria = dict(trigger.get("criteria") or {})
+    raw_criteria = dict(trigger.get("criteria") or {})
+    if tier_id is not None:
+        tiers = {t["tier_id"]: t for t in (trigger.get("tiers") or [])}
+        if tier_id not in tiers:
+            raise ValueError(f"Unknown tier_id '{tier_id}' (available: {sorted(tiers)})")
+        tier_cfg = tiers[tier_id]
+        if "max_area_deg2" in tier_cfg:
+            raw_criteria["max_area_deg2"] = tier_cfg["max_area_deg2"]
+        if "max_distance_mpc" in tier_cfg:
+            raw_criteria["max_distance_mpc"] = tier_cfg["max_distance_mpc"]
+
+    criteria = {k: raw_criteria[k] for k in SKYPORTAL_GW_CRITERIA_KEYS if k in raw_criteria}
+    # SkyPortal GwTriggerCriteria requires min_has_ns > 0 when present.
+    if criteria.get("min_has_ns") == 0:
+        criteria["min_has_ns"] = 1e-4
 
     broker_filter_ids: list[int] = list(trigger.get("broker_filter_ids") or [])
     missing_filters: list[str] = []
@@ -63,11 +95,22 @@ def compile_to_skyportal(
             f"Missing broker_filter_map entries for portable filters: {', '.join(missing_filters)}"
         )
 
+    selected_steps = [
+        step
+        for step in plan["steps"]
+        if tier_id is None or not step.get("tiers") or tier_id in step.get("tiers", [])
+    ]
+
     compiled_steps: list[dict[str, Any]] = []
     missing_allocs: list[str] = []
 
-    for step in plan["steps"]:
+    for step in selected_steps:
         key = step["key"]
+        phase = step["phase"]
+        if phase not in GW_PHASES:
+            raise ValueError(
+                f"Step '{key}' uses extended phase '{phase}' not yet supported by SkyPortal GW CampaignPlanInput"
+            )
         facility = step["facility"]
         fid = facility["facility_id"]
 
@@ -83,7 +126,7 @@ def compile_to_skyportal(
 
         compiled_step: dict[str, Any] = {
             "key": key,
-            "phase": step["phase"],
+            "phase": phase,
             "allocation_id": allocation_id,
             "request_kind": step.get("request_kind", "observation_plan"),
             "start_minute": step["start_minute"],

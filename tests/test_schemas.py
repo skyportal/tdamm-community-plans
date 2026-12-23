@@ -34,12 +34,12 @@ def test_all_worked_plans_pass_validation(plan_path: Path) -> None:
     assert report.ok, f"{plan_path.name} failed validation:\n" + "\n".join(report.errors)
 
 
-def _load_prod_plan() -> dict:
-    return json.loads((PLANS_DIR / "gw-bns-ir1-production.json").read_text(encoding="utf-8"))
+def _load_plan(name: str) -> dict:
+    return json.loads((PLANS_DIR / name).read_text(encoding="utf-8"))
 
 
 def test_rejects_production_dry_run() -> None:
-    plan = _load_prod_plan()
+    plan = _load_plan("gw-bns-ir1-production.json")
     plan["dry_run"] = True
     report = validate_plan(plan)
     assert not report.ok
@@ -47,7 +47,7 @@ def test_rejects_production_dry_run() -> None:
 
 
 def test_rejects_rehearsal_auto_publish() -> None:
-    plan = json.loads((PLANS_DIR / "gw-bns-ir1-rehearsal.json").read_text(encoding="utf-8"))
+    plan = _load_plan("gw-bns-ir1-rehearsal.json")
     plan["attribution"]["auto_publish"] = True
     report = validate_plan(plan)
     assert not report.ok
@@ -55,7 +55,7 @@ def test_rejects_rehearsal_auto_publish() -> None:
 
 
 def test_rejects_forward_dependency_reference() -> None:
-    plan = _load_prod_plan()
+    plan = _load_plan("gw-bns-ir1-production.json")
     plan["steps"][0]["start_after"] = "lco-rapid-phot"
     report = validate_plan(plan)
     assert not report.ok
@@ -63,8 +63,7 @@ def test_rejects_forward_dependency_reference() -> None:
 
 
 def test_rejects_impossible_facility_quorum() -> None:
-    plan = _load_prod_plan()
-    # Search phase has 3 distinct facilities (ztf, winter, lco-sinistro); requiring 4 must fail.
+    plan = _load_plan("gw-bns-ir1-production.json")
     plan["objectives"]["phase_objectives"][0]["min_facilities"] = 4
     report = validate_plan(plan)
     assert not report.ok
@@ -72,8 +71,7 @@ def test_rejects_impossible_facility_quorum() -> None:
 
 
 def test_rejects_turnaround_violating_results_deadline() -> None:
-    plan = _load_prod_plan()
-    # Search results_within_hours is 24 h; a step starting at 1 h with 30 h turnaround violates SLA.
+    plan = _load_plan("gw-bns-ir1-production.json")
     plan["steps"][0]["expected_turnaround_hours"] = 30
     report = validate_plan(plan)
     assert not report.ok
@@ -81,7 +79,7 @@ def test_rejects_turnaround_violating_results_deadline() -> None:
 
 
 def test_rejects_observe_deadline_after_results_deadline() -> None:
-    plan = _load_prod_plan()
+    plan = _load_plan("gw-bns-ir1-production.json")
     plan["objectives"]["phase_objectives"][0]["observe_within_hours"] = 30
     report = validate_plan(plan)
     assert not report.ok
@@ -89,8 +87,7 @@ def test_rejects_observe_deadline_after_results_deadline() -> None:
 
 
 def test_rejects_invalid_facility_payload() -> None:
-    plan = _load_prod_plan()
-    # LCO Sinistro does not accept "ztfg" as an observation choice.
+    plan = _load_plan("gw-bns-ir1-production.json")
     lco_step = next(s for s in plan["steps"] if s["key"] == "lco-rapid-phot")
     lco_step["payload"]["observation_choices"] = ["ztfg"]
     report = validate_plan(plan)
@@ -99,15 +96,60 @@ def test_rejects_invalid_facility_payload() -> None:
 
 
 def test_rejects_step_window_outside_gw_phase() -> None:
-    plan = _load_prod_plan()
-    plan["steps"][0]["start_minute"] = 15  # search phase starts at minute 60
+    plan = _load_plan("gw-bns-ir1-production.json")
+    plan["steps"][0]["start_minute"] = 15
     report = validate_plan(plan)
     assert not report.ok
     assert any("60-1440" in err for err in report.errors)
 
 
+def test_rejects_undeclared_tier_on_step() -> None:
+    plan = _load_plan("rubin-gw-bns-ir1.json")
+    plan["steps"][0]["tiers"] = ["platinum"]
+    report = validate_plan(plan)
+    assert not report.ok
+    assert any("platinum" in err for err in report.errors)
+
+
+def test_rejects_missing_required_wavelength_in_phase() -> None:
+    plan = _load_plan("tdamm-tde-nearby.json")
+    plan["objectives"]["phase_objectives"][0]["required_wavelengths"].append("uv")
+    report = validate_plan(plan)
+    assert not report.ok
+    assert any("required_wavelengths missing coverage" in err for err in report.errors)
+
+
+def test_rejects_non_overlapping_simultaneous_steps() -> None:
+    plan = _load_plan("tdamm-xrb-outburst-simultaneous.json")
+    vla_step = next(s for s in plan["steps"] if s["key"] == "vla-xrb-rise-sim")
+    vla_step["start_minute"] = 3000
+    vla_step["end_minute"] = 4000
+    report = validate_plan(plan)
+    assert not report.ok
+    assert any("non-overlapping windows" in err for err in report.errors)
+
+
+def test_rejects_strict_simultaneity_without_simultaneous_step() -> None:
+    plan = _load_plan("tdamm-xrb-outburst-simultaneous.json")
+    for step in plan["steps"]:
+        if step["phase"] == "state_transition":
+            step.pop("simultaneous_with", None)
+            step.pop("simultaneity_tolerance_minutes", None)
+    report = validate_plan(plan)
+    assert not report.ok
+    assert any("require_strict_simultaneity" in err for err in report.errors)
+
+
+def test_rejects_invalid_rubin_filter() -> None:
+    plan = _load_plan("rubin-gw-bns-ir1.json")
+    plan["steps"][0]["payload"]["filters"] = "J,H"
+    report = validate_plan(plan)
+    assert not report.ok
+    assert any("rubin" in err for err in report.errors)
+
+
 def test_compile_to_skyportal_produces_valid_payload() -> None:
-    plan = _load_prod_plan()
+    plan = _load_plan("gw-bns-ir1-production.json")
     compiled = compile_to_skyportal(
         plan,
         group_id=42,
@@ -133,8 +175,31 @@ def test_compile_to_skyportal_produces_valid_payload() -> None:
     assert "facility" not in compiled["steps"][0]
 
 
+def test_compile_to_skyportal_with_tier_selection() -> None:
+    plan = _load_plan("rubin-gw-bns-ir1.json")
+    gold = compile_to_skyportal(
+        plan,
+        group_id=42,
+        tier_id="gold",
+        allocation_map={"rubin": 201},
+        broker_filter_map={"boom:rubin-gw-kilonova": 9},
+    )
+    assert gold["criteria"]["max_area_deg2"] == 100
+    assert [s["key"] for s in gold["steps"]] == ["rubin-gold-n0", "rubin-gold-n123"]
+
+    bronze = compile_to_skyportal(
+        plan,
+        group_id=42,
+        tier_id="bronze",
+        allocation_map={"rubin": 201},
+        broker_filter_map={"boom:rubin-gw-kilonova": 9},
+    )
+    assert bronze["criteria"]["max_area_deg2"] == 1500
+    assert [s["key"] for s in bronze["steps"]] == ["rubin-bronze-n0", "rubin-bronze-n123"]
+
+
 def test_compile_to_skyportal_reports_missing_mappings() -> None:
-    plan = copy.deepcopy(_load_prod_plan())
+    plan = copy.deepcopy(_load_plan("gw-bns-ir1-production.json"))
     with pytest.raises(ValueError, match="Missing allocation_map"):
         compile_to_skyportal(
             plan,

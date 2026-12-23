@@ -1,0 +1,143 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/governance.schema.json",
+  "title": "Campaign Governance, Escalation, and Budget Policy",
+  "description": "Trigger Advocate Committee / ToO Advisory Board governance, escalation rules (retractions, skymap updates, classification changes, saturation), communication channels, and downscoping guidance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["activation_mode"],
+  "properties": {
+    "activation_mode": {
+      "type": "string",
+      "enum": ["automatic", "advisory_board_vetted", "hybrid"],
+      "description": "Automatic (no human in the loop), advisory_board_vetted (requires explicit committee approval before execution), or hybrid (automated first epoch with board oversight of subsequent epochs/exceptions)."
+    },
+    "advisory_body": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "description": "Governing body (e.g. 'Rubin ToO Advisory Board', 'TDAMM Trigger Advocate Committee')."
+    },
+    "review_sla_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Maximum allowed hours for the advisory committee to review non-automatic or escalated triggers (e.g. <= 24 h per Rubin ToO 2026)."
+    },
+    "communication_channels": {
+      "type": "array",
+      "uniqueItems": true,
+      "default": [],
+      "description": "Standardized channels notified immediately upon campaign activation, strategy revision, or abort.",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gcn_circular",
+          "gcn_notice",
+          "tns_astronote",
+          "atel",
+          "treasure_map",
+          "across",
+          "mpc",
+          "scimma_hermes",
+          "tdamm_slack"
+        ]
+      }
+    },
+    "notify_on_activation": {
+      "type": "boolean",
+      "default": true,
+      "description": "Issue a prompt community notice (e.g. GCN/TNS/ACROSS) as soon as a campaign sequence is activated."
+    },
+    "notify_on_abort": {
+      "type": "boolean",
+      "default": true,
+      "description": "Issue a prompt community notice if a campaign or ToO sequence is aborted or halted."
+    },
+    "escalation_rules": {
+      "type": "array",
+      "maxItems": 20,
+      "description": "Pre-defined decision-tree actions for dynamic event changes during campaign execution.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["condition", "action"],
+        "properties": {
+          "condition": {
+            "type": "string",
+            "enum": [
+              "event_retracted",
+              "skymap_updated",
+              "arcmin_localization_received",
+              "classification_changed",
+              "localization_tier_changed",
+              "counterpart_confirmed",
+              "galactic_plane_overlap",
+              "very_large_skymap",
+              "saturation_or_bright_limit",
+              "exceptional_proximity_or_area",
+              "state_transition_detected",
+              "custom"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "abort_immediately",
+              "retile_next_epoch",
+              "switch_tier_next_epoch",
+              "auto_start_and_escalate",
+              "escalate_to_advisory_board",
+              "switch_to_wfd_reordering",
+              "adjust_exposure_or_subarray",
+              "continue_modify_or_halt_by_board",
+              "custom"
+            ]
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "resource_budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Expected annual trigger rate and telescope time budget (e.g. Rubin ToO 2026 Table 1).",
+      "properties": {
+        "expected_triggers_per_year": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hours_per_trigger": {
+          "type": "number",
+          "minimum": 0
+        },
+        "annual_time_budget_hours": {
+          "type": "number",
+          "minimum": 0
+        },
+        "evaluation_horizon_years": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Averaging timescale for seasonal/bursty trigger rates (e.g. multi-year GW observing cycles)."
+        }
+      }
+    },
+    "downscoping_options": {
+      "type": "array",
+      "maxItems": 15,
+      "description": "Ordered fallback reductions to apply when observing efficiency or time allocation is constrained.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["priority", "description"],
+        "properties": {
+          "priority": { "type": "integer", "minimum": 1 },
+          "description": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "science_impact": { "type": "string", "maxLength": 500 }
+        }
+      }
+    }
+  }
+}
