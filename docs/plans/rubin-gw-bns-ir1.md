@@ -1,6 +1,6 @@
 # Rubin Observatory IR1 Binary Neutron Star Merger ToO Strategy (Gold/Silver/Bronze)
 
-- **Plan ID:** `rubin-gw-bns-ir1` · **Version:** `2026.1.0` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `rubin-gw-bns-ir1` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` / `bns` · **Science Case:** `bns_kilonova`
 - **Data Release:** `rubin_alerts_immediate_pixels_80h` (proprietary period: `80 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/rubin-gw-bns-ir1.json`](../../plans/rubin-gw-bns-ir1.json)

@@ -1,6 +1,6 @@
 # Rubin Observatory Coincident Neutrino + GW/GRB Deep ToO Campaign
 
-- **Plan ID:** `rubin-neutrino-coincidence` · **Version:** `2026.1.0` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `rubin-neutrino-coincidence` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `neutrino` / `neutrino_mm_coincidence` · **Science Case:** `neutrino_coincidence`
 - **Data Release:** `rubin_alerts_immediate_pixels_80h` (proprietary period: `80 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/rubin-neutrino-coincidence.json`](../../plans/rubin-neutrino-coincidence.json)

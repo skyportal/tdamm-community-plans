@@ -1,6 +1,6 @@
 # TDAMM & Rubin Ultra-Long / Multiply-Triggered GRB Multi-Facility Plan
 
-- **Plan ID:** `tdamm-grb-ulgrb-multifacility` · **Version:** `1.0.0` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `tdamm-grb-ulgrb-multifacility` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `grb` / `ultra_long_grb` · **Science Case:** `grb_ultra_long`
 - **Data Release:** `immediate_public` (proprietary period: `0 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/tdamm-grb-ulgrb-multifacility.json`](../../plans/tdamm-grb-ulgrb-multifacility.json)

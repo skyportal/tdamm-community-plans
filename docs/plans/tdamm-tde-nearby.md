@@ -1,6 +1,6 @@
 # TDAMM Nearby Tidal Disruption Event (<65 Mpc) Pre-Peak & Multi-Year Plan
 
-- **Plan ID:** `tdamm-tde-nearby` · **Version:** `1.0.0` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `tdamm-tde-nearby` · **Version:** `0.0.1` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `tde` / `nearby_tde` · **Science Case:** `tde_nearby`
 - **Data Release:** `immediate_public` (proprietary period: `0 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/tdamm-tde-nearby.json`](../../plans/tdamm-tde-nearby.json)

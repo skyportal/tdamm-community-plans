@@ -4,7 +4,7 @@
   "plan_id": "gw-bns-ir1-production",
   "title": "IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign",
   "description": "Coordinated optical, near-infrared, spectroscopic, and X-ray observing plan for well-localized IGWN Interim Run 1 binary neutron star mergers. Enforces explicit per-phase facility quorum and result-turnaround constraints so rapid optical/NIR discoveries feed spectroscopic and X-ray characterization without redundant telescope triggers.",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "status": "review",
   "mode": "production",
   "dry_run": false,
@@ -68,7 +68,10 @@
       "auto_send": true,
       "min_observed_fraction": 0.7,
       "require_quality_check": true,
-      "accepted_quality": ["pass", "warn"],
+      "accepted_quality": [
+        "pass",
+        "warn"
+      ],
       "payload": {
         "filters": "g,r",
         "filter_strategy": "block",
@@ -119,7 +122,11 @@
       "auto_send": true,
       "payload": {
         "observation_mode": "RAPID_RESPONSE",
-        "observation_choices": ["gp", "rp", "ip"],
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
         "exposure_time": 180,
         "exposure_counts": 2,
         "maximum_airmass": 2.0,
@@ -170,7 +177,9 @@
       "payload": {
         "observation_mode": "TIME_CRITICAL",
         "instrument_type": "SOAR_GHTS_REDCAM",
-        "instrument_mode": ["GHTS_R_400m1_2x2"],
+        "instrument_mode": [
+          "GHTS_R_400m1_2x2"
+        ],
         "include_calibrations": true,
         "exposure_time": 900,
         "exposure_counts": 2,

@@ -1,6 +1,6 @@
 # Binary Black Hole AGN-Disk Flare Monitoring Campaign
 
-- **Plan ID:** `gw-bbh-agn-flare` · **Version:** `1.0.0` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `gw-bbh-agn-flare` · **Version:** `0.0.1` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` · **Science Case:** `bbh_agn_flare`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/gw-bbh-agn.json`](../../plans/gw-bbh-agn.json)

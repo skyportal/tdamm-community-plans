@@ -4,7 +4,7 @@
   "plan_id": "gw-bns-ir1-rehearsal",
   "title": "IGWN IR1 Binary Neutron Star Rehearsal Drill",
   "description": "End-to-end dry-run rehearsal plan for IGWN Interim Run 1 mock/MDC alerts. Exercises wide-field tiling, quality gating, broker counterpart ingestion, observability checks, trigger-advocate approval, and fallback release without contacting remote facility queues.",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "status": "approved",
   "mode": "rehearsal",
   "dry_run": true,
@@ -68,7 +68,10 @@
       "auto_send": true,
       "min_observed_fraction": 0.6,
       "require_quality_check": true,
-      "accepted_quality": ["pass", "warn"],
+      "accepted_quality": [
+        "pass",
+        "warn"
+      ],
       "payload": {
         "filters": "g,r",
         "filter_strategy": "block",
@@ -122,7 +125,11 @@
       "auto_send": true,
       "payload": {
         "observation_mode": "RAPID_RESPONSE",
-        "observation_choices": ["gp", "rp", "ip"],
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
         "exposure_time": 180,
         "exposure_counts": 2,
         "maximum_airmass": 2.0,

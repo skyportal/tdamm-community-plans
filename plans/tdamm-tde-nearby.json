@@ -4,7 +4,7 @@
   "plan_id": "tdamm-tde-nearby",
   "title": "TDAMM Nearby Tidal Disruption Event (<65 Mpc) Pre-Peak & Multi-Year Plan",
   "description": "Implements the 4th TDAMM Workshop White Paper Section 6.2 Community Observing Plan for nearby (<65 Mpc, z < 0.015) tidal disruption events. Captures pre-peak optical/spectroscopic/X-ray/radio rise within 24 hours, daily/logarithmic monitoring across weeks to months, and multi-year late-time QPE/outflow follow-up with immediate public data release.",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "status": "draft",
   "mode": "production",
   "dry_run": false,
@@ -22,14 +22,23 @@
   "trigger": {
     "trigger_type": "tde",
     "subclass": "nearby_tde",
-    "alert_channels": ["tns", "atel", "gcn_circular"],
-    "notice_stage": ["initial", "update"],
+    "alert_channels": [
+      "tns",
+      "atel",
+      "gcn_circular"
+    ],
+    "notice_stage": [
+      "initial",
+      "update"
+    ],
     "criteria": {
       "max_distance_mpc": 65,
       "max_redshift": 0.015,
       "require_broker_match": true
     },
-    "broker_filters": ["boom:tde-nuclear-nearby"]
+    "broker_filters": [
+      "boom:tde-nuclear-nearby"
+    ]
   },
   "objectives": {
     "science_case": "tde_nearby",
@@ -38,7 +47,12 @@
       {
         "phase": "early_followup",
         "min_facilities": 3,
-        "required_wavelengths": ["optical", "spectroscopy", "xray", "radio"],
+        "required_wavelengths": [
+          "optical",
+          "spectroscopy",
+          "xray",
+          "radio"
+        ],
         "observe_within_hours": 24,
         "results_within_hours": 48,
         "notes": "T0 to 24 hr: confirm TDE classification, establish X-ray/optical baseline, and obtain radio first look."
@@ -46,7 +60,10 @@
       {
         "phase": "monitoring",
         "min_facilities": 2,
-        "required_wavelengths": ["optical", "radio"],
+        "required_wavelengths": [
+          "optical",
+          "radio"
+        ],
         "observe_within_hours": 168,
         "results_within_hours": 240,
         "notes": "T0+1 to 7 days and weeks-months logarithmic tracking of rise physics and outflow launch."
@@ -54,7 +71,10 @@
       {
         "phase": "late_time",
         "min_facilities": 2,
-        "required_wavelengths": ["xray", "radio"],
+        "required_wavelengths": [
+          "xray",
+          "radio"
+        ],
         "observe_within_hours": 8760,
         "results_within_hours": 9000,
         "notes": "T0 + ~1 yr to years: X-ray QPE timing and late-time radio outflow flaring."
@@ -65,7 +85,12 @@
     "activation_mode": "advisory_board_vetted",
     "advisory_body": "TDAMM Trigger Advocate Committee",
     "review_sla_hours": 12,
-    "communication_channels": ["tns_astronote", "atel", "gcn_circular", "tdamm_slack"],
+    "communication_channels": [
+      "tns_astronote",
+      "atel",
+      "gcn_circular",
+      "tdamm_slack"
+    ],
     "notify_on_activation": true,
     "notify_on_abort": true,
     "resource_budget": {
@@ -95,7 +120,11 @@
       "auto_send": true,
       "payload": {
         "observation_mode": "RAPID_RESPONSE",
-        "observation_choices": ["gp", "rp", "ip"],
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
         "exposure_time": 120,
         "exposure_counts": 2,
         "maximum_airmass": 2.0,
@@ -125,7 +154,9 @@
       "payload": {
         "observation_mode": "TIME_CRITICAL",
         "instrument_type": "SOAR_GHTS_BLUECAM",
-        "instrument_mode": ["GHTS_B_400m1_2x2"],
+        "instrument_mode": [
+          "GHTS_B_400m1_2x2"
+        ],
         "include_calibrations": true,
         "exposure_time": 600,
         "exposure_counts": 2,
@@ -188,7 +219,11 @@
       "approval_timeout_minutes": 240,
       "auto_send": false,
       "payload": {
-        "bands": ["C", "X", "Ku"],
+        "bands": [
+          "C",
+          "X",
+          "Ku"
+        ],
         "exposure_time_minutes": 45,
         "urgency": "rapid_response",
         "target_rms_ujy": 20,
@@ -218,7 +253,11 @@
       "auto_send": true,
       "payload": {
         "observation_mode": "NORMAL",
-        "observation_choices": ["gp", "rp", "ip"],
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
         "exposure_time": 120,
         "exposure_counts": 1,
         "maximum_airmass": 2.0,
@@ -248,7 +287,12 @@
       "counterpart": "confirmed",
       "auto_send": false,
       "payload": {
-        "bands": ["S", "C", "X", "Ku"],
+        "bands": [
+          "S",
+          "C",
+          "X",
+          "Ku"
+        ],
         "exposure_time_minutes": 60,
         "urgency": "monitoring",
         "target_rms_ujy": 15,
@@ -313,7 +357,11 @@
       "counterpart": "confirmed",
       "auto_send": false,
       "payload": {
-        "bands": ["S", "C", "X"],
+        "bands": [
+          "S",
+          "C",
+          "X"
+        ],
         "exposure_time_minutes": 60,
         "urgency": "monitoring",
         "target_rms_ujy": 15,
@@ -326,7 +374,13 @@
     "data_release_policy": "immediate_public",
     "proprietary_period_hours": 0,
     "public_summary": "Community observing campaign for a nearby (<65 Mpc) tidal disruption event with zero proprietary period.",
-    "archive_targets": ["NASA HEASARC", "NRAO Archive", "LCO Science Archive", "TNS", "Zenodo"],
+    "archive_targets": [
+      "NASA HEASARC",
+      "NRAO Archive",
+      "LCO Science Archive",
+      "TNS",
+      "Zenodo"
+    ],
     "require_doi_for_products": true,
     "credit_roles": [
       "strategy_design",

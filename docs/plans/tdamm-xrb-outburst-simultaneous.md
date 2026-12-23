@@ -1,6 +1,6 @@
 # TDAMM Bright LMXRB Outburst Strictly Simultaneous Multiwavelength Plan
 
-- **Plan ID:** `tdamm-xrb-outburst-simultaneous` · **Version:** `1.0.0` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `tdamm-xrb-outburst-simultaneous` · **Version:** `0.0.1` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `xrb` / `bright_lmxrb_outburst` · **Science Case:** `xrb_outburst`
 - **Data Release:** `immediate_public` (proprietary period: `0 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/tdamm-xrb-outburst-simultaneous.json`](../../plans/tdamm-xrb-outburst-simultaneous.json)

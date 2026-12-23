@@ -4,7 +4,7 @@
   "plan_id": "gw-bbh-agn-flare",
   "title": "Binary Black Hole AGN-Disk Flare Monitoring Campaign",
   "description": "Longer-baseline optical and spectroscopic follow-up plan for well-localized binary black hole mergers targeting candidate AGN-disk flares. Demonstrates relaxed multi-day responsiveness constraints compared to rapid BNS kilonova campaigns.",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "status": "draft",
   "mode": "production",
   "dry_run": false,
@@ -70,7 +70,11 @@
       "auto_send": true,
       "payload": {
         "observation_mode": "NORMAL",
-        "observation_choices": ["gp", "rp", "ip"],
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
         "exposure_time": 180,
         "exposure_counts": 1,
         "maximum_airmass": 2.0,
@@ -121,7 +125,9 @@
       "payload": {
         "observation_mode": "NORMAL",
         "instrument_type": "SOAR_GHTS_REDCAM",
-        "instrument_mode": ["GHTS_R_400m1_2x2"],
+        "instrument_mode": [
+          "GHTS_R_400m1_2x2"
+        ],
         "include_calibrations": true,
         "exposure_time": 900,
         "exposure_counts": 2,

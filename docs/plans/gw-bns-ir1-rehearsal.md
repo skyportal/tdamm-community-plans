@@ -1,6 +1,6 @@
 # IGWN IR1 Binary Neutron Star Rehearsal Drill
 
-- **Plan ID:** `gw-bns-ir1-rehearsal` · **Version:** `1.0.0` · **Status:** `approved` · **Mode:** `rehearsal` (dry-run: `True`)
+- **Plan ID:** `gw-bns-ir1-rehearsal` · **Version:** `0.0.1` · **Status:** `approved` · **Mode:** `rehearsal` (dry-run: `True`)
 - **Trigger:** `gw` · **Science Case:** `rehearsal_drill`
 - **Data Release:** `rehearsal_internal` (proprietary period: `0 h`, auto-publish: `False`)
 - **Source JSON:** [`plans/gw-bns-ir1-rehearsal.json`](../../plans/gw-bns-ir1-rehearsal.json)

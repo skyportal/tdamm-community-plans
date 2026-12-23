@@ -4,7 +4,7 @@
   "plan_id": "rubin-neutrino-standard",
   "title": "Rubin Observatory Standard High-Energy Neutrino ToO Campaign",
   "description": "Implements Rubin ToO 2026 Section 3.1 (Figure 3 / Table 3) for individual IceCube and KM3NeT high-energy neutrino alerts with astrophysical probability P_astro > 40% (strictly evaluated on p_astro, not signalness), >=90% localization in one Rubin pointing, |b| > 10 deg, and airmass < 2.0.",
-  "version": "2026.1.0",
+  "version": "0.0.1",
   "status": "review",
   "mode": "production",
   "dry_run": false,
@@ -24,13 +24,26 @@
   "trigger": {
     "trigger_type": "neutrino",
     "subclass": "standard_neutrino",
-    "alert_channels": ["gcn_kafka"],
-    "kafka_topics": ["gcn.notices.icecube.gold_bronze_track_alerts"],
-    "alert_streams": ["ICECUBE_Astrotrack_GOLD", "KM3NET_HE_TRACK"],
-    "notice_stage": ["initial", "retraction_excluded"],
+    "alert_channels": [
+      "gcn_kafka"
+    ],
+    "kafka_topics": [
+      "gcn.notices.icecube.gold_bronze_track_alerts"
+    ],
+    "alert_streams": [
+      "ICECUBE_Astrotrack_GOLD",
+      "KM3NET_HE_TRACK"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
     "active_season_constraint": "always",
     "priority_rank": 3,
-    "mutually_exclusive_with": ["rubin-neutrino-ehe", "rubin-neutrino-coincidence"],
+    "mutually_exclusive_with": [
+      "rubin-neutrino-ehe",
+      "rubin-neutrino-coincidence"
+    ],
     "criteria": {
       "area_metric": "single_pointing_90",
       "min_observable_probability": 0.9,
@@ -41,7 +54,9 @@
       "max_airmass": 2.0,
       "min_observable_duration_minutes": 20
     },
-    "broker_filters": ["ampel:rubin-neutrino-counterpart"]
+    "broker_filters": [
+      "ampel:rubin-neutrino-counterpart"
+    ]
   },
   "objectives": {
     "science_case": "neutrino_counterpart",
@@ -50,7 +65,9 @@
       {
         "phase": "search",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 12,
         "results_within_hours": 24,
         "notes": "Night 0: deep g (120 s) ASAP, r (30 s) >=15 min later, z (30 s) any time in night, plus u (30 s) if mounted."
@@ -58,7 +75,9 @@
       {
         "phase": "monitoring",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 240,
         "results_within_hours": 288,
         "notes": "Nights 1-9: near-daily g (30 s) monitoring with deeper g (120 s) on Nights 1 and 7, r (30 s) on Nights 1/4/7, and z (30 s) on Night 7."
@@ -69,7 +88,10 @@
     "activation_mode": "automatic",
     "advisory_body": "Rubin ToO Advisory Board",
     "review_sla_hours": 24,
-    "communication_channels": ["gcn_circular", "tns_astronote"],
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote"
+    ],
     "notify_on_activation": true,
     "notify_on_abort": true,
     "escalation_rules": [
@@ -127,7 +149,9 @@
         "max_fields": 1,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [0],
+        "epoch_nights": [
+          0
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -158,7 +182,10 @@
       "payload": {
         "pointing_mode": "single_pointing",
         "scheduler": "rubin_fbs",
-        "filter_sequence": ["r", "z"],
+        "filter_sequence": [
+          "r",
+          "z"
+        ],
         "exposure_time": 30,
         "n_exposures_per_visit": 1,
         "min_visit_separation_minutes": 15,
@@ -166,7 +193,9 @@
         "max_fields": 1,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [0],
+        "epoch_nights": [
+          0
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -203,7 +232,10 @@
         "max_fields": 1,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [1, 7],
+        "epoch_nights": [
+          1,
+          7
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -241,7 +273,17 @@
         "max_fields": 1,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        "epoch_nights": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -254,7 +296,11 @@
     "data_release_policy": "rubin_alerts_immediate_pixels_80h",
     "proprietary_period_hours": 80,
     "public_summary": "Automated Rubin Observatory optical follow-up of high-energy neutrino alerts (Table 3 standard cadence).",
-    "archive_targets": ["Rubin Science Platform", "TNS", "GCN"],
+    "archive_targets": [
+      "Rubin Science Platform",
+      "TNS",
+      "GCN"
+    ],
     "require_doi_for_products": false,
     "credit_roles": [
       "strategy_design",

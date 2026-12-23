@@ -4,7 +4,7 @@
   "plan_id": "tdamm-xrb-outburst-simultaneous",
   "title": "TDAMM Bright LMXRB Outburst Strictly Simultaneous Multiwavelength Plan",
   "description": "Implements the 4th TDAMM Workshop White Paper Section 6.3 Community Observing Plan for exceptionally bright or predictable Low-Mass Black Hole X-ray Binary outbursts. Enforces strict multiwavelength simultaneity between NICER fast X-ray timing, VLA sub-array radio, and LCO optical photometry across rising hard-state and state-transition phases.",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "status": "draft",
   "mode": "production",
   "dry_run": false,
@@ -22,11 +22,22 @@
   "trigger": {
     "trigger_type": "xrb",
     "subclass": "bright_lmxrb_outburst",
-    "alert_channels": ["gcn_kafka", "atel", "xbnews", "voevent"],
-    "notice_stage": ["initial", "update"],
+    "alert_channels": [
+      "gcn_kafka",
+      "atel",
+      "xbnews",
+      "voevent"
+    ],
+    "notice_stage": [
+      "initial",
+      "update"
+    ],
     "criteria": {
       "max_galactic_latitude_deg": 15,
-      "require_multiwavelength_confirmation": ["xray", "optical"]
+      "require_multiwavelength_confirmation": [
+        "xray",
+        "optical"
+      ]
     }
   },
   "objectives": {
@@ -36,7 +47,11 @@
       {
         "phase": "early_followup",
         "min_facilities": 3,
-        "required_wavelengths": ["xray", "radio", "optical"],
+        "required_wavelengths": [
+          "xray",
+          "radio",
+          "optical"
+        ],
         "require_strict_simultaneity": true,
         "observe_within_hours": 48,
         "results_within_hours": 72,
@@ -45,7 +60,10 @@
       {
         "phase": "state_transition",
         "min_facilities": 2,
-        "required_wavelengths": ["xray", "radio"],
+        "required_wavelengths": [
+          "xray",
+          "radio"
+        ],
         "require_strict_simultaneity": true,
         "observe_within_hours": 336,
         "results_within_hours": 384,
@@ -57,7 +75,12 @@
     "activation_mode": "advisory_board_vetted",
     "advisory_body": "TDAMM Trigger Advocate Committee",
     "review_sla_hours": 12,
-    "communication_channels": ["atel", "gcn_circular", "across", "tdamm_slack"],
+    "communication_channels": [
+      "atel",
+      "gcn_circular",
+      "across",
+      "tdamm_slack"
+    ],
     "notify_on_activation": true,
     "notify_on_abort": true,
     "escalation_rules": [
@@ -133,7 +156,11 @@
       "approval_timeout_minutes": 180,
       "auto_send": false,
       "payload": {
-        "bands": ["C", "X", "Ku"],
+        "bands": [
+          "C",
+          "X",
+          "Ku"
+        ],
         "exposure_time_minutes": 90,
         "urgency": "time_critical",
         "polarimetry": true,
@@ -160,7 +187,11 @@
       "auto_send": true,
       "payload": {
         "observation_mode": "TIME_CRITICAL",
-        "observation_choices": ["gp", "rp", "ip"],
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
         "exposure_time": 30,
         "exposure_counts": 5,
         "maximum_airmass": 2.0,
@@ -229,7 +260,11 @@
       "approval_timeout_minutes": 240,
       "auto_send": false,
       "payload": {
-        "bands": ["C", "X", "Ku"],
+        "bands": [
+          "C",
+          "X",
+          "Ku"
+        ],
         "exposure_time_minutes": 90,
         "urgency": "time_critical",
         "polarimetry": true,
@@ -243,7 +278,12 @@
     "data_release_policy": "immediate_public",
     "proprietary_period_hours": 0,
     "public_summary": "Strictly simultaneous multiwavelength community campaign for a bright X-ray binary outburst.",
-    "archive_targets": ["NASA HEASARC", "NRAO Archive", "LCO Science Archive", "Zenodo"],
+    "archive_targets": [
+      "NASA HEASARC",
+      "NRAO Archive",
+      "LCO Science Archive",
+      "Zenodo"
+    ],
     "require_doi_for_products": true,
     "credit_roles": [
       "strategy_design",

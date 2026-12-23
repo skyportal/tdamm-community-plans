@@ -1,6 +1,6 @@
 # IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign
 
-- **Plan ID:** `gw-bns-ir1-production` · **Version:** `1.0.0` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
+- **Plan ID:** `gw-bns-ir1-production` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` · **Science Case:** `bns_kilonova`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/gw-bns-ir1-production.json`](../../plans/gw-bns-ir1-production.json)

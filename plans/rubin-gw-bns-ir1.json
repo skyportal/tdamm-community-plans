@@ -4,7 +4,7 @@
   "plan_id": "rubin-gw-bns-ir1",
   "title": "Rubin Observatory IR1 Binary Neutron Star Merger ToO Strategy (Gold/Silver/Bronze)",
   "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 2.1 Binary Neutron Star merger strategy for IGWN IR1. Implements Initial-only human-vetted alert filtering, chirp-mass and Omega_obs cuts, Gold/Silver/Bronze tier selection, 3x30 s multi-exposure depth (avoiding long single-exposure CCD artifacts and shallow IR1 templates), 30-minute intra-night asteroid rejection, and Rubin ToO Advisory Board escalation rules.",
-  "version": "2026.1.0",
+  "version": "0.0.1",
   "status": "review",
   "mode": "production",
   "dry_run": false,
@@ -28,8 +28,13 @@
   "trigger": {
     "trigger_type": "gw",
     "subclass": "bns",
-    "alert_channels": ["gcn_kafka", "gracedb"],
-    "notice_stage": ["initial"],
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "notice_stage": [
+      "initial"
+    ],
     "active_season_constraint": "during_gw_run",
     "criteria": {
       "area_metric": "observable_90",
@@ -37,7 +42,7 @@
       "trim_to_area_deg2": 1500,
       "min_observable_probability": 0.1,
       "max_distance_mpc": null,
-      "max_far_hz": 1.6e-8,
+      "max_far_hz": 1.6e-08,
       "min_bns_nsbh_prob": 0.9,
       "min_has_ns": 0.5,
       "min_has_remnant": 0.1,
@@ -78,7 +83,9 @@
         "notes": "Escalate to Rubin ToO Advisory Board for WFD survey prioritization over 3 nights."
       }
     ],
-    "broker_filters": ["boom:rubin-gw-kilonova"]
+    "broker_filters": [
+      "boom:rubin-gw-kilonova"
+    ]
   },
   "objectives": {
     "science_case": "bns_kilonova",
@@ -88,7 +95,9 @@
         "phase": "search",
         "tier_id": "gold",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 12,
         "results_within_hours": 24,
         "notes": "Gold Night 0 rapid 4-band discovery (~0.85 hr per scan x 3 scans)."
@@ -97,7 +106,9 @@
         "phase": "characterization",
         "tier_id": "gold",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 72,
         "results_within_hours": 96,
         "notes": "Gold Nights 1-3 deeper 3x30 s giz light-curve and color evolution."
@@ -106,7 +117,9 @@
         "phase": "search",
         "tier_id": "silver",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 12,
         "results_within_hours": 24
       },
@@ -114,7 +127,9 @@
         "phase": "characterization",
         "tier_id": "silver",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 72,
         "results_within_hours": 96
       },
@@ -122,7 +137,9 @@
         "phase": "search",
         "tier_id": "bronze",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 12,
         "results_within_hours": 24
       },
@@ -130,7 +147,9 @@
         "phase": "characterization",
         "tier_id": "bronze",
         "min_facilities": 1,
-        "required_wavelengths": ["optical"],
+        "required_wavelengths": [
+          "optical"
+        ],
         "observe_within_hours": 72,
         "results_within_hours": 96
       }
@@ -140,7 +159,12 @@
     "activation_mode": "hybrid",
     "advisory_body": "Rubin ToO Advisory Board",
     "review_sla_hours": 24,
-    "communication_channels": ["gcn_circular", "tns_astronote", "treasure_map", "across"],
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map",
+      "across"
+    ],
     "notify_on_activation": true,
     "notify_on_abort": true,
     "escalation_rules": [
@@ -214,7 +238,9 @@
       "key": "rubin-gold-n0",
       "title": "Rubin Gold Night 0 rapid 4-band scans",
       "phase": "search",
-      "tiers": ["gold"],
+      "tiers": [
+        "gold"
+      ],
       "request_kind": "observation_plan",
       "facility": {
         "facility_id": "rubin",
@@ -226,7 +252,11 @@
       "end_minute": 720,
       "cadence": {
         "strategy": "explicit_epochs",
-        "epoch_offsets_hours": [1, 3, 5],
+        "epoch_offsets_hours": [
+          1,
+          3,
+          5
+        ],
         "min_visit_separation_minutes": 30,
         "n_epochs": 3
       },
@@ -245,7 +275,9 @@
         "integrated_probability": 90,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [0],
+        "epoch_nights": [
+          0
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -256,7 +288,9 @@
       "key": "rubin-gold-n123",
       "title": "Rubin Gold Nights 1-3 deep 3x30 s giz monitoring",
       "phase": "characterization",
-      "tiers": ["gold"],
+      "tiers": [
+        "gold"
+      ],
       "request_kind": "observation_plan",
       "facility": {
         "facility_id": "rubin",
@@ -268,7 +302,11 @@
       "end_minute": 5760,
       "cadence": {
         "strategy": "explicit_epochs",
-        "epoch_offsets_hours": [24, 48, 72],
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
         "min_visit_separation_minutes": 30,
         "n_epochs": 3
       },
@@ -286,7 +324,11 @@
         "integrated_probability": 90,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [1, 2, 3],
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "post_embargo_80h"
@@ -297,7 +339,9 @@
       "key": "rubin-silver-n0",
       "title": "Rubin Silver Night 0 two-scan gi tiling",
       "phase": "search",
-      "tiers": ["silver"],
+      "tiers": [
+        "silver"
+      ],
       "request_kind": "observation_plan",
       "facility": {
         "facility_id": "rubin",
@@ -309,7 +353,10 @@
       "end_minute": 720,
       "cadence": {
         "strategy": "explicit_epochs",
-        "epoch_offsets_hours": [1, 5],
+        "epoch_offsets_hours": [
+          1,
+          5
+        ],
         "min_visit_separation_minutes": 30,
         "n_epochs": 2
       },
@@ -328,7 +375,9 @@
         "trim_area_deg2": 500,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [0],
+        "epoch_nights": [
+          0
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -339,7 +388,9 @@
       "key": "rubin-silver-n123",
       "title": "Rubin Silver Nights 1-3 deep 3x30 s gi monitoring",
       "phase": "characterization",
-      "tiers": ["silver"],
+      "tiers": [
+        "silver"
+      ],
       "request_kind": "observation_plan",
       "facility": {
         "facility_id": "rubin",
@@ -351,7 +402,11 @@
       "end_minute": 5760,
       "cadence": {
         "strategy": "explicit_epochs",
-        "epoch_offsets_hours": [24, 48, 72],
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
         "min_visit_separation_minutes": 30,
         "n_epochs": 3
       },
@@ -370,7 +425,11 @@
         "trim_area_deg2": 500,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [1, 2, 3],
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "post_embargo_80h"
@@ -381,7 +440,9 @@
       "key": "rubin-bronze-n0",
       "title": "Rubin Bronze Night 0 wide-area gi scan (<=1500 deg^2)",
       "phase": "search",
-      "tiers": ["bronze"],
+      "tiers": [
+        "bronze"
+      ],
       "request_kind": "observation_plan",
       "facility": {
         "facility_id": "rubin",
@@ -411,7 +472,9 @@
         "trim_area_deg2": 1500,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [0],
+        "epoch_nights": [
+          0
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -422,7 +485,9 @@
       "key": "rubin-bronze-n123",
       "title": "Rubin Bronze Nights 1-3 gi monitoring (<=1500 deg^2)",
       "phase": "characterization",
-      "tiers": ["bronze"],
+      "tiers": [
+        "bronze"
+      ],
       "request_kind": "observation_plan",
       "facility": {
         "facility_id": "rubin",
@@ -434,7 +499,11 @@
       "end_minute": 5760,
       "cadence": {
         "strategy": "explicit_epochs",
-        "epoch_offsets_hours": [24, 48, 72],
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
         "min_visit_separation_minutes": 30,
         "n_epochs": 3
       },
@@ -453,7 +522,11 @@
         "trim_area_deg2": 1500,
         "galactic_plane_avoidance_deg": 10,
         "dither": true,
-        "epoch_nights": [1, 2, 3],
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -466,7 +539,11 @@
     "data_release_policy": "rubin_alerts_immediate_pixels_80h",
     "proprietary_period_hours": 80,
     "public_summary": "Live Rubin Observatory IR1 BNS gravitational-wave ToO campaign (immediate public alerts; images released after 80 h embargo).",
-    "archive_targets": ["Rubin Science Platform", "Treasure Map", "TNS"],
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "TNS"
+    ],
     "require_doi_for_products": true,
     "credit_roles": [
       "strategy_design",
