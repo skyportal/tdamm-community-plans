@@ -16,7 +16,7 @@ flowchart TD
     alert --> gate
     no_too["No Campaign / No ToO"]
     gate -->|No| no_too
-    exec_plan["Auto-Activate (6 steps)"]
+    exec_plan["Hybrid Activate: Auto First Epoch + Operator / Trigger Advocate Oversight"]
     gate -->|Yes| exec_plan
     style exec_plan fill:#dcfce7,stroke:#16a34a,color:#1f2937
     style alert fill:#dbeafe,stroke:#2563eb,color:#1f2937

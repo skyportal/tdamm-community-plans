@@ -167,5 +167,24 @@
     "public_summary": "Internal IGWN IR1 rehearsal drill (dry-run only; no public release).",
     "archive_targets": [],
     "require_doi_for_products": false
+  },
+  "governance": {
+    "notification_subscriptions": {
+      "allow_self_subscribe": true,
+      "supported_outcomes": [
+        "pass",
+        "fail",
+        "both"
+      ],
+      "default_outcome": "pass",
+      "channels": [
+        "skyportal_in_app",
+        "email",
+        "slack"
+      ],
+      "include_gate_trace": true,
+      "notes": "Group members can opt in per campaign plan to pass, fail, or both outcomes to audit why triggers activated or were rejected."
+    },
+    "activation_mode": "automatic"
   }
 }

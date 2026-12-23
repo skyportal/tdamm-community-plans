@@ -77,6 +77,112 @@ class AlertEvaluationReport:
         }
 
 
+@dataclass
+class NotificationSubscription:
+    """User subscription for pass, fail, or both trigger outcomes on a single plan."""
+
+    subscriber: str
+    plan_id: str
+    notify_on: str = "pass"  # "pass" | "fail" | "both"
+    channels: list[str] = field(default_factory=lambda: ["skyportal_in_app"])
+
+    def matches(self, passed: bool) -> bool:
+        if self.notify_on == "both":
+            return True
+        if self.notify_on == "pass":
+            return passed
+        if self.notify_on == "fail":
+            return not passed
+        return False
+
+
+@dataclass
+class NotificationDispatch:
+    """Resolved notification to deliver to a subscriber for a plan evaluation."""
+
+    subscriber: str
+    plan_id: str
+    alert_id: str
+    outcome: str  # "pass" | "fail"
+    channels: list[str]
+    message: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "subscriber": self.subscriber,
+            "plan_id": self.plan_id,
+            "alert_id": self.alert_id,
+            "outcome": self.outcome,
+            "channels": self.channels,
+            "message": self.message,
+        }
+
+
+def resolve_notification_dispatches(
+    report: AlertEvaluationReport,
+    subscriptions: list[NotificationSubscription],
+) -> list[NotificationDispatch]:
+    """Compute which per-plan subscribers should be notified for an alert evaluation."""
+    eval_by_plan = {ev.plan_id: ev for ev in report.evaluations}
+    dispatches: list[NotificationDispatch] = []
+    for sub in subscriptions:
+        ev = eval_by_plan.get(sub.plan_id)
+        if ev is None or ev.skipped_reason is not None:
+            continue
+        if not sub.matches(ev.matched):
+            continue
+        if ev.matched:
+            outcome = "pass"
+            msg = (
+                f"[{report.alert_id}] PASSED {ev.plan_id} "
+                f"(all {len(ev.checks)} trigger gates satisfied)"
+            )
+        else:
+            outcome = "fail"
+            reasons = "; ".join(f"{c.name}: {c.detail}" for c in ev.failed_checks)
+            msg = f"[{report.alert_id}] FAILED {ev.plan_id} — {reasons}"
+        dispatches.append(
+            NotificationDispatch(
+                subscriber=sub.subscriber,
+                plan_id=ev.plan_id,
+                alert_id=report.alert_id,
+                outcome=outcome,
+                channels=list(sub.channels),
+                message=msg,
+            )
+        )
+    return dispatches
+
+
+def check_expected_outcome(
+    alert: dict[str, Any],
+    report: AlertEvaluationReport,
+) -> list[str]:
+    """Verify a replay report matches expected_plan_id and optional expected_failed_gates."""
+    errors: list[str] = []
+    if "expected_plan_id" in alert and report.selected_plan_id != alert["expected_plan_id"]:
+        errors.append(
+            f"{report.alert_id}: expected selected_plan_id={alert['expected_plan_id']!r}, "
+            f"got {report.selected_plan_id!r}"
+        )
+    expected_gates = alert.get("expected_failed_gates")
+    if isinstance(expected_gates, dict):
+        by_id = {ev.plan_id: ev for ev in report.evaluations}
+        for plan_id, req_gates in expected_gates.items():
+            ev = by_id.get(plan_id)
+            if ev is None:
+                errors.append(f"{report.alert_id}: expected evaluation for plan {plan_id!r} not found")
+                continue
+            actual_failed = {c.name for c in ev.failed_checks}
+            missing = [g for g in req_gates if g not in actual_failed]
+            if missing:
+                errors.append(
+                    f"{report.alert_id} [{plan_id}]: expected failed gates {missing} "
+                    f"(actual failed: {sorted(actual_failed)})"
+                )
+    return errors
+
+
 def evaluate_alert_against_plan(
     alert: dict[str, Any],
     plan: dict[str, Any],
@@ -481,6 +587,11 @@ def main(argv: list[str] | None = None) -> int:
         dest="as_json",
         help="Emit machine-readable JSON output.",
     )
+    parser.add_argument(
+        "--check-expected",
+        action="store_true",
+        help="Exit non-zero if any replayed alert diverges from expected_plan_id or expected_failed_gates.",
+    )
     args = parser.parse_args(argv)
 
     plans: list[dict[str, Any]] = []
@@ -493,14 +604,23 @@ def main(argv: list[str] | None = None) -> int:
         plans.append(plan)
 
     reports: list[AlertEvaluationReport] = []
+    assertion_errors: list[str] = []
     for apath in args.alerts:
         alert = json.loads(apath.read_text(encoding="utf-8"))
-        reports.append(evaluate_alert(alert, plans))
+        report = evaluate_alert(alert, plans)
+        reports.append(report)
+        if args.check_expected:
+            assertion_errors.extend(check_expected_outcome(alert, report))
 
     if args.as_json:
         print(json.dumps([r.to_dict() for r in reports], indent=2))
     else:
         print("\n\n".join(format_report_text(r) for r in reports))
+
+    if assertion_errors:
+        for err in assertion_errors:
+            print(f"ASSERTION FAILED: {err}", file=sys.stderr)
+        return 1
     return 0
 
 

@@ -1,6 +1,7 @@
 {
   "alert_id": "IC-143479_9218586",
-  "event_time_utc": "2026-11-14T18:50:00Z",
+  "official_name": "IceCube-261113A",
+  "event_time_utc": "2026-11-13T16:48:28.48Z",
   "trigger_type": "neutrino",
   "notice_stage": "initial",
   "retracted": false,
@@ -8,13 +9,21 @@
   "kafka_topic": "gcn.notices.icecube.gold_bronze_track_alerts",
   "alert_stream": "ICECUBE_Astrotrack_GOLD",
   "notice_url": "https://gcn.gsfc.nasa.gov/notices_amon_g_b/143479_9218586.amon",
-  "summary": "Real Nov 14, 2026 IceCube Gold downgoing 8 PeV alert. Initially appeared to pass because signalness=0.401 >= 0.40, but failed Rubin's P_astro cut (p_astro=0.38 < 0.40 standard and < 0.50 EHE).",
+  "summary": "Real Nov 13-14, 2026 IceCube-261113A Gold downgoing 8 PeV alert (RA=165.45 deg, Dec=-14.94 deg, FAR=0.2215/yr). Initially appeared to pass because signalness=0.401 >= 0.40, but failed Rubin's P_astro cut (p_astro=0.38 < 0.40 standard and < 0.50 EHE).",
+  "ra_deg": 165.45,
+  "dec_deg": -14.94,
+  "far_hz": 7.02e-9,
   "p_astro": 0.38,
   "signalness": 0.401,
   "energy_tev": 8000,
   "observable_probability": 0.95,
-  "galactic_latitude_deg": -28.0,
+  "galactic_latitude_deg": 40.5,
   "min_airmass": 1.45,
   "observable_duration_minutes": 180,
-  "expected_plan_id": null
+  "expected_plan_id": null,
+  "expected_failed_gates": {
+    "rubin-neutrino-ehe": ["min_p_astro[p_astro]"],
+    "rubin-neutrino-coincidence": ["multi_messenger_coincidence"],
+    "rubin-neutrino-standard": ["min_p_astro[p_astro]"]
+  }
 }

@@ -112,7 +112,23 @@
         "description": "Fall back to the standard 0.2 h/event neutrino cadence (Table 3) with 30 s exposures.",
         "science_impact": "Reduces sensitivity to z > 1 counterparts."
       }
-    ]
+    ],
+    "notification_subscriptions": {
+      "allow_self_subscribe": true,
+      "supported_outcomes": [
+        "pass",
+        "fail",
+        "both"
+      ],
+      "default_outcome": "pass",
+      "channels": [
+        "skyportal_in_app",
+        "email",
+        "slack"
+      ],
+      "include_gate_trace": true,
+      "notes": "Group members can opt in per campaign plan to pass, fail, or both outcomes to audit why triggers activated or were rejected."
+    }
   },
   "steps": [
     {

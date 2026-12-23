@@ -55,7 +55,7 @@ flowchart TD
 | Plan | Trigger | Mode | Governance | Steps | Release Policy | Diagram |
 |---|---|---|---|---:|---|---|
 | **Binary Black Hole AGN-Disk Flare Monitoring Campaign** | `gw` | `production` | `automatic` | 3 | `quicklook_immediate_reduced_24h` | [View Decision Tree](gw-bbh-agn-flare.md) |
-| **IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign** | `gw` | `production` | `automatic` | 6 | `quicklook_immediate_reduced_24h` | [View Decision Tree](gw-bns-ir1-production.md) |
+| **IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign** | `gw` | `production` | `hybrid` | 6 | `quicklook_immediate_reduced_24h` | [View Decision Tree](gw-bns-ir1-production.md) |
 | **IGWN IR1 Binary Neutron Star Rehearsal Drill** | `gw` | `rehearsal` | `automatic` | 4 | `rehearsal_internal` | [View Decision Tree](gw-bns-ir1-rehearsal.md) |
 | **Rubin Observatory IR1 Binary Neutron Star Merger ToO Strategy (Gold/Silver/Bronze)** | `gw/bns` | `production` | `hybrid` | 6 | `rubin_alerts_immediate_pixels_80h` | [View Decision Tree](rubin-gw-bns-ir1.md) |
 | **Rubin Observatory Coincident Neutrino + GW/GRB Deep ToO Campaign** | `neutrino/neutrino_mm_coincidence` | `production` | `automatic` | 2 | `rubin_alerts_immediate_pixels_80h` | [View Decision Tree](rubin-neutrino-coincidence.md) |

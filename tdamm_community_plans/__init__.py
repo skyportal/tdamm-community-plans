@@ -3,9 +3,13 @@
 from .evaluate import (
     AlertEvaluationReport,
     GateCheck,
+    NotificationDispatch,
+    NotificationSubscription,
     PlanEvaluation,
+    check_expected_outcome,
     evaluate_alert,
     evaluate_alert_against_plan,
+    resolve_notification_dispatches,
 )
 from .skyportal import compile_to_skyportal
 from .validate import (
@@ -29,12 +33,16 @@ __all__ = [
     "AlertEvaluationReport",
     "GW_PHASES",
     "GateCheck",
+    "NotificationDispatch",
+    "NotificationSubscription",
     "PlanEvaluation",
     "SCHEMA_ROOT",
     "ValidationReport",
+    "check_expected_outcome",
     "compile_to_skyportal",
     "evaluate_alert",
     "evaluate_alert_against_plan",
+    "resolve_notification_dispatches",
     "generate_visualizations",
     "load_registry",
     "render_execution_dag",

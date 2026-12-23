@@ -9,8 +9,12 @@ import pytest
 
 from tdamm_community_plans.evaluate import (
     ALERTS_ROOT,
+    NotificationSubscription,
+    check_expected_outcome,
     evaluate_alert,
     format_report_text,
+    main as evaluate_main,
+    resolve_notification_dispatches,
 )
 from tdamm_community_plans.validate import PLANS_ROOT
 
@@ -22,9 +26,68 @@ ALL_ALERTS = sorted(ALERTS_ROOT.glob("*.json"))
 def test_example_alert_fixtures_match_expected_plan(alert_path: Path) -> None:
     alert = json.loads(alert_path.read_text(encoding="utf-8"))
     report = evaluate_alert(alert, ALL_PLANS)
+    assert check_expected_outcome(alert, report) == []
     assert report.selected_plan_id == alert["expected_plan_id"]
     rendered = format_report_text(report)
     assert alert["alert_id"] in rendered
+
+
+def test_cli_check_expected_passes_on_all_fixtures() -> None:
+    rc = evaluate_main([*(str(p) for p in ALL_ALERTS), "--check-expected"])
+    assert rc == 0
+
+
+def test_per_plan_pass_fail_both_notification_subscriptions() -> None:
+    subs = [
+        NotificationSubscription(
+            subscriber="observer@example.org",
+            plan_id="rubin-neutrino-standard",
+            notify_on="pass",
+            channels=["skyportal_in_app", "email"],
+        ),
+        NotificationSubscription(
+            subscriber="duty-astronomer@example.org",
+            plan_id="rubin-neutrino-standard",
+            notify_on="fail",
+            channels=["skyportal_in_app", "slack"],
+        ),
+        NotificationSubscription(
+            subscriber="lead@example.org",
+            plan_id="rubin-neutrino-standard",
+            notify_on="both",
+            channels=["skyportal_in_app", "email", "slack"],
+        ),
+    ]
+
+    # Failed real alert (IC-143479_9218586 / IceCube-261113A) notifies 'fail' and 'both', NOT 'pass'
+    ic_pastro = json.loads((ALERTS_ROOT / "icecube-143479-9218586.json").read_text(encoding="utf-8"))
+    rep_fail = evaluate_alert(ic_pastro, ALL_PLANS)
+    dispatches_fail = resolve_notification_dispatches(rep_fail, subs)
+    assert {d.subscriber for d in dispatches_fail} == {
+        "duty-astronomer@example.org",
+        "lead@example.org",
+    }
+    assert all(d.outcome == "fail" and "signalness=0.401 ignored" in d.message for d in dispatches_fail)
+
+    # Failed real alert (IC-143692_14408804 airmass 2.3) notifies 'fail' and 'both' with airmass reason
+    ic_am = json.loads((ALERTS_ROOT / "icecube-143692-14408804.json").read_text(encoding="utf-8"))
+    rep_am = evaluate_alert(ic_am, ALL_PLANS)
+    dispatches_am = resolve_notification_dispatches(rep_am, subs)
+    assert {d.subscriber for d in dispatches_am} == {
+        "duty-astronomer@example.org",
+        "lead@example.org",
+    }
+    assert all(d.outcome == "fail" and "min_airmass=2.3 >= 2" in d.message for d in dispatches_am)
+
+    # Passing real alert (IceCube-260708A) notifies 'pass' and 'both', NOT 'fail'
+    ic_pass = json.loads((ALERTS_ROOT / "icecube-260708a.json").read_text(encoding="utf-8"))
+    rep_pass = evaluate_alert(ic_pass, ALL_PLANS)
+    dispatches_pass = resolve_notification_dispatches(rep_pass, subs)
+    assert {d.subscriber for d in dispatches_pass} == {
+        "observer@example.org",
+        "lead@example.org",
+    }
+    assert all(d.outcome == "pass" and "PASSED rubin-neutrino-standard" in d.message for d in dispatches_pass)
 
 
 def test_ic_143479_rejects_signalness_vs_p_astro_confusion() -> None:

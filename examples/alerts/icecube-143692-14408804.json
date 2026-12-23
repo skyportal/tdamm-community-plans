@@ -15,5 +15,10 @@
   "galactic_latitude_deg": -22.5,
   "min_airmass": 2.3,
   "observable_duration_minutes": 0,
-  "expected_plan_id": null
+  "expected_plan_id": null,
+  "expected_failed_gates": {
+    "rubin-neutrino-ehe": ["min_energy_tev", "max_airmass", "min_observable_duration_minutes"],
+    "rubin-neutrino-coincidence": ["max_airmass", "min_observable_duration_minutes", "multi_messenger_coincidence"],
+    "rubin-neutrino-standard": ["max_airmass", "min_observable_duration_minutes"]
+  }
 }

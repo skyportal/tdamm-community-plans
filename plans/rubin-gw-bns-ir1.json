@@ -231,7 +231,23 @@
         "description": "Raise minimum cumulative probability threshold from 10% up to at most 20%.",
         "science_impact": "Saves time on poorly visible events without skipping high-significance triggers."
       }
-    ]
+    ],
+    "notification_subscriptions": {
+      "allow_self_subscribe": true,
+      "supported_outcomes": [
+        "pass",
+        "fail",
+        "both"
+      ],
+      "default_outcome": "pass",
+      "channels": [
+        "skyportal_in_app",
+        "email",
+        "slack"
+      ],
+      "include_gate_trace": true,
+      "notes": "Group members can opt in per campaign plan to pass, fail, or both outcomes to audit why triggers activated or were rejected."
+    }
   },
   "steps": [
     {
