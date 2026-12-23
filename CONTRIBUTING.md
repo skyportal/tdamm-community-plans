@@ -19,8 +19,7 @@ pytest -q
 
 1. Add `schema/v1/facilities/<facility_id>.schema.json` using JSON Schema Draft 2020-12 (`"$schema": "https://json-schema.org/draft/2020-12/schema"`) and a matching `$id`.
 2. Match the corresponding SkyPortal facility adapter's `form_json_schema`, omitting fields managed dynamically by SkyPortal at dispatch (`start_date`, `end_date`, `queue_name`, and the reserved `default` marker).
-3. For wide-field tiling facilities using SkyPortal's `MMAAPI`/`gwemopt` planner, compose `gwemopt-tiling.schema.json` via `allOf` (see `schema/v1/facilities/ztf.schema.json`).
-4. Add or update a unit test in `tests/test_schemas.py` covering valid and invalid payloads for the new facility.
+3. Add or update a unit test in `tests/test_schemas.py` covering valid and invalid payloads for the new facility.
 
 ## Versioning Policy
 

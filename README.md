@@ -16,7 +16,6 @@ schema/v1/
     step.schema.json          # Portable facility steps, cadences, simultaneity & gates
     attribution.schema.json   # Open-science release, proprietary period, DOIs & credit roles
   facilities/
-    gwemopt-tiling.schema.json  # Shared wide-field tiling payload base (MMAAPI)
     rubin.schema.json           # Vera C. Rubin Observatory LSSTCam ToO (RUBINMMAAPI)
     ztf.schema.json             # ZTF wide-field observation plans (ZTFMMAAPI)
     winter.schema.json          # WINTER NIR tiling & point-target follow-up (WINTERAPI)

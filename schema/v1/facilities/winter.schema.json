@@ -2,22 +2,61 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/winter.schema.json",
   "title": "WINTER Facility Payload",
-  "description": "Payload schema for the Palomar WINTER NIR imager: supports both wide-field gwemopt observation plans and point-target WINTERAPI follow-up requests.",
+  "description": "Payload schema for the Palomar WINTER NIR imager: supports both wide-field observation plans and point-target WINTERAPI follow-up requests.",
   "oneOf": [
     {
       "title": "WINTER Wide-Field Observation Plan",
+      "type": "object",
+      "required": [
+        "filters",
+        "filter_strategy",
+        "schedule_type",
+        "schedule_strategy",
+        "exposure_time",
+        "maximum_airmass",
+        "integrated_probability"
+      ],
+      "properties": {
+        "scheduler": { "type": "string", "enum": ["gwemopt"], "default": "gwemopt" },
+        "filters": {
+          "type": "string",
+          "pattern": "^(Y|J|Hs|dark)(,(Y|J|Hs|dark))*$"
+        },
+        "filter_strategy": { "type": "string", "enum": ["block", "integrated"] },
+        "schedule_type": {
+          "type": "string",
+          "enum": ["greedy", "greedy_slew", "sear", "airmass_weighted"]
+        },
+        "schedule_strategy": { "type": "string", "enum": ["tiling", "galaxy"] },
+        "exposure_time": { "type": "number", "exclusiveMinimum": 0 },
+        "maximum_airmass": { "type": "number", "minimum": 1, "maximum": 5 },
+        "integrated_probability": { "type": "number", "minimum": 0, "maximum": 100 },
+        "minimum_time_difference": { "type": "number", "exclusiveMinimum": 0 },
+        "max_nb_tiles": { "type": "integer", "minimum": 1 },
+        "field_ids": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1 }
+        }
+      },
       "allOf": [
-        { "$ref": "gwemopt-tiling.schema.json" },
         {
-          "type": "object",
-          "properties": {
-            "filters": {
-              "type": "string",
-              "pattern": "^(Y|J|Hs|dark)(,(Y|J|Hs|dark))*$"
-            }
+          "if": {
+            "properties": { "filter_strategy": { "const": "integrated" } },
+            "required": ["filter_strategy"]
+          },
+          "then": {
+            "required": ["minimum_time_difference"]
           }
         }
-      ]
+      ],
+      "not": {
+        "anyOf": [
+          { "required": ["default"] },
+          { "required": ["start_date"] },
+          { "required": ["end_date"] },
+          { "required": ["queue_name"] }
+        ]
+      }
     },
     {
       "title": "WINTER Point-Target Follow-up Request (WINTERAPI)",

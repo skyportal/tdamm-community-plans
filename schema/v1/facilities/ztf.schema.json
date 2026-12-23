@@ -2,27 +2,94 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/ztf.schema.json",
   "title": "ZTF Observation Plan Payload",
-  "description": "Payload schema for Zwicky Transient Facility (ZTF) wide-field observation plans executed via SkyPortal's ZTFMMAAPI.",
+  "description": "Payload schema for Zwicky Transient Facility (ZTF) wide-field observation plans executed via SkyPortal's ZTFMMAAPI. start_date, end_date, and queue_name are populated dynamically by SkyPortal.",
+  "type": "object",
+  "required": [
+    "filters",
+    "filter_strategy",
+    "schedule_type",
+    "schedule_strategy",
+    "exposure_time",
+    "maximum_airmass",
+    "integrated_probability"
+  ],
+  "properties": {
+    "scheduler": {
+      "type": "string",
+      "enum": ["gwemopt"],
+      "default": "gwemopt"
+    },
+    "filters": {
+      "type": "string",
+      "pattern": "^(ztf[gri]|[gri])(,(ztf[gri]|[gri]))*$",
+      "description": "Comma-separated ZTF filters (g/r/i or ztfg/ztfr/ztfi)."
+    },
+    "filter_strategy": {
+      "type": "string",
+      "enum": ["block", "integrated"]
+    },
+    "schedule_type": {
+      "type": "string",
+      "enum": ["greedy", "greedy_slew", "sear", "airmass_weighted"]
+    },
+    "schedule_strategy": {
+      "type": "string",
+      "enum": ["tiling", "galaxy"]
+    },
+    "exposure_time": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Per-exposure integration time in seconds."
+    },
+    "maximum_airmass": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "integrated_probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100
+    },
+    "minimum_time_difference": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Minimum time separation (minutes) between visits when filter_strategy is 'integrated'."
+    },
+    "program_id": {
+      "type": "string",
+      "enum": ["Partnership", "Caltech", "Public"]
+    },
+    "subprogram_name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "galactic_plane": { "type": "boolean" },
+    "balrog": { "type": "boolean" },
+    "max_nb_tiles": { "type": "integer", "minimum": 1 },
+    "field_ids": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 }
+    }
+  },
   "allOf": [
-    { "$ref": "gwemopt-tiling.schema.json" },
     {
-      "type": "object",
-      "properties": {
-        "filters": {
-          "type": "string",
-          "pattern": "^(ztf[gri]|[gri])(,(ztf[gri]|[gri]))*$",
-          "description": "Comma-separated ZTF filters (g/r/i or ztfg/ztfr/ztfi)."
-        },
-        "program_id": {
-          "type": "string",
-          "enum": ["Partnership", "Caltech", "Public"]
-        },
-        "subprogram_name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 64
-        }
+      "if": {
+        "properties": { "filter_strategy": { "const": "integrated" } },
+        "required": ["filter_strategy"]
+      },
+      "then": {
+        "required": ["minimum_time_difference"]
       }
     }
-  ]
+  ],
+  "not": {
+    "anyOf": [
+      { "required": ["default"] },
+      { "required": ["start_date"] },
+      { "required": ["end_date"] },
+      { "required": ["queue_name"] }
+    ]
+  }
 }

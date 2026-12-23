@@ -117,18 +117,6 @@ def _validate_facility_payloads(
                 report.errors.append(
                     f"facility[{key}/{facility_id}][{_format_path(err.path)}]: {err.message}"
                 )
-        elif step.get("request_kind") == "observation_plan":
-            tvalidator = Draft202012Validator(
-                schemas["facilities/gwemopt-tiling.schema.json"], registry=registry
-            )
-            for err in sorted(tvalidator.iter_errors(payload), key=lambda e: list(e.path)):
-                report.errors.append(
-                    f"facility[{key}/gwemopt-tiling][{_format_path(err.path)}]: {err.message}"
-                )
-            if facility_id:
-                report.warnings.append(
-                    f"step[{key}]: no dedicated facility schema for '{facility_id}'; validated against generic gwemopt-tiling"
-                )
         elif facility_id:
             report.warnings.append(
                 f"step[{key}]: no dedicated facility schema for '{facility_id}'; payload structure not facility-checked"
@@ -137,7 +125,7 @@ def _validate_facility_payloads(
         if facility_id == "winter":
             if step.get("request_kind") == "observation_plan" and "schedule_type" not in payload:
                 report.errors.append(
-                    f"step[{key}]: winter observation_plan steps must use gwemopt-tiling payload fields"
+                    f"step[{key}]: winter observation_plan steps must use wide-field tiling payload fields"
                 )
             elif step.get("request_kind") == "followup" and "filter" not in payload:
                 report.errors.append(
