@@ -1,4 +1,4 @@
-# Campaign Plan Schema
+# TDAMM Community Plans (`tdamm-community-plans`)
 
 Open, versioned JSON Schemas (Draft 2020-12), semantic validation rules, and a SkyPortal ingestion compiler for **coordinated multi-facility time-domain and multi-messenger observing plans**.
 
@@ -33,7 +33,7 @@ plans/
   tdamm-grb-ulgrb-multifacility.json # TDAMM + Rubin ultra-long GRB multiwavelength plan
   tdamm-tde-nearby.json             # TDAMM nearby (<65 Mpc) TDE pre-peak to multi-year plan
   tdamm-xrb-outburst-simultaneous.json # TDAMM bright LMXRB strictly simultaneous campaign
-campaign_plan_schema/
+tdamm_community_plans/
   validate.py                 # Offline JSON Schema + semantic validator CLI
   visualize.py                # Mermaid decision-tree & interactive HTML generator CLI
   skyportal.py                # Compiler from portable plan -> SkyPortal CampaignPlanInput
@@ -49,7 +49,7 @@ tests/
 Browse rendered Mermaid decision trees directly on GitHub in [docs/plans/README.md](docs/plans/README.md), or regenerate the Markdown docs and standalone interactive HTML viewer locally:
 
 ```bash
-campaign-plan-visualize plans/*.json --out-dir docs/plans --html docs/index.html
+tdamm-plans-visualize plans/*.json --out-dir docs/plans --html docs/index.html
 ```
 
 On every pull request, GitHub Actions validates changed plans, posts a live Mermaid decision-tree preview as a PR comment (and Job Summary), and publishes the interactive HTML viewer to GitHub Pages on pushes to `main`.
@@ -65,10 +65,15 @@ On every pull request, GitHub Actions validates changed plans, posts a live Merm
 ## Quickstart
 
 ```bash
+pip install tdamm-community-plans
+# or from a local checkout:
 pip install -e ".[dev]"
 
 # Validate all community observing plans
-campaign-plan-validate plans/*.json
+tdamm-plans-validate plans/*.json
+
+# Regenerate Mermaid decision trees
+tdamm-plans-visualize plans/*.json --out-dir docs/plans
 
 # Run the full test suite
 pytest -q
@@ -79,7 +84,7 @@ pytest -q
 ```python
 import json
 from pathlib import Path
-from campaign_plan_schema import compile_to_skyportal
+from tdamm_community_plans import compile_to_skyportal
 
 plan = json.loads(Path("plans/rubin-gw-bns-ir1.json").read_text())
 

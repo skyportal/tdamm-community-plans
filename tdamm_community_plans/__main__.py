@@ -1,4 +1,4 @@
-"""Allow running ``python -m campaign_plan_schema plans/*.json`` cleanly."""
+"""Allow running ``python -m tdamm_community_plans plans/*.json`` cleanly."""
 
 import sys
 

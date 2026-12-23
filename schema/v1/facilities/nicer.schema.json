@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/nicer.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/facilities/nicer.schema.json",
   "title": "NICER X-ray ToO Follow-up Payload",
   "description": "Payload schema for NASA NICER X-ray Target of Opportunity requests via SkyPortal's NICERAPI.",
   "type": "object",

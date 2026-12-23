@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/trigger.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/trigger.schema.json",
   "title": "Campaign Trigger Criteria",
   "description": "Alert matching rules across multi-messenger and time-domain discovery streams (GW, neutrinos, GRBs, TDEs, XRBs, novae, supernovae, magnetars, solar system PHAs, and Galactic SNe).",
   "type": "object",

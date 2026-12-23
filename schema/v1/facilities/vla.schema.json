@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/vla.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/facilities/vla.schema.json",
   "title": "VLA / Broadband Radio Follow-up Payload",
   "description": "Payload schema for NRAO VLA and comparable centimeter/millimeter radio follow-up observations in coordinated TDAMM campaigns (GRBs, TDEs, XRBs, Novae, Supernovae, Magnetars, CBMs).",
   "type": "object",

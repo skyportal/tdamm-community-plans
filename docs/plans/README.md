@@ -1,6 +1,6 @@
-# Community Observing Plan Decision Trees
+# TDAMM Community Observing Plan Decision Trees
 
-Auto-generated from [`plans/*.json`](../../plans/) by `campaign-plan-visualize`.
+Auto-generated from [`plans/*.json`](../../plans/) by `tdamm-plans-visualize`.
 
 ## Cross-Stream Alert Routing
 

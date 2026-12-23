@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from jsonschema import Draft202012Validator
 
-from campaign_plan_schema import (
+from tdamm_community_plans import (
     SCHEMA_ROOT,
     compile_to_skyportal,
     validate_plan,

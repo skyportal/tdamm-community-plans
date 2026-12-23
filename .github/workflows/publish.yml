@@ -1,0 +1,55 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tooling
+        run: pip install build
+      - name: Build sdist and wheel
+        run: python -m build
+      - name: Smoke-test installed wheel outside source tree
+        run: |
+          pip install dist/*.whl
+          cd /tmp
+          python -c "
+          from tdamm_community_plans import SCHEMA_ROOT, validate_plan_file
+          from tdamm_community_plans.validate import PLANS_ROOT
+          plans = sorted(PLANS_ROOT.glob('*.json'))
+          assert plans, 'No bundled plans found in wheel'
+          for p in plans:
+              report = validate_plan_file(p)
+              assert report.ok, f'{p.name}: {report.errors}'
+          print(f'Wheel verified: {len(plans)} bundled plans validated against {SCHEMA_ROOT}')
+          "
+      - uses: actions/upload-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/tdamm-community-plans
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: python-package-distributions
+          path: dist/
+      - name: Publish distribution to PyPI via Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@release/v1

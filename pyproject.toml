@@ -1,14 +1,34 @@
 [build-system]
-requires = ["setuptools>=68"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
 
 [project]
-name = "campaign-plan-schema"
+name = "tdamm-community-plans"
 version = "0.1.0"
-description = "Open JSON Schemas, semantic validation, and SkyPortal ingestion compiler for coordinated multi-facility observing plans"
+description = "Open JSON Schemas, community observing plans, semantic validation, decision-tree visualizations, and SkyPortal ingestion compiler for Time-Domain and Multi-Messenger (TDAMM) astrophysics"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
+keywords = [
+    "astronomy",
+    "astrophysics",
+    "tdamm",
+    "multimessenger",
+    "gravitational-waves",
+    "skyportal",
+    "rubin",
+    "json-schema",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: GNU General Public License v3 or later (GPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Astronomy",
+]
 dependencies = [
     "jsonschema>=4.20",
     "referencing>=0.30",
@@ -19,9 +39,30 @@ dev = [
     "pytest>=8.0",
 ]
 
-[project.scripts]
-campaign-plan-validate = "campaign_plan_schema.validate:main"
-campaign-plan-visualize = "campaign_plan_schema.visualize:main"
+[project.urls]
+Homepage = "https://github.com/skyportal/tdamm-community-plans"
+Repository = "https://github.com/skyportal/tdamm-community-plans"
+Issues = "https://github.com/skyportal/tdamm-community-plans/issues"
 
-[tool.setuptools.packages.find]
-include = ["campaign_plan_schema*"]
+[project.scripts]
+tdamm-plans-validate = "tdamm_community_plans.validate:main"
+tdamm-plans-visualize = "tdamm_community_plans.visualize:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tdamm_community_plans"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"schema" = "tdamm_community_plans/_data/schema"
+"plans" = "tdamm_community_plans/_data/plans"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "/tdamm_community_plans",
+    "/schema",
+    "/plans",
+    "/tests",
+    "/README.md",
+    "/CONTRIBUTING.md",
+    "/LICENSE",
+    "/pyproject.toml",
+]

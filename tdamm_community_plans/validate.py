@@ -14,7 +14,17 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_ROOT = REPO_ROOT / "schema" / "v1"
+_PACKAGE_DATA_ROOT = Path(__file__).resolve().parent / "_data"
+SCHEMA_ROOT = (
+    REPO_ROOT / "schema" / "v1"
+    if (REPO_ROOT / "schema" / "v1").is_dir()
+    else _PACKAGE_DATA_ROOT / "schema" / "v1"
+)
+PLANS_ROOT = (
+    REPO_ROOT / "plans"
+    if (REPO_ROOT / "plans").is_dir()
+    else _PACKAGE_DATA_ROOT / "plans"
+)
 
 # Strict minute bounds enforced by SkyPortal for GW campaigns.
 GW_PHASES: dict[str, tuple[int, int]] = {

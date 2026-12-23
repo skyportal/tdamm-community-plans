@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/ztf.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/facilities/ztf.schema.json",
   "title": "ZTF Observation Plan Payload",
   "description": "Payload schema for Zwicky Transient Facility (ZTF) wide-field observation plans executed via SkyPortal's ZTFMMAAPI. start_date, end_date, and queue_name are populated dynamically by SkyPortal.",
   "type": "object",

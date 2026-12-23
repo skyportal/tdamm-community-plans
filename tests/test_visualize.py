@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from campaign_plan_schema.visualize import (
+from tdamm_community_plans.visualize import (
     DOCS_PLANS_DIR,
     PLANS_DIR,
     generate_visualizations,
@@ -95,7 +95,7 @@ def test_committed_docs_plans_are_in_sync() -> None:
     actual_index = (DOCS_PLANS_DIR / "README.md").read_text(encoding="utf-8")
     assert actual_index == expected_index, (
         "docs/plans/README.md is out of date; run: "
-        "campaign-plan-visualize plans/*.json --out-dir docs/plans"
+        "tdamm-plans-visualize plans/*.json --out-dir docs/plans"
     )
 
     for path, plan in plans:
@@ -104,5 +104,5 @@ def test_committed_docs_plans_are_in_sync() -> None:
         actual = (DOCS_PLANS_DIR / f"{plan['plan_id']}.md").read_text(encoding="utf-8")
         assert actual == expected, (
             f"docs/plans/{plan['plan_id']}.md is out of date; run: "
-            "campaign-plan-visualize plans/*.json --out-dir docs/plans"
+            "tdamm-plans-visualize plans/*.json --out-dir docs/plans"
         )

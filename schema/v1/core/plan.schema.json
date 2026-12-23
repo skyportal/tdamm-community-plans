@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/plan.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/plan.schema.json",
   "title": "Coordinated Observing Campaign Plan",
   "description": "Open, portable specification for a multi-facility time-domain and multi-messenger observing plan aligned with SkyPortal, Rubin ToO 2026, and the 4th TDAMM Workshop White Paper.",
   "type": "object",

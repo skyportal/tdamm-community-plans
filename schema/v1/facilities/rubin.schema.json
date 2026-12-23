@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/rubin.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/facilities/rubin.schema.json",
   "title": "Vera C. Rubin Observatory LSSTCam ToO Payload",
   "description": "Payload schema for Rubin Observatory Target of Opportunity campaigns (Rubin ToO 2026 strategy and SkyPortal RUBINMMAAPI). Supports wide-field skymap tiling, cluster/single-field neutrino/GRB pointings, ephemeris-tracked PHAs, and WFD survey re-ordering.",
   "type": "object",

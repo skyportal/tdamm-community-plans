@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/lco-sinistro.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/facilities/lco-sinistro.schema.json",
   "title": "LCO 1m Sinistro Follow-up Payload",
   "description": "Payload schema for Las Cumbres Observatory 1m Sinistro point-target imaging via SkyPortal's SINISTROAPI. start_date and end_date are supplied dynamically by SkyPortal.",
   "type": "object",

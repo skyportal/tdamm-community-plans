@@ -27,7 +27,7 @@ jobs:
       - name: Build interactive HTML site
         run: |
           mkdir -p _site
-          campaign-plan-visualize plans/*.json --html _site/index.html
+          tdamm-plans-visualize plans/*.json --html _site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

@@ -1,4 +1,4 @@
-# Contributing to Campaign Plan Schema
+# Contributing to TDAMM Community Plans
 
 Community observing plans and facility payload schemas are developed openly through pull requests so science teams, observatory representatives, and broker operators can review trigger cuts, responsiveness constraints, and safety rules before a campaign goes live.
 
@@ -11,7 +11,8 @@ Community observing plans and facility payload schemas are developed openly thro
 5. Run the validator and test suite locally before opening a PR:
 
 ```bash
-campaign-plan-validate plans/*.json
+tdamm-plans-validate plans/*.json
+tdamm-plans-visualize plans/*.json --out-dir docs/plans
 pytest -q
 ```
 

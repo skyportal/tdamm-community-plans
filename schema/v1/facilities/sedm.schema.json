@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/sedm.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/facilities/sedm.schema.json",
   "title": "Palomar 60-inch SEDM Follow-up Payload",
   "description": "Payload schema for Spectral Energy Distribution Machine (SEDM) IFU/photometry follow-up via SkyPortal's SEDMAPI. start_date and end_date are supplied dynamically by SkyPortal.",
   "type": "object",

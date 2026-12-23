@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/objectives.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/objectives.schema.json",
   "title": "Campaign Science Objectives and Responsiveness Constraints",
   "description": "Per-plan, science-case-specific facility quorum (X facilities), wavelength diversity, and result-turnaround (Y hours/days) requirements.",
   "type": "object",

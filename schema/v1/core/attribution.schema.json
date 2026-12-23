@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/attribution.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/attribution.schema.json",
   "title": "Campaign Publication, Data Release, and Attribution Policy",
   "description": "Open-science publication, proprietary-period, archive, DOI, and lifecycle credit rules aligned with the 4th TDAMM Workshop White Paper and Rubin ToO 2026.",
   "type": "object",

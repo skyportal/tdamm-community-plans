@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/governance.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/governance.schema.json",
   "title": "Campaign Governance, Escalation, and Budget Policy",
   "description": "Trigger Advocate Committee / ToO Advisory Board governance, escalation rules (retractions, skymap updates, classification changes, saturation), communication channels, and downscoping guidance.",
   "type": "object",

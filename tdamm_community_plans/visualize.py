@@ -10,9 +10,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from .validate import REPO_ROOT, validate_plan
+from .validate import PLANS_ROOT, REPO_ROOT, validate_plan
 
-PLANS_DIR = REPO_ROOT / "plans"
+PLANS_DIR = PLANS_ROOT
 DOCS_PLANS_DIR = REPO_ROOT / "docs" / "plans"
 
 
@@ -540,9 +540,9 @@ def render_index_markdown(plans: list[tuple[Path, dict[str, Any]]]) -> str:
     """Render docs/plans/README.md with master decision tree and comparison table."""
     plan_dicts = [p for _, p in plans]
     md: list[str] = [
-        "# Community Observing Plan Decision Trees",
+        "# TDAMM Community Observing Plan Decision Trees",
         "",
-        "Auto-generated from [`plans/*.json`](../../plans/) by `campaign-plan-visualize`.",
+        "Auto-generated from [`plans/*.json`](../../plans/) by `tdamm-plans-visualize`.",
         "",
         "## Cross-Stream Alert Routing",
         "",
@@ -609,7 +609,7 @@ def render_html_dashboard(plans: list[tuple[Path, dict[str, Any]]]) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Campaign Plan Schema — Interactive Decision Trees</title>
+  <title>TDAMM Community Observing Plans — Interactive Decision Trees</title>
   <style>
     :root {{
       --bg: #0f172a; --panel: #1e293b; --card: #ffffff; --ink: #0f172a;
@@ -677,8 +677,8 @@ def render_html_dashboard(plans: list[tuple[Path, dict[str, Any]]]) -> str:
 </head>
 <body>
   <aside>
-    <h1>Campaign Plan Decision Trees</h1>
-    <p>Interactive viewer for community observing plans, trigger cuts, localization tiers, and multi-facility execution DAGs.</p>
+    <h1>TDAMM Community Plans</h1>
+    <p>Interactive decision-tree viewer for Time-Domain &amp; Multi-Messenger observing plans, trigger cuts, localization tiers, and multi-facility DAGs.</p>
     <input id="search" type="search" placeholder="Filter plans (gw, rubin, grb, tde...)" />
     <div id="nav"></div>
   </aside>

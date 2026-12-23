@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/step.schema.json",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/step.schema.json",
   "title": "Campaign Observing Step",
   "description": "A single portable facility action (wide-field observation plan or point-target follow-up request) within a coordinated campaign.",
   "type": "object",
