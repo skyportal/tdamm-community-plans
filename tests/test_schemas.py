@@ -256,6 +256,26 @@ def test_compile_bbh_plan_uses_max_has_ns_and_allows_zero_has_ns() -> None:
     assert compiled["criteria"]["min_has_ns"] is None
 
 
+def test_compile_to_skyportal_stage2_m4opt_scheduler() -> None:
+    plan = _load_plan("rubin-gw-bns-ir1.json")
+    with pytest.warns(UserWarning):
+        gold_m4opt = compile_to_skyportal(
+            plan,
+            group_id=42,
+            tier_id="gold",
+            scheduler="m4opt",
+            allocation_map={"rubin": 201},
+            broker_filter_map={"boom:rubin-gw-kilonova": 9},
+            strict=False,
+            downgrade_non_cancelable_auto_send=True,
+        )
+    step0 = gold_m4opt["steps"][0]["payload"]
+    assert step0["scheduler"] == "m4opt"
+    assert step0["visits"] == 3
+    for gwemopt_only in ("schedule_type", "schedule_strategy", "filter_strategy"):
+        assert gwemopt_only not in step0
+
+
 def test_compile_to_skyportal_reports_missing_mappings() -> None:
     plan = copy.deepcopy(_load_plan("gw-bns-ir1-production.json"))
     with pytest.raises(ValueError, match="Missing allocation_map"):

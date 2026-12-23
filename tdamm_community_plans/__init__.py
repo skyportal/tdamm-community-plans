@@ -20,6 +20,12 @@ from .validate import (
     validate_plan,
     validate_plan_file,
 )
+from .visibility import (
+    OBSERVATORIES,
+    VisibilityAssessment,
+    assess_point_observability,
+    equatorial_to_galactic_lat_deg,
+)
 from .visualize import (
     generate_visualizations,
     render_execution_dag,
@@ -35,11 +41,15 @@ __all__ = [
     "GateCheck",
     "NotificationDispatch",
     "NotificationSubscription",
+    "OBSERVATORIES",
     "PlanEvaluation",
     "SCHEMA_ROOT",
     "ValidationReport",
+    "VisibilityAssessment",
+    "assess_point_observability",
     "check_expected_outcome",
     "compile_to_skyportal",
+    "equatorial_to_galactic_lat_deg",
     "evaluate_alert",
     "evaluate_alert_against_plan",
     "resolve_notification_dispatches",

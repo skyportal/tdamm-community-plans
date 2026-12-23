@@ -16,8 +16,18 @@
   "properties": {
     "scheduler": {
       "type": "string",
-      "enum": ["gwemopt"],
+      "enum": ["gwemopt", "m4opt"],
       "default": "gwemopt"
+    },
+    "visits": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Visits per field when scheduling via M4OPT."
+    },
+    "max_fields": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Upper bound on fields scheduled per epoch when using M4OPT."
     },
     "filters": {
       "type": "string",

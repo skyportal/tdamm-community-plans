@@ -48,8 +48,10 @@ _RUBIN_MMAAPI_KEYS = frozenset(
 )
 
 
-def _translate_rubin_obsplan_payload(payload: dict[str, Any]) -> dict[str, Any]:
-    """Translate a portable Rubin ToO payload into SkyPortal MMAAPI/RUBINMMAAPI schema."""
+def _translate_rubin_obsplan_payload(
+    payload: dict[str, Any], *, scheduler: str = "gwemopt"
+) -> dict[str, Any]:
+    """Translate a portable Rubin ToO payload into SkyPortal MMAAPI (gwemopt or m4opt) schema."""
     out: dict[str, Any] = {}
     if "filters" in payload:
         out["filters"] = payload["filters"]
@@ -60,9 +62,6 @@ def _translate_rubin_obsplan_payload(payload: dict[str, Any]) -> dict[str, Any]:
                 seen.append(filt)
         out["filters"] = ",".join(seen)
 
-    out["filter_strategy"] = payload.get("filter_strategy", "block")
-    out["schedule_type"] = payload.get("schedule_type", "greedy_slew")
-    out["schedule_strategy"] = payload.get("schedule_strategy", "tiling")
     out["exposure_time"] = payload["exposure_time"]
     out["maximum_airmass"] = payload["maximum_airmass"]
     out["integrated_probability"] = payload.get("integrated_probability", 90)
@@ -70,12 +69,48 @@ def _translate_rubin_obsplan_payload(payload: dict[str, Any]) -> dict[str, Any]:
     if payload.get("galactic_plane_avoidance_deg") is not None:
         out["galactic_plane"] = True
         out["galactic_latitude"] = payload["galactic_plane_avoidance_deg"]
+
+    if scheduler == "m4opt":
+        out["scheduler"] = "m4opt"
+        out["visits"] = int(
+            payload.get("visits") or payload.get("n_scans") or payload.get("n_exposures_per_visit") or 2
+        )
+        if payload.get("max_fields") is not None:
+            out["max_fields"] = int(payload["max_fields"])
+        return out
+
+    out["filter_strategy"] = payload.get("filter_strategy", "block")
+    out["schedule_type"] = payload.get("schedule_type", "greedy_slew")
+    out["schedule_strategy"] = payload.get("schedule_strategy", "tiling")
     if payload.get("min_visit_separation_minutes") is not None:
         out["minimum_time_difference"] = payload["min_visit_separation_minutes"]
     if payload.get("max_fields") is not None:
         out["max_nb_tiles"] = payload["max_fields"]
 
     return {k: v for k, v in out.items() if k in _RUBIN_MMAAPI_KEYS}
+
+
+def _translate_m4opt_obsplan_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Translate a gwemopt/portable observation-plan payload into SkyPortal's M4OPT schema."""
+    out: dict[str, Any] = {
+        "scheduler": "m4opt",
+        "filters": payload["filters"],
+        "exposure_time": payload["exposure_time"],
+        "maximum_airmass": payload["maximum_airmass"],
+        "integrated_probability": payload.get("integrated_probability", 90),
+        "visits": int(payload.get("visits") or payload.get("n_scans") or 2),
+    }
+    if payload.get("max_fields") is not None:
+        out["max_fields"] = int(payload["max_fields"])
+    elif payload.get("max_nb_tiles") is not None:
+        out["max_fields"] = int(payload["max_nb_tiles"])
+    if payload.get("galactic_plane") is not None:
+        out["galactic_plane"] = payload["galactic_plane"]
+    if payload.get("galactic_latitude") is not None:
+        out["galactic_latitude"] = payload["galactic_latitude"]
+    if payload.get("field_ids") is not None:
+        out["field_ids"] = list(payload["field_ids"])
+    return out
 
 
 def compile_to_skyportal(
@@ -85,6 +120,7 @@ def compile_to_skyportal(
     allocation_map: Mapping[str, int] | None = None,
     broker_filter_map: Mapping[str, int] | None = None,
     tier_id: str | None = None,
+    scheduler: str | None = None,
     validate: bool = True,
     strict: bool = True,
     downgrade_non_cancelable_auto_send: bool = False,
@@ -244,8 +280,14 @@ def compile_to_skyportal(
                     msg + ". Pass downgrade_non_cancelable_auto_send=True to compile with auto_send=False."
                 )
 
+        step_scheduler = scheduler or step["payload"].get("scheduler") or "gwemopt"
         if fid == "rubin" and request_kind == "observation_plan":
-            payload = _translate_rubin_obsplan_payload(step["payload"])
+            target_sched = "m4opt" if step_scheduler == "m4opt" else "gwemopt"
+            payload = _translate_rubin_obsplan_payload(
+                step["payload"], scheduler=target_sched
+            )
+        elif step_scheduler == "m4opt" and request_kind == "observation_plan":
+            payload = _translate_m4opt_obsplan_payload(step["payload"])
         else:
             payload = dict(step["payload"])
 

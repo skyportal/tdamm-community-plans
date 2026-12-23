@@ -20,8 +20,13 @@
     },
     "scheduler": {
       "type": "string",
-      "enum": ["gwemopt", "rubin_fbs"],
+      "enum": ["gwemopt", "rubin_fbs", "m4opt"],
       "default": "rubin_fbs"
+    },
+    "visits": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Total visits per field when scheduling via M4OPT (Stage 2 scheduler)."
     },
     "schedule_type": {
       "type": "string",

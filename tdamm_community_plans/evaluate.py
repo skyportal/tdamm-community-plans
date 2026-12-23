@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .validate import PLANS_ROOT, REPO_ROOT, validate_plan
+from .visibility import OBSERVATORIES, assess_point_observability
 
 ALERTS_ROOT = REPO_ROOT / "examples" / "alerts"
 
@@ -183,14 +184,65 @@ def check_expected_outcome(
     return errors
 
 
+def _primary_site_for_plan(plan: dict[str, Any]) -> str:
+    for step in plan.get("steps") or []:
+        fid = (step.get("facility") or {}).get("facility_id")
+        if fid in OBSERVATORIES:
+            return fid
+    return "rubin"
+
+
 def evaluate_alert_against_plan(
     alert: dict[str, Any],
     plan: dict[str, Any],
+    *,
+    site: str | None = None,
+    twilight_deg: float = -12.0,
 ) -> PlanEvaluation:
-    """Evaluate a single alert dict against one plan's trigger criteria."""
+    """Evaluate a single alert dict against one plan's trigger criteria.
+
+    Stage 1 observability: when ``ra_deg``, ``dec_deg``, and ``event_time_utc`` are
+    present on ``alert`` and ``min_airmass`` / ``observable_duration_minutes`` /
+    ``galactic_latitude_deg`` are not explicitly overridden, computes them from
+    spherical-astronomy ephemerides for the plan's primary ground observatory.
+    """
     trigger = plan["trigger"]
     criteria = trigger.get("criteria") or {}
     checks: list[GateCheck] = []
+
+    effective_alert = dict(alert)
+    ephemeris_tag = ""
+    if (
+        "ra_deg" in alert
+        and "dec_deg" in alert
+        and "event_time_utc" in alert
+        and (
+            "min_airmass" not in alert
+            or "observable_duration_minutes" not in alert
+            or "galactic_latitude_deg" not in alert
+        )
+    ):
+        resolved_site = site or _primary_site_for_plan(plan)
+        vis = assess_point_observability(
+            float(alert["ra_deg"]),
+            float(alert["dec_deg"]),
+            alert["event_time_utc"],
+            site=resolved_site,
+            max_airmass=float(criteria.get("max_airmass", 2.0)),
+            twilight_deg=twilight_deg,
+            window_hours=float(criteria.get("observable_within_hours", 24.0)),
+        )
+        effective_alert.setdefault("min_airmass", vis.min_airmass)
+        effective_alert.setdefault(
+            "observable_duration_minutes", vis.observable_duration_minutes
+        )
+        effective_alert.setdefault("galactic_latitude_deg", vis.galactic_latitude_deg)
+        ephemeris_tag = (
+            f" [Stage 1 ephemeris @ {vis.site}, twilight={twilight_deg:g} deg"
+            + (f", best={vis.best_time_utc}" if vis.best_time_utc else "")
+            + "]"
+        )
+    alert = effective_alert
 
     # 1. Trigger type match
     a_type = alert.get("trigger_type")
@@ -381,7 +433,7 @@ def evaluate_alert_against_plan(
                 GateCheck(
                     name="min_galactic_latitude_deg",
                     passed=ok,
-                    detail=f"|b|={abs_b:g} deg {'>' if ok else '<='} {min_b:g} deg",
+                    detail=f"|b|={abs_b:.2f} deg {'>' if ok else '<='} {min_b:g} deg{ephemeris_tag}",
                 )
             )
 
@@ -393,11 +445,11 @@ def evaluate_alert_against_plan(
             GateCheck(
                 name="max_galactic_latitude_deg",
                 passed=ok,
-                detail=f"|b|={abs_b:g} deg {'<=' if ok else '>'} {max_b:g} deg",
+                detail=f"|b|={abs_b:.2f} deg {'<=' if ok else '>'} {max_b:g} deg{ephemeris_tag}",
             )
         )
 
-    # 11. Airmass & observable duration gates
+    # 11. Airmass & observable duration gates (Stage 1 fast observability)
     if "max_airmass" in criteria:
         max_am = criteria["max_airmass"]
         min_am = alert.get("min_airmass")
@@ -406,7 +458,7 @@ def evaluate_alert_against_plan(
                 GateCheck(
                     name="max_airmass",
                     passed=False,
-                    detail=f"min_airmass missing (need < {max_am:g})",
+                    detail=f"target never rises above horizon during dark window (need airmass < {max_am:g}){ephemeris_tag}",
                 )
             )
         else:
@@ -415,7 +467,7 @@ def evaluate_alert_against_plan(
                 GateCheck(
                     name="max_airmass",
                     passed=ok,
-                    detail=f"min_airmass={min_am:g} {'<' if ok else '>='} {max_am:g}",
+                    detail=f"min_airmass={min_am:.2f} {'<' if ok else '>='} {max_am:g}{ephemeris_tag}",
                 )
             )
 
@@ -436,7 +488,7 @@ def evaluate_alert_against_plan(
                 GateCheck(
                     name="min_observable_duration_minutes",
                     passed=ok,
-                    detail=f"observable_duration={dur:g} min {'>=' if ok else '<'} {min_dur:g} min",
+                    detail=f"observable_duration={dur:g} min {'>=' if ok else '<'} {min_dur:g} min{ephemeris_tag}",
                 )
             )
 

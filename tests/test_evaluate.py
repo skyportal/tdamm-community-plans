@@ -69,7 +69,7 @@ def test_per_plan_pass_fail_both_notification_subscriptions() -> None:
     }
     assert all(d.outcome == "fail" and "signalness=0.401 ignored" in d.message for d in dispatches_fail)
 
-    # Failed real alert (IC-143692_14408804 airmass 2.3) notifies 'fail' and 'both' with airmass reason
+    # Failed real alert (IC-143692_14408804 computed from RA=225.02, Dec=-23.52) notifies 'fail' and 'both' with Stage 1 ephemeris airmass reason
     ic_am = json.loads((ALERTS_ROOT / "icecube-143692-14408804.json").read_text(encoding="utf-8"))
     rep_am = evaluate_alert(ic_am, ALL_PLANS)
     dispatches_am = resolve_notification_dispatches(rep_am, subs)
@@ -77,7 +77,12 @@ def test_per_plan_pass_fail_both_notification_subscriptions() -> None:
         "duty-astronomer@example.org",
         "lead@example.org",
     }
-    assert all(d.outcome == "fail" and "min_airmass=2.3 >= 2" in d.message for d in dispatches_am)
+    assert all(
+        d.outcome == "fail"
+        and "Stage 1 ephemeris @ rubin" in d.message
+        and "max_airmass" in d.message
+        for d in dispatches_am
+    )
 
     # Passing real alert (IceCube-260708A) notifies 'pass' and 'both', NOT 'fail'
     ic_pass = json.loads((ALERTS_ROOT / "icecube-260708a.json").read_text(encoding="utf-8"))
@@ -114,15 +119,16 @@ def test_ic_143479_rejects_signalness_vs_p_astro_confusion() -> None:
 
 
 def test_ic_143692_rejects_high_airmass() -> None:
-    """Real Dec 23, 2026 event: min_airmass=2.3 > 2.0 -> NO TRIGGER."""
+    """Real Dec 23, 2026 event: Stage 1 ephemerides from Cerro Pachon give min_airmass > 2.0 -> NO TRIGGER."""
     alert = json.loads((ALERTS_ROOT / "icecube-143692-14408804.json").read_text(encoding="utf-8"))
+    assert "min_airmass" not in alert  # computed purely from RA/Dec/event_time_utc
     report = evaluate_alert(alert, ALL_PLANS)
 
     assert report.selected_plan_id is None
     std = next(ev for ev in report.evaluations if ev.plan_id == "rubin-neutrino-standard")
     failed = {c.name: c.detail for c in std.failed_checks}
     assert "max_airmass" in failed
-    assert "2.3 >= 2" in failed["max_airmass"]
+    assert "Stage 1 ephemeris @ rubin" in failed["max_airmass"]
     assert "min_observable_duration_minutes" in failed
 
 
