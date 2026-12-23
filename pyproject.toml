@@ -21,6 +21,7 @@ dev = [
 
 [project.scripts]
 campaign-plan-validate = "campaign_plan_schema.validate:main"
+campaign-plan-visualize = "campaign_plan_schema.visualize:main"
 
 [tool.setuptools.packages.find]
 include = ["campaign_plan_schema*"]

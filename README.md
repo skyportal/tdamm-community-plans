@@ -35,10 +35,24 @@ plans/
   tdamm-xrb-outburst-simultaneous.json # TDAMM bright LMXRB strictly simultaneous campaign
 campaign_plan_schema/
   validate.py                 # Offline JSON Schema + semantic validator CLI
+  visualize.py                # Mermaid decision-tree & interactive HTML generator CLI
   skyportal.py                # Compiler from portable plan -> SkyPortal CampaignPlanInput
+docs/
+  plans/README.md             # Auto-generated GitHub-native Mermaid decision trees
 tests/
   test_schemas.py             # Schema, plan, semantic-rule, and compiler tests
+  test_visualize.py           # Decision-tree rendering and docs-sync tests
 ```
+
+## Decision Tree Visualizations
+
+Browse rendered Mermaid decision trees directly on GitHub in [docs/plans/README.md](docs/plans/README.md), or regenerate the Markdown docs and standalone interactive HTML viewer locally:
+
+```bash
+campaign-plan-visualize plans/*.json --out-dir docs/plans --html docs/index.html
+```
+
+On every pull request, GitHub Actions validates changed plans, posts a live Mermaid decision-tree preview as a PR comment (and Job Summary), and publishes the interactive HTML viewer to GitHub Pages on pushes to `main`.
 
 ## Key Capabilities
 
