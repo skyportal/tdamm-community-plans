@@ -175,27 +175,85 @@ def test_compile_to_skyportal_produces_valid_payload() -> None:
     assert "facility" not in compiled["steps"][0]
 
 
-def test_compile_to_skyportal_with_tier_selection() -> None:
+def test_compile_to_skyportal_with_tier_selection_and_strict_warnings() -> None:
     plan = _load_plan("rubin-gw-bns-ir1.json")
-    gold = compile_to_skyportal(
-        plan,
-        group_id=42,
-        tier_id="gold",
-        allocation_map={"rubin": 201},
-        broker_filter_map={"boom:rubin-gw-kilonova": 9},
-    )
-    assert gold["criteria"]["max_area_deg2"] == 100
-    assert [s["key"] for s in gold["steps"]] == ["rubin-gold-n0", "rubin-gold-n123"]
 
-    bronze = compile_to_skyportal(
-        plan,
-        group_id=42,
-        tier_id="bronze",
-        allocation_map={"rubin": 201},
-        broker_filter_map={"boom:rubin-gw-kilonova": 9},
-    )
+    # Strict mode refuses to silently drop unsupported SkyPortal criteria (area_metric, trim_to_area_deg2, min_observable_probability)
+    with pytest.raises(ValueError, match="not enforced by SkyPortal"):
+        compile_to_skyportal(
+            plan,
+            group_id=42,
+            tier_id="gold",
+            allocation_map={"rubin": 201},
+            broker_filter_map={"boom:rubin-gw-kilonova": 9},
+        )
+
+    # Non-strict mode emits explicit UserWarnings for dropped criteria and preserves all supported cuts + MMAAPI fields
+    with pytest.warns(UserWarning, match="not enforced by SkyPortal"):
+        gold = compile_to_skyportal(
+            plan,
+            group_id=42,
+            tier_id="gold",
+            allocation_map={"rubin": 201},
+            broker_filter_map={"boom:rubin-gw-kilonova": 9},
+            strict=False,
+            downgrade_non_cancelable_auto_send=True,
+        )
+    assert gold["plan_key"] == "rubin-gw-bns-ir1-gold"
+    assert gold["criteria"]["max_area_deg2"] == 100
+    assert "min_area_deg2" not in gold["criteria"]
+    assert gold["criteria"]["max_far_hz"] == 1.6e-08
+    assert gold["criteria"]["min_bns_nsbh_prob"] == 0.9
+    assert gold["criteria"]["min_has_remnant"] == 0.1
+    assert gold["criteria"]["min_galactic_latitude_deg"] == 10
+    assert gold["criteria"]["chirp_mass_solar"] == {"max": 2.3, "min_probability": 0.9}
+    assert [s["key"] for s in gold["steps"]] == ["rubin-gold-n0", "rubin-gold-n123"]
+    assert gold["steps"][0]["auto_send"] is False
+    for req_key in ("filters", "filter_strategy", "schedule_type", "schedule_strategy", "integrated_probability"):
+        assert req_key in gold["steps"][0]["payload"]
+
+    # Silver and Bronze carry explicit lower bounds (min_area_deg2) so a Gold event cannot trigger them
+    with pytest.warns(UserWarning):
+        silver = compile_to_skyportal(
+            plan,
+            group_id=42,
+            tier_id="silver",
+            allocation_map={"rubin": 201},
+            broker_filter_map={"boom:rubin-gw-kilonova": 9},
+            strict=False,
+            downgrade_non_cancelable_auto_send=True,
+        )
+    assert silver["plan_key"] == "rubin-gw-bns-ir1-silver"
+    assert silver["criteria"]["min_area_deg2"] == 100
+    assert silver["criteria"]["max_area_deg2"] == 500
+
+    with pytest.warns(UserWarning):
+        bronze = compile_to_skyportal(
+            plan,
+            group_id=42,
+            tier_id="bronze",
+            allocation_map={"rubin": 201},
+            broker_filter_map={"boom:rubin-gw-kilonova": 9},
+            strict=False,
+            downgrade_non_cancelable_auto_send=True,
+        )
+    assert bronze["plan_key"] == "rubin-gw-bns-ir1-bronze"
+    assert bronze["criteria"]["min_area_deg2"] == 500
     assert bronze["criteria"]["max_area_deg2"] == 1500
     assert [s["key"] for s in bronze["steps"]] == ["rubin-bronze-n0", "rubin-bronze-n123"]
+
+
+def test_compile_bbh_plan_uses_max_has_ns_and_allows_zero_has_ns() -> None:
+    plan = _load_plan("gw-bbh-agn.json")
+    compiled = compile_to_skyportal(
+        plan,
+        group_id=42,
+        allocation_map={"lco-sinistro": 301, "winter": 302, "soar-ghts": 303},
+        broker_filter_map={"boom:gw-agn-flare": 12},
+    )
+    assert compiled["plan_key"] == "gw-bbh-agn-flare"
+    assert compiled["criteria"]["max_has_ns"] == 0.1
+    assert compiled["criteria"]["min_has_ns"] is None
 
 
 def test_compile_to_skyportal_reports_missing_mappings() -> None:

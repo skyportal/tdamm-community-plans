@@ -65,6 +65,8 @@ def _summarize_criteria(trigger: dict[str, Any]) -> list[str]:
         lines.append(f"P(BNS+NSBH) ≥ {c['min_bns_nsbh_prob'] * 100:g}%")
     if "min_has_ns" in c:
         lines.append(f"HasNS ≥ {c['min_has_ns'] * 100:g}%")
+    if "max_has_ns" in c:
+        lines.append(f"HasNS ≤ {c['max_has_ns'] * 100:g}%")
     if "min_has_remnant" in c:
         lines.append(f"HasRemnant ≥ {c['min_has_remnant'] * 100:g}%")
     if "min_has_ssm" in c:

@@ -21,7 +21,7 @@
     "criteria": {
       "max_area_deg2": 150,
       "max_distance_mpc": 1500,
-      "min_has_ns": 0.001,
+      "max_has_ns": 0.1,
       "require_grb": false,
       "require_broker_match": true
     },

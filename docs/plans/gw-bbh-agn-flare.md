@@ -12,7 +12,7 @@ Longer-baseline optical and spectroscopic follow-up plan for well-localized bina
 ```mermaid
 flowchart TD
     alert(["GW Alert<br/>Streams: GCN / SkyPortal<br/>[PRODUCTION]"])
-    gate{"Pass Trigger Criteria?<br/>HasNS ≥ 0.1%<br/>Ω(90%) ≤ 150 deg²<br/>D ≤ 1500 Mpc<br/>Broker counterpart match required"}
+    gate{"Pass Trigger Criteria?<br/>HasNS ≤ 10%<br/>Ω(90%) ≤ 150 deg²<br/>D ≤ 1500 Mpc<br/>Broker counterpart match required"}
     alert --> gate
     no_too["No Campaign / No ToO"]
     gate -->|No| no_too

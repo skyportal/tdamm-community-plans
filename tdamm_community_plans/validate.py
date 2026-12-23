@@ -173,6 +173,7 @@ def _validate_semantics(plan: dict[str, Any], report: ValidationReport) -> None:
 
     # Validate trigger numeric range consistency.
     _check_min_max(criteria, "min_area_deg2", "max_area_deg2", "trigger.criteria", report)
+    _check_min_max(criteria, "min_has_ns", "max_has_ns", "trigger.criteria", report)
     _check_min_max(criteria, "min_redshift", "max_redshift", "trigger.criteria", report)
     _check_min_max(
         criteria,

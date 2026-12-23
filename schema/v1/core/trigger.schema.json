@@ -165,6 +165,12 @@
           "maximum": 1,
           "description": "Minimum probability that the binary contains a neutron star (HasNS)."
         },
+        "max_has_ns": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Maximum probability that the binary contains a neutron star (HasNS), e.g. <= 0.1 to select BBH mergers and exclude BNS/NSBH events."
+        },
         "min_bns_nsbh_prob": {
           "type": "number",
           "minimum": 0,

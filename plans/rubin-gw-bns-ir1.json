@@ -297,7 +297,10 @@
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
-        }
+        },
+        "schedule_type": "greedy_slew",
+        "schedule_strategy": "tiling",
+        "filter_strategy": "block"
       }
     },
     {
@@ -348,7 +351,10 @@
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "post_embargo_80h"
-        }
+        },
+        "schedule_type": "greedy_slew",
+        "schedule_strategy": "tiling",
+        "filter_strategy": "block"
       }
     },
     {
@@ -397,7 +403,10 @@
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
-        }
+        },
+        "schedule_type": "greedy_slew",
+        "schedule_strategy": "tiling",
+        "filter_strategy": "block"
       }
     },
     {
@@ -449,7 +458,10 @@
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "post_embargo_80h"
-        }
+        },
+        "schedule_type": "greedy_slew",
+        "schedule_strategy": "tiling",
+        "filter_strategy": "block"
       }
     },
     {
@@ -494,7 +506,10 @@
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
-        }
+        },
+        "schedule_type": "greedy_slew",
+        "schedule_strategy": "tiling",
+        "filter_strategy": "block"
       }
     },
     {
@@ -546,7 +561,10 @@
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
-        }
+        },
+        "schedule_type": "greedy_slew",
+        "schedule_strategy": "tiling",
+        "filter_strategy": "block"
       }
     }
   ],
