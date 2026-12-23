@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/winter.schema.json",
+  "title": "WINTER Facility Payload",
+  "description": "Payload schema for the Palomar WINTER NIR imager: supports both wide-field gwemopt observation plans and point-target WINTERAPI follow-up requests.",
+  "oneOf": [
+    {
+      "title": "WINTER Wide-Field Observation Plan",
+      "allOf": [
+        { "$ref": "gwemopt-tiling.schema.json" },
+        {
+          "type": "object",
+          "properties": {
+            "filters": {
+              "type": "string",
+              "pattern": "^(Y|J|Hs|dark)(,(Y|J|Hs|dark))*$"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "title": "WINTER Point-Target Follow-up Request (WINTERAPI)",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["filter"],
+      "properties": {
+        "filter": {
+          "type": "string",
+          "enum": ["Y", "J", "Hs", "dark"]
+        },
+        "exposure_time_y": { "type": "integer", "minimum": 1 },
+        "n_dither_y": { "type": "integer", "minimum": 1 },
+        "exposure_time_j": { "type": "integer", "minimum": 1 },
+        "n_dither_j": { "type": "integer", "minimum": 1 },
+        "exposure_time_hs": { "type": "integer", "minimum": 1 },
+        "n_dither_hs": { "type": "integer", "minimum": 1 },
+        "exposure_time_dark": { "type": "integer", "minimum": 1 },
+        "n_dither_dark": { "type": "integer", "minimum": 1 },
+        "advanced": { "type": "boolean", "default": false },
+        "priority": { "type": "integer", "minimum": 0 },
+        "dither_distance": { "type": "number", "minimum": 0 },
+        "maximum_airmass": { "type": "number", "minimum": 1.0, "maximum": 5.0 }
+      }
+    }
+  ]
+}

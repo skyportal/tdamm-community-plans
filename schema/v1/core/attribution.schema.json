@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/attribution.schema.json",
+  "title": "Campaign Publication, Data Release, and Attribution Policy",
+  "description": "Public visibility, archive publication, DOI, and credit rules for coordinated campaigns.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["auto_publish", "data_release_policy"],
+  "properties": {
+    "auto_publish": {
+      "type": "boolean",
+      "default": false,
+      "description": "Automatically publish live campaign progress pages on SkyPortal (must be false for rehearsal plans)."
+    },
+    "data_release_policy": {
+      "type": "string",
+      "enum": [
+        "immediate_public",
+        "quicklook_immediate_reduced_24h",
+        "embargoed_then_public",
+        "rehearsal_internal"
+      ],
+      "description": "Policy governing when quick-look and reduced data products are linked to public campaign pages."
+    },
+    "public_summary": {
+      "type": "string",
+      "maxLength": 600,
+      "description": "Public-safe description shown on open campaign summary pages (never includes unvetted counterpart names or credentials)."
+    },
+    "archive_targets": {
+      "type": "array",
+      "uniqueItems": true,
+      "default": [],
+      "description": "Target public archives where campaign products and DOIs will be registered.",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120
+      }
+    },
+    "require_doi_for_products": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether final reduced campaign data products are expected to carry a persistent DOI."
+    },
+    "acknowledgment_templates": {
+      "type": "object",
+      "description": "Optional map from facility_id or broker name to standard acknowledgment text for automated credit assembly.",
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/ztf.schema.json",
+  "title": "ZTF Observation Plan Payload",
+  "description": "Payload schema for Zwicky Transient Facility (ZTF) wide-field observation plans executed via SkyPortal's ZTFMMAAPI.",
+  "allOf": [
+    { "$ref": "gwemopt-tiling.schema.json" },
+    {
+      "type": "object",
+      "properties": {
+        "filters": {
+          "type": "string",
+          "pattern": "^(ztf[gri]|[gri])(,(ztf[gri]|[gri]))*$",
+          "description": "Comma-separated ZTF filters (g/r/i or ztfg/ztfr/ztfi)."
+        },
+        "program_id": {
+          "type": "string",
+          "enum": ["Partnership", "Caltech", "Public"]
+        },
+        "subprogram_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    }
+  ]
+}

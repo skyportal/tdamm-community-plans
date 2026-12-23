@@ -1,0 +1,88 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/soar-ghts.schema.json",
+  "title": "SOAR Goodman Spectrograph / Imager Follow-up Payload",
+  "description": "Payload schema for SOAR Goodman High Throughput Spectrograph (SOARGHTSAPI) and Imager (SOARGHTSIMAGERAPI) via AEON/LCO. start_date and end_date are supplied dynamically by SkyPortal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "instrument_type",
+    "exposure_time",
+    "exposure_counts",
+    "maximum_airmass",
+    "minimum_lunar_distance",
+    "priority"
+  ],
+  "properties": {
+    "observation_mode": {
+      "type": "string",
+      "enum": ["NORMAL", "RAPID_RESPONSE", "TIME_CRITICAL"],
+      "default": "NORMAL"
+    },
+    "instrument_type": {
+      "type": "string",
+      "enum": [
+        "SOAR_GHTS_BLUECAM",
+        "SOAR_GHTS_REDCAM",
+        "SOAR_GHTS_BLUECAM_IMAGER",
+        "SOAR_GHTS_REDCAM_IMAGER"
+      ]
+    },
+    "instrument_mode": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "GHTS_B_400m1_2x2",
+          "GHTS_R_400m1_2x2",
+          "GHTS_R_400m2_2x2",
+          "GHTS_R_1200_CaNIR_1x2_slit0p8",
+          "GHTS_R_2100_5000A_1x2_slit1p0",
+          "GHTS_R_2100_6507A_1x2_slit0p45"
+        ]
+      }
+    },
+    "observation_choices": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["g-SDSS", "r-SDSS", "i-SDSS", "z-SDSS", "cn"]
+      }
+    },
+    "include_calibrations": { "type": "boolean" },
+    "use_offset_star": { "type": "boolean", "default": false },
+    "exposure_time": { "type": "number", "exclusiveMinimum": 0 },
+    "exposure_counts": { "type": "integer", "minimum": 1 },
+    "maximum_airmass": { "type": "number", "minimum": 1, "maximum": 3 },
+    "minimum_lunar_distance": { "type": "number", "minimum": 0, "maximum": 180 },
+    "priority": { "type": "number", "minimum": 0, "maximum": 2 }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "instrument_type": { "enum": ["SOAR_GHTS_BLUECAM", "SOAR_GHTS_REDCAM"] }
+        }
+      },
+      "then": {
+        "required": ["instrument_mode"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "instrument_type": {
+            "enum": ["SOAR_GHTS_BLUECAM_IMAGER", "SOAR_GHTS_REDCAM_IMAGER"]
+          }
+        }
+      },
+      "then": {
+        "required": ["observation_choices"]
+      }
+    }
+  ]
+}

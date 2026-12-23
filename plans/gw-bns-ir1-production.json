@@ -1,0 +1,234 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "gw-bns-ir1-production",
+  "title": "IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign",
+  "description": "Coordinated optical, near-infrared, spectroscopic, and X-ray observing plan for well-localized IGWN Interim Run 1 binary neutron star mergers. Enforces explicit per-phase facility quorum and result-turnaround constraints so rapid optical/NIR discoveries feed spectroscopic and X-ray characterization without redundant telescope triggers.",
+  "version": "1.0.0",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "contacts": [
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "criteria": {
+      "max_area_deg2": 300,
+      "max_distance_mpc": 300,
+      "min_has_ns": 0.5,
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "broker_filters": [
+      "boom:gw-kilonova-fast"
+    ]
+  },
+  "objectives": {
+    "science_case": "bns_kilonova",
+    "summary": "Detect and photometrically confirm a BNS kilonova counterpart within 24 hours across at least two facilities, then obtain optical spectroscopy plus NIR/X-ray characterization within 4 days.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 2,
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "cancel_excess_on_quorum": false,
+        "notes": "Require optical wide-field coverage plus rapid multi-band or NIR confirmation with vetted photometry within 24 h so blue kilonova emission is not missed."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 2,
+        "observe_within_hours": 72,
+        "results_within_hours": 96,
+        "cancel_excess_on_quorum": true,
+        "notes": "Require at least two independent characterization facilities (spectroscopy plus NIR or X-ray) delivering results within 4 days of merger."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "ztf-search",
+      "title": "ZTF primary wide-field g/r tiling",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "ztf",
+        "instrument": "ZTF",
+        "program_hint": "ZTF Partnership GW"
+      },
+      "start_minute": 60,
+      "end_minute": 480,
+      "expected_turnaround_hours": 6,
+      "auto_send": true,
+      "min_observed_fraction": 0.7,
+      "require_quality_check": true,
+      "accepted_quality": ["pass", "warn"],
+      "payload": {
+        "filters": "g,r",
+        "filter_strategy": "block",
+        "schedule_type": "greedy",
+        "schedule_strategy": "tiling",
+        "exposure_time": 300,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90
+      }
+    },
+    {
+      "key": "winter-search-nir",
+      "title": "WINTER J-band search counterpart follow-up",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "winter",
+        "instrument": "WINTER",
+        "program_hint": "WINTER GW ToO"
+      },
+      "start_minute": 90,
+      "end_minute": 720,
+      "expected_turnaround_hours": 10,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "filter": "J",
+        "exposure_time_j": 120,
+        "n_dither_j": 8
+      }
+    },
+    {
+      "key": "lco-rapid-phot",
+      "title": "LCO 1m Sinistro multi-band confirmation",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "program_hint": "LCO GW Key Project"
+      },
+      "start_minute": 90,
+      "end_minute": 720,
+      "expected_turnaround_hours": 6,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "RAPID_RESPONSE",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 180,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "sedm-spec-fast",
+      "title": "SEDM rapid classification spectroscopy",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "sedm",
+        "instrument": "SEDM",
+        "program_hint": "SEDM GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "expected_turnaround_hours": 12,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_type": "IFU",
+        "priority": 4.0
+      }
+    },
+    {
+      "key": "soar-spec-deep",
+      "title": "SOAR Goodman deep optical spectroscopy",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "soar-ghts",
+        "instrument": "SOAR GHTS",
+        "program_hint": "AEON SOAR GW"
+      },
+      "start_minute": 1440,
+      "end_minute": 4320,
+      "expected_turnaround_hours": 24,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 90,
+      "fallback_for": "sedm-spec-fast",
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "TIME_CRITICAL",
+        "instrument_type": "SOAR_GHTS_REDCAM",
+        "instrument_mode": ["GHTS_R_400m1_2x2"],
+        "include_calibrations": true,
+        "exposure_time": 900,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "nicer-xray-too",
+      "title": "NICER X-ray afterglow monitoring",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "program_hint": "NICER GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 4320,
+      "expected_turnaround_hours": 24,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 120,
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Next Day",
+        "TargetCategory": "Gravitational-Wave Sources",
+        "ObservationTime": 10,
+        "ExpectedCountRate": 0.5,
+        "JustificationToO": "X-ray afterglow and shock-interaction search for a confirmed IGWN IR1 BNS counterpart.",
+        "JustificationExposure": "10 ks reaches ~1e-13 erg/cm^2/s sensitivity in 0.3-10 keV to constrain off-axis jet emission.",
+        "MonitoringProgram": "N",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "N",
+        "CoordinatedObservation": "Y",
+        "CoordinatingObservatory": "ZTF, WINTER, LCO, SOAR",
+        "CoordinatedObservationDescription": "Coordinated via SkyPortal and NASA ACROSS multi-facility GW campaign.",
+        "UninterruptedObservation": "N"
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "quicklook_immediate_reduced_24h",
+    "public_summary": "Live multi-facility optical, NIR, spectroscopic, and X-ray campaign for an IGWN IR1 binary neutron star candidate.",
+    "archive_targets": [
+      "NASA HEASARC",
+      "IRSA",
+      "LCO Science Archive",
+      "Zenodo"
+    ],
+    "require_doi_for_products": true,
+    "acknowledgment_templates": {
+      "ztf": "Based on observations obtained with the Samuel Oschin Telescope 48-inch at Palomar Observatory as part of the Zwicky Transient Facility project.",
+      "lco-sinistro": "This work makes use of observations from the Las Cumbres Observatory global telescope network.",
+      "nicer": "This work makes use of NICER observations archived at NASA HEASARC."
+    }
+  }
+}

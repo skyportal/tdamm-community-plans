@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/sedm.schema.json",
+  "title": "Palomar 60-inch SEDM Follow-up Payload",
+  "description": "Payload schema for Spectral Energy Distribution Machine (SEDM) IFU/photometry follow-up via SkyPortal's SEDMAPI. start_date and end_date are supplied dynamically by SkyPortal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["observation_type", "priority"],
+  "properties": {
+    "observation_type": {
+      "type": "string",
+      "enum": [
+        "3-shot (gri)",
+        "4-shot (ugri)",
+        "IFU",
+        "4-shot+IFU",
+        "3-shot+IFU",
+        "Mix 'n Match"
+      ]
+    },
+    "priority": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "observation_choices": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": ["u", "g", "r", "i", "IFU"]
+      }
+    },
+    "advanced": {
+      "type": "boolean",
+      "default": false
+    },
+    "exposure_time": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 3600
+    },
+    "maximum_airmass": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 3
+    },
+    "maximum_fwhm": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "observation_type": { "const": "Mix 'n Match" } }
+      },
+      "then": {
+        "required": ["observation_choices"]
+      }
+    },
+    {
+      "if": {
+        "properties": { "advanced": { "const": true } },
+        "required": ["advanced"]
+      },
+      "then": {
+        "required": ["exposure_time", "maximum_airmass", "maximum_fwhm"]
+      }
+    }
+  ]
+}

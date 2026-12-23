@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "campaign-plan-schema"
+version = "0.1.0"
+description = "Open JSON Schemas, semantic validation, and SkyPortal ingestion compiler for coordinated multi-facility observing plans"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+dependencies = [
+    "jsonschema>=4.20",
+    "referencing>=0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.scripts]
+campaign-plan-validate = "campaign_plan_schema.validate:main"
+
+[tool.setuptools.packages.find]
+include = ["campaign_plan_schema*"]

@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/objectives.schema.json",
+  "title": "Campaign Science Objectives and Responsiveness Constraints",
+  "description": "Per-plan, science-case-specific facility quorum (X facilities) and result-turnaround (Y hours/days) requirements.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["science_case", "phase_objectives"],
+  "properties": {
+    "science_case": {
+      "type": "string",
+      "enum": [
+        "bns_kilonova",
+        "nsbh_kilonova",
+        "bbh_agn_flare",
+        "grb_afterglow",
+        "neutrino_counterpart",
+        "rehearsal_drill",
+        "custom"
+      ],
+      "description": "Primary astrophysical science driver governing the campaign cadence and responsiveness requirements."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "description": "Plain-language summary of what this observing plan aims to measure or constrain."
+    },
+    "phase_objectives": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "description": "Responsiveness and quorum constraints per observing phase. Different science cases set distinct (min_facilities, observe_within_hours, results_within_hours) targets.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "min_facilities",
+          "observe_within_hours",
+          "results_within_hours"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": ["prompt", "search", "characterization"],
+            "description": "Observing phase to which these constraints apply."
+          },
+          "min_facilities": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Minimum number of distinct participating facilities (X) needed to observe during this phase."
+          },
+          "observe_within_hours": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Hours after trigger by which observations from the required facilities should be acquired."
+          },
+          "results_within_hours": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Hours after trigger by which reduced results or quick-look products (Y) are needed to inform downstream decisions."
+          },
+          "cancel_excess_on_quorum": {
+            "type": "boolean",
+            "default": false,
+            "description": "Whether remaining queued steps in this phase may be canceled once min_facilities distinct facilities have satisfied execution."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 500,
+            "description": "Scientific rationale for these responsiveness bounds."
+          }
+        }
+      }
+    }
+  }
+}

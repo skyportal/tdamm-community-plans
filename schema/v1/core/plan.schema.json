@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/plan.schema.json",
+  "title": "Coordinated Observing Campaign Plan",
+  "description": "Open, portable specification for a multi-facility time-domain observing campaign plan that compiles cleanly into SkyPortal.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "title",
+    "version",
+    "status",
+    "mode",
+    "dry_run",
+    "trigger",
+    "objectives",
+    "steps",
+    "attribution"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "Optional editor hint pointing to this JSON Schema."
+    },
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0",
+      "description": "Campaign plan schema version."
+    },
+    "plan_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{2,63}$",
+      "description": "Stable lowercase slug identifying this community observing plan."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160,
+      "description": "Human-readable title of the observing plan."
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 2000,
+      "description": "Detailed overview of the observing strategy and coordination protocol."
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "Semantic version of this observing plan (MAJOR.MINOR.PATCH)."
+    },
+    "status": {
+      "type": "string",
+      "enum": ["draft", "review", "approved", "deprecated"],
+      "description": "Community review lifecycle status."
+    },
+    "mode": {
+      "type": "string",
+      "enum": ["production", "rehearsal"],
+      "default": "production",
+      "description": "Whether this plan targets live production alerts or mock/MDC rehearsal drills."
+    },
+    "dry_run": {
+      "type": "boolean",
+      "description": "When true (rehearsal mode only), plans and checks run without contacting remote telescope queues."
+    },
+    "enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Default enabled flag when ingested into SkyPortal."
+    },
+    "contacts": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "description": "Science and facility coordinators responsible for maintaining this observing plan.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "role": { "type": "string", "minLength": 1, "maxLength": 120 },
+          "affiliation": { "type": "string", "maxLength": 160 },
+          "orcid": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9X]$"
+          }
+        }
+      }
+    },
+    "trigger": {
+      "$ref": "trigger.schema.json"
+    },
+    "objectives": {
+      "$ref": "objectives.schema.json"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30,
+      "description": "Ordered list of coordinated facility steps. Dependencies (start_after, fallback_for, cancel_if_observed) must reference earlier steps.",
+      "items": {
+        "$ref": "step.schema.json"
+      }
+    },
+    "attribution": {
+      "$ref": "attribution.schema.json"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "mode": { "const": "production" } }
+      },
+      "then": {
+        "properties": { "dry_run": { "const": false } }
+      }
+    },
+    {
+      "if": {
+        "properties": { "mode": { "const": "rehearsal" } }
+      },
+      "then": {
+        "properties": {
+          "attribution": {
+            "properties": { "auto_publish": { "const": false } }
+          }
+        }
+      }
+    }
+  ]
+}

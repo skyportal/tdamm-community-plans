@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/nicer.schema.json",
+  "title": "NICER X-ray ToO Follow-up Payload",
+  "description": "Payload schema for NASA NICER X-ray Target of Opportunity requests via SkyPortal's NICERAPI.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "Urgency",
+    "JustificationToO",
+    "TargetCategory",
+    "ObservationTime",
+    "JustificationExposure",
+    "ExpectedCountRate",
+    "MonitoringProgram",
+    "PhaseDependentObservation",
+    "SpecificTimeRangeObservation",
+    "CoordinatedObservation",
+    "UninterruptedObservation"
+  ],
+  "properties": {
+    "Urgency": {
+      "type": "string",
+      "enum": [
+        "Next Day",
+        "Next Business Day",
+        "Within a Week",
+        "One Month or Longer"
+      ]
+    },
+    "ProposalNumber": { "type": "string" },
+    "JustificationToO": { "type": "string", "minLength": 1 },
+    "TargetCategory": {
+      "type": "string",
+      "enum": [
+        "Magnetars and Rotation-Powered Pulsars",
+        "X-Ray Binaries",
+        "White Dwarfs and Cataclysmic Variables",
+        "Non-Compact Stellar Objects",
+        "Supernova Remnants/Other Extended Galactic Sources",
+        "Normal Galaxies",
+        "Active Galaxies and Quasars",
+        "Galaxy Clusters and Extragalactic Extended Objects",
+        "Gravitational-Wave Sources",
+        "Solar System Objects",
+        "Other"
+      ]
+    },
+    "ObservationTime": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Requested exposure time in kiloseconds."
+    },
+    "JustificationExposure": { "type": "string", "minLength": 1 },
+    "ExpectedCountRate": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Expected 0.3-10 keV count rate (counts/s)."
+    },
+    "MonitoringProgram": { "type": "string", "enum": ["Y", "N"] },
+    "MonitoringCriteria": { "type": "string" },
+    "PhaseDependentObservation": { "type": "string", "enum": ["Y", "N"] },
+    "PhaseDependentEpoch": { "type": "string" },
+    "PhaseDependentPeriod": { "type": "number" },
+    "PhaseMinimum": { "type": "number" },
+    "PhaseMaximum": { "type": "number" },
+    "PhaseDependentRemarks": { "type": "string" },
+    "SpecificTimeRangeObservation": { "type": "string", "enum": ["Y", "N"] },
+    "TimeRangeStart": { "type": "string" },
+    "TimeRangeEnd": { "type": "string" },
+    "CoordinatedObservation": { "type": "string", "enum": ["Y", "N"] },
+    "CoordinatingObservatory": { "type": "string" },
+    "CoordinatedObservationDescription": { "type": "string" },
+    "UninterruptedObservation": { "type": "string", "enum": ["Y", "N"] },
+    "UninterruptedObservationJustification": { "type": "string" }
+  }
+}

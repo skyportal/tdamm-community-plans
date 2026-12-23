@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/step.schema.json",
+  "title": "Campaign Observing Step",
+  "description": "A single portable facility action (wide-field observation plan or point-target follow-up request) within a coordinated campaign.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "key",
+    "phase",
+    "request_kind",
+    "facility",
+    "start_minute",
+    "end_minute",
+    "payload"
+  ],
+  "properties": {
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,23}$",
+      "description": "Unique step identifier within the plan (matches SkyPortal CampaignStepInput.key)."
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120,
+      "description": "Short human-readable description of this step's scientific role."
+    },
+    "phase": {
+      "type": "string",
+      "enum": ["prompt", "search", "characterization"],
+      "description": "GW campaign phase: prompt (0-60 min), search (60-1440 min), or characterization (1440-20160 min)."
+    },
+    "request_kind": {
+      "type": "string",
+      "enum": ["observation_plan", "followup"],
+      "default": "observation_plan",
+      "description": "Whether this step dispatches a wide-field gwemopt observation plan or a point-target FollowupRequest."
+    },
+    "facility": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["facility_id", "instrument"],
+      "description": "Portable facility and instrument descriptor mapped to an instance-local SkyPortal allocation_id at ingestion.",
+      "properties": {
+        "facility_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,40}$",
+          "description": "Canonical facility schema slug (e.g., 'ztf', 'winter', 'lco-sinistro', 'sedm', 'nicer', 'soar-ghts')."
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-readable instrument name (e.g., 'ZTF', 'WINTER', 'SINISTRO', 'SEDM', 'NICER', 'SOAR GHTS')."
+        },
+        "across_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Optional NASA ACROSS telescope or instrument identifier for cross-facility schedule visibility checks."
+        },
+        "program_hint": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional observing program or TAC allocation hint used when binding to a local SkyPortal allocation."
+        },
+        "allocation_id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional SkyPortal-specific allocation ID when exporting or pinning a plan to one instance."
+        }
+      }
+    },
+    "start_minute": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Earliest dispatch time in minutes after the event trigger."
+    },
+    "end_minute": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Deadline in minutes after the event trigger after which the step expires."
+    },
+    "expected_turnaround_hours": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Declared facility turnaround (hours from observation start to usable quick-look/reduced result) checked against phase results_within_hours."
+    },
+    "auto_send": {
+      "type": "boolean",
+      "default": false,
+      "description": "Automatically submit to the facility queue once ready (requires a cancelable facility API in production)."
+    },
+    "require_approval": {
+      "type": "boolean",
+      "default": false,
+      "description": "Pause in awaiting_approval for a trigger advocate decision before sending."
+    },
+    "approval_timeout_minutes": {
+      "type": ["integer", "null"],
+      "minimum": 1,
+      "default": null,
+      "description": "Minutes before an unanswered trigger-advocate approval request times out and releases fallback_for steps."
+    },
+    "counterpart": {
+      "type": ["string", "null"],
+      "enum": ["candidate", "confirmed", null],
+      "default": null,
+      "description": "Require a cross-matched broker counterpart ('candidate' accepts pending or confirmed; 'confirmed' requires vetted confirmation)."
+    },
+    "check_observability": {
+      "type": "boolean",
+      "default": false,
+      "description": "Run ACROSS schedule-aware or ground-site target visibility checks before planning or requesting approval."
+    },
+    "min_observed_fraction": {
+      "type": ["number", "null"],
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "default": null,
+      "description": "Minimum fraction of planned field/filter pairs required to confirm observation_plan execution."
+    },
+    "require_quality_check": {
+      "type": "boolean",
+      "default": false,
+      "description": "Hold dependent start_after steps and cancel_if_observed cancellations until quick-look quality flags pass."
+    },
+    "accepted_quality": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "default": ["pass"],
+      "items": {
+        "type": "string",
+        "enum": ["pass", "warn"]
+      },
+      "description": "Quick-look quality statuses that satisfy this step when require_quality_check is true."
+    },
+    "start_after": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,23}$",
+      "default": null,
+      "description": "Key of an earlier step whose verified execution (and quality gate, if enabled) must complete first."
+    },
+    "fallback_for": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,23}$",
+      "default": null,
+      "description": "Key of an earlier primary step whose failure, cancellation, timeout, or quality failure releases this backup."
+    },
+    "cancel_if_observed": {
+      "type": ["string", "null"],
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,23}$",
+      "default": null,
+      "description": "Key of an earlier step whose verified execution skips or cancels this step to avoid redundant telescope time."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Facility-specific request parameters validated against schema/v1/facilities/<facility_id>.schema.json when available."
+    }
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/core/trigger.schema.json",
+  "title": "Campaign Trigger Criteria",
+  "description": "Alert matching rules that determine which astronomical events activate a coordinated observing campaign.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["trigger_type", "criteria"],
+  "properties": {
+    "trigger_type": {
+      "type": "string",
+      "enum": ["gw"],
+      "description": "Event stream family that activates this plan. Currently 'gw' (IGWN/LVK gravitational-wave alerts)."
+    },
+    "criteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Quantitative cuts applied to incoming alert notices and sky localizations.",
+      "properties": {
+        "max_area_deg2": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "default": 300,
+          "description": "Maximum 90% credible localization area in square degrees."
+        },
+        "max_distance_mpc": {
+          "type": ["number", "null"],
+          "exclusiveMinimum": 0,
+          "default": 300,
+          "description": "Maximum luminosity distance in Mpc, or null to accept alerts without a distance estimate."
+        },
+        "min_has_ns": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "default": 0.5,
+          "description": "Minimum probability that the binary contains a neutron star (HasNS)."
+        },
+        "require_grb": {
+          "type": "boolean",
+          "default": false,
+          "description": "Require a confirmed coincident gamma-ray burst association before activating."
+        },
+        "require_broker_match": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wait for a cross-matched optical/IR alert-broker candidate before creating the campaign."
+        }
+      }
+    },
+    "broker_filters": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "default": [],
+      "description": "Portable logical identifiers for alert-broker filters (e.g., 'boom:gw-kilonova-fast', 'fink:gw-kn') mapped to local SkyPortal filter IDs at ingestion time.",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._:/-]{1,80}$"
+      }
+    },
+    "broker_filter_ids": {
+      "type": "array",
+      "maxItems": 30,
+      "uniqueItems": true,
+      "description": "Optional SkyPortal-specific integer filter IDs for direct instance export.",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}

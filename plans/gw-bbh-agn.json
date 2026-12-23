@@ -1,0 +1,144 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "gw-bbh-agn-flare",
+  "title": "Binary Black Hole AGN-Disk Flare Monitoring Campaign",
+  "description": "Longer-baseline optical and spectroscopic follow-up plan for well-localized binary black hole mergers targeting candidate AGN-disk flares. Demonstrates relaxed multi-day responsiveness constraints compared to rapid BNS kilonova campaigns.",
+  "version": "1.0.0",
+  "status": "draft",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": false,
+  "contacts": [
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "criteria": {
+      "max_area_deg2": 150,
+      "max_distance_mpc": 1500,
+      "min_has_ns": 0.001,
+      "require_grb": false,
+      "require_broker_match": true
+    },
+    "broker_filters": [
+      "boom:gw-agn-flare"
+    ]
+  },
+  "objectives": {
+    "science_case": "bbh_agn_flare",
+    "summary": "Monitor cross-matched AGN candidates inside well-localized BBH error volumes over multi-day timescales with optical imaging and follow-up spectroscopy.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "observe_within_hours": 24,
+        "results_within_hours": 48,
+        "cancel_excess_on_quorum": false,
+        "notes": "Initial optical baseline epoch within 1 day with reduced photometry within 2 days."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 2,
+        "observe_within_hours": 168,
+        "results_within_hours": 240,
+        "cancel_excess_on_quorum": true,
+        "notes": "Require multi-band optical/NIR light-curve confirmation plus optical spectroscopy within 7 days and vetted results within 10 days."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "lco-agn-baseline",
+      "title": "LCO 1m multi-band AGN baseline photometry",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "program_hint": "LCO BBH-AGN Monitoring"
+      },
+      "start_minute": 120,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 18,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "NORMAL",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 180,
+        "exposure_counts": 1,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.0
+      }
+    },
+    {
+      "key": "winter-agn-nir",
+      "title": "WINTER NIR AGN dust-echo check",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "winter",
+        "instrument": "WINTER",
+        "program_hint": "WINTER AGN Follow-up"
+      },
+      "start_minute": 1440,
+      "end_minute": 10080,
+      "expected_turnaround_hours": 36,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "filter": "J",
+        "exposure_time_j": 120,
+        "n_dither_j": 8
+      }
+    },
+    {
+      "key": "soar-agn-spec",
+      "title": "SOAR Goodman broad-line flare spectroscopy",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "soar-ghts",
+        "instrument": "SOAR GHTS",
+        "program_hint": "AEON SOAR AGN"
+      },
+      "start_minute": 2880,
+      "end_minute": 10080,
+      "expected_turnaround_hours": 48,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 240,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "NORMAL",
+        "instrument_type": "SOAR_GHTS_REDCAM",
+        "instrument_mode": ["GHTS_R_400m1_2x2"],
+        "include_calibrations": true,
+        "exposure_time": 900,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.0
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "quicklook_immediate_reduced_24h",
+    "public_summary": "Multi-day optical, NIR, and spectroscopic monitoring of candidate AGN flares associated with a well-localized BBH merger.",
+    "archive_targets": [
+      "LCO Science Archive",
+      "Zenodo"
+    ],
+    "require_doi_for_products": true
+  }
+}

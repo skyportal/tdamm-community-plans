@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/campaign-plan-schema/main/schema/v1/facilities/gwemopt-tiling.schema.json",
+  "title": "Generic Wide-Field gwemopt Observation Plan Payload",
+  "description": "Shared payload schema for wide-field tiling observation plans dispatched through SkyPortal's MMAAPI/gwemopt planner. start_date, end_date, and queue_name are populated automatically by SkyPortal at dispatch.",
+  "type": "object",
+  "required": [
+    "filters",
+    "filter_strategy",
+    "schedule_type",
+    "schedule_strategy",
+    "exposure_time",
+    "maximum_airmass",
+    "integrated_probability"
+  ],
+  "properties": {
+    "scheduler": {
+      "type": "string",
+      "enum": ["gwemopt"],
+      "default": "gwemopt"
+    },
+    "filters": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Comma-separated list of instrument filters (e.g. 'g,r' or 'ztfg,ztfr')."
+    },
+    "filter_strategy": {
+      "type": "string",
+      "enum": ["block", "integrated"],
+      "description": "Whether filters are observed in blocks or interleaved (integrated requires minimum_time_difference)."
+    },
+    "schedule_type": {
+      "type": "string",
+      "enum": ["greedy", "greedy_slew", "sear", "airmass_weighted"]
+    },
+    "schedule_strategy": {
+      "type": "string",
+      "enum": ["tiling", "galaxy"]
+    },
+    "exposure_time": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Per-exposure integration time in seconds."
+    },
+    "maximum_airmass": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "integrated_probability": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Cumulative localization probability threshold (%)."
+    },
+    "minimum_time_difference": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Minimum time separation (minutes) between visits when filter_strategy is 'integrated'."
+    },
+    "galactic_plane": {
+      "type": "boolean"
+    },
+    "balrog": {
+      "type": "boolean"
+    },
+    "max_nb_tiles": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "field_ids": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1 }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "filter_strategy": { "const": "integrated" } },
+        "required": ["filter_strategy"]
+      },
+      "then": {
+        "required": ["minimum_time_difference"]
+      }
+    }
+  ],
+  "not": {
+    "anyOf": [
+      { "required": ["default"] },
+      { "required": ["start_date"] },
+      { "required": ["end_date"] },
+      { "required": ["queue_name"] }
+    ]
+  }
+}

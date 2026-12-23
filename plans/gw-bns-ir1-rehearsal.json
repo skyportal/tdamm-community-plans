@@ -1,0 +1,164 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "gw-bns-ir1-rehearsal",
+  "title": "IGWN IR1 Binary Neutron Star Rehearsal Drill",
+  "description": "End-to-end dry-run rehearsal plan for IGWN Interim Run 1 mock/MDC alerts. Exercises wide-field tiling, quality gating, broker counterpart ingestion, observability checks, trigger-advocate approval, and fallback release without contacting remote facility queues.",
+  "version": "1.0.0",
+  "status": "approved",
+  "mode": "rehearsal",
+  "dry_run": true,
+  "enabled": true,
+  "contacts": [
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "criteria": {
+      "max_area_deg2": 500,
+      "max_distance_mpc": 350,
+      "min_has_ns": 0.5,
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "broker_filters": [
+      "boom:gw-kilonova-rehearsal"
+    ]
+  },
+  "objectives": {
+    "science_case": "rehearsal_drill",
+    "summary": "Verify end-to-end SkyPortal campaign dispatch, quality gates, and fallback transitions against mock GW alerts prior to IR1.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 2,
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "cancel_excess_on_quorum": false,
+        "notes": "Drill wide-field optical search plus NIR/optical point-target confirmation within 24 h."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 1,
+        "observe_within_hours": 72,
+        "results_within_hours": 96,
+        "cancel_excess_on_quorum": true,
+        "notes": "Verify trigger-advocate approval and spectroscopic fallback handoff."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "ztf-search",
+      "title": "ZTF wide-field optical tiling search",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "ztf",
+        "instrument": "ZTF",
+        "program_hint": "ZTF GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 360,
+      "expected_turnaround_hours": 4,
+      "auto_send": true,
+      "min_observed_fraction": 0.6,
+      "require_quality_check": true,
+      "accepted_quality": ["pass", "warn"],
+      "payload": {
+        "filters": "g,r",
+        "filter_strategy": "block",
+        "schedule_type": "greedy",
+        "schedule_strategy": "tiling",
+        "exposure_time": 180,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90
+      }
+    },
+    {
+      "key": "winter-nir-backup",
+      "title": "WINTER wide-field NIR search backup",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "winter",
+        "instrument": "WINTER",
+        "program_hint": "WINTER GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 720,
+      "expected_turnaround_hours": 8,
+      "fallback_for": "ztf-search",
+      "auto_send": true,
+      "payload": {
+        "filters": "J",
+        "filter_strategy": "block",
+        "schedule_type": "greedy",
+        "schedule_strategy": "tiling",
+        "exposure_time": 120,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90
+      }
+    },
+    {
+      "key": "lco-candidate-img",
+      "title": "LCO 1m Sinistro rapid candidate photometry",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "program_hint": "LCO GW Key Project"
+      },
+      "start_minute": 90,
+      "end_minute": 720,
+      "expected_turnaround_hours": 6,
+      "counterpart": "candidate",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "RAPID_RESPONSE",
+        "observation_choices": ["gp", "rp", "ip"],
+        "exposure_time": 180,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "sedm-ifu-class",
+      "title": "SEDM IFU classification spectroscopy",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "sedm",
+        "instrument": "SEDM",
+        "program_hint": "SEDM GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 4320,
+      "expected_turnaround_hours": 12,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 60,
+      "auto_send": true,
+      "payload": {
+        "observation_type": "IFU",
+        "priority": 4.0
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": false,
+    "data_release_policy": "rehearsal_internal",
+    "public_summary": "Internal IGWN IR1 rehearsal drill (dry-run only; no public release).",
+    "archive_targets": [],
+    "require_doi_for_products": false
+  }
+}
