@@ -12,7 +12,7 @@ Coordinated multi-wavelength observing plan for ultra-long (T90 > 500 s) and mul
 ```mermaid
 flowchart TD
     alert(["GRB (ultra_long_grb) Alert<br/>Streams: gcn_kafka, gcn_circular<br/>[PRODUCTION]"])
-    gate{"Pass Trigger Criteria?<br/>Notice: initial/update<br/>T90 > 500s<br/>OR repeated spatial flaring (24h)<br/>1 < Ω(50%) ≤ 360 deg²<br/>P_obs ≥ 50%<br/>|b_gal| > 10°<br/>Airmass ≤ 2<br/>Visible ≤ 12h"}
+    gate{"Pass Trigger Criteria?<br/>Notice: initial/update<br/>T90 > 500s<br/>OR repeated spatial flaring (24h)<br/>1 < Ω(50%) ≤ 360 deg²<br/>P_obs ≥ 50%<br/>|b_gal| > 10°<br/>Airmass < 2<br/>Visible ≤ 12h"}
     alert --> gate
     no_too["No Campaign / No ToO"]
     gate -->|No| no_too

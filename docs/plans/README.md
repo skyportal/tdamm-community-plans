@@ -31,6 +31,12 @@ flowchart TD
     plan_rubin_neutrino_ehe["rubin-neutrino-ehe<br/>P1 · production · 2 steps"]
     stream_neutrino --> plan_rubin_neutrino_ehe
     style plan_rubin_neutrino_ehe fill:#dbeafe,stroke:#2563eb,color:#1f2937
+    plan_rubin_neutrino_coincidence["rubin-neutrino-coincidence<br/>P2 · production · 2 steps"]
+    stream_neutrino --> plan_rubin_neutrino_coincidence
+    style plan_rubin_neutrino_coincidence fill:#dbeafe,stroke:#2563eb,color:#1f2937
+    plan_rubin_neutrino_standard["rubin-neutrino-standard<br/>P3 · production · 4 steps"]
+    stream_neutrino --> plan_rubin_neutrino_standard
+    style plan_rubin_neutrino_standard fill:#dbeafe,stroke:#2563eb,color:#1f2937
     stream_tde{"TDE Stream"}
     root --> stream_tde
     plan_tdamm_tde_nearby["tdamm-tde-nearby<br/>production · 8 steps"]
@@ -52,7 +58,9 @@ flowchart TD
 | **IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign** | `gw` | `production` | `automatic` | 6 | `quicklook_immediate_reduced_24h` | [View Decision Tree](gw-bns-ir1-production.md) |
 | **IGWN IR1 Binary Neutron Star Rehearsal Drill** | `gw` | `rehearsal` | `automatic` | 4 | `rehearsal_internal` | [View Decision Tree](gw-bns-ir1-rehearsal.md) |
 | **Rubin Observatory IR1 Binary Neutron Star Merger ToO Strategy (Gold/Silver/Bronze)** | `gw/bns` | `production` | `hybrid` | 6 | `rubin_alerts_immediate_pixels_80h` | [View Decision Tree](rubin-gw-bns-ir1.md) |
+| **Rubin Observatory Coincident Neutrino + GW/GRB Deep ToO Campaign** | `neutrino/neutrino_mm_coincidence` | `production` | `automatic` | 2 | `rubin_alerts_immediate_pixels_80h` | [View Decision Tree](rubin-neutrino-coincidence.md) |
 | **Rubin Observatory Extremely-High-Energy (>1 PeV) Neutrino Deep ToO Campaign** | `neutrino/ehe_neutrino` | `production` | `automatic` | 2 | `rubin_alerts_immediate_pixels_80h` | [View Decision Tree](rubin-neutrino-ehe.md) |
+| **Rubin Observatory Standard High-Energy Neutrino ToO Campaign** | `neutrino/standard_neutrino` | `production` | `automatic` | 4 | `rubin_alerts_immediate_pixels_80h` | [View Decision Tree](rubin-neutrino-standard.md) |
 | **TDAMM & Rubin Ultra-Long / Multiply-Triggered GRB Multi-Facility Plan** | `grb/ultra_long_grb` | `production` | `hybrid` | 6 | `immediate_public` | [View Decision Tree](tdamm-grb-ulgrb-multifacility.md) |
 | **TDAMM Nearby Tidal Disruption Event (<65 Mpc) Pre-Peak & Multi-Year Plan** | `tde/nearby_tde` | `production` | `advisory_board_vetted` | 8 | `immediate_public` | [View Decision Tree](tdamm-tde-nearby.md) |
 | **TDAMM Bright LMXRB Outburst Strictly Simultaneous Multiwavelength Plan** | `xrb/bright_lmxrb_outburst` | `production` | `advisory_board_vetted` | 5 | `immediate_public` | [View Decision Tree](tdamm-xrb-outburst-simultaneous.md) |

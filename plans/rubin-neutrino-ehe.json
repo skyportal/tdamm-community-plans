@@ -24,6 +24,8 @@
     "trigger_type": "neutrino",
     "subclass": "ehe_neutrino",
     "alert_channels": ["gcn_kafka"],
+    "kafka_topics": ["gcn.notices.icecube.gold_bronze_track_alerts"],
+    "alert_streams": ["ICECUBE_Astrotrack_GOLD", "KM3NET_HE_TRACK"],
     "notice_stage": ["initial", "retraction_excluded"],
     "active_season_constraint": "always",
     "priority_rank": 1,
@@ -32,9 +34,12 @@
       "area_metric": "single_pointing_90",
       "min_observable_probability": 0.9,
       "min_p_astro": 0.5,
+      "p_astro_metric": "p_astro",
+      "exclude_data_quality_issues": true,
       "min_energy_tev": 1000,
       "min_galactic_latitude_deg": 10,
-      "max_airmass": 2.0
+      "max_airmass": 2.0,
+      "min_observable_duration_minutes": 20
     },
     "broker_filters": ["ampel:rubin-neutrino-counterpart"]
   },

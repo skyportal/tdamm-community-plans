@@ -1,0 +1,23 @@
+{
+  "alert_id": "IceCube-260708A",
+  "event_time_utc": "2026-07-08T17:17:42.55Z",
+  "trigger_type": "neutrino",
+  "notice_stage": "initial",
+  "retracted": false,
+  "has_data_quality_issues": false,
+  "kafka_topic": "gcn.notices.icecube.gold_bronze_track_alerts",
+  "alert_stream": "ICECUBE_Astrotrack_GOLD",
+  "notice_url": "https://gcn.nasa.gov/circulars/45120",
+  "summary": "Real Jul 8, 2026 IceCube Gold track alert (GCN 45120 / Rubin follow-up GCN 45134). RA=292.81 deg, Dec=-15.17 deg, FAR=0.1472/yr, well-contained in one Rubin pointing and observed at airmass < 2.0.",
+  "ra_deg": 292.81,
+  "dec_deg": -15.17,
+  "far_hz": 4.66e-9,
+  "p_astro": 0.55,
+  "signalness": 0.58,
+  "energy_tev": 210,
+  "observable_probability": 0.98,
+  "galactic_latitude_deg": -15.8,
+  "min_airmass": 1.04,
+  "observable_duration_minutes": 360,
+  "expected_plan_id": "rubin-neutrino-standard"
+}

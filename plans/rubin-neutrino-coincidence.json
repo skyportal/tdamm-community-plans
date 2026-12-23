@@ -1,0 +1,197 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-neutrino-coincidence",
+  "title": "Rubin Observatory Coincident Neutrino + GW/GRB Deep ToO Campaign",
+  "description": "Implements Rubin ToO 2026 Section 3.3 (Figure 3 / Table 5) for high-energy IceCube/KM3NeT neutrino alerts with P_astro > 30% that are spatially (intersecting 90% contours) and temporally (|delta T| < 10 min) coincident with a high-confidence LVK BNS/NSBH skymap or poorly localized GRB. Augments rather than replaces wide-area GW/GRB tiling.",
+  "version": "2026.1.0",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Rubin ToO Revised Strategy 2026, Section 3.3, Figure 3, Table 5",
+    "Stein et al. (2025), GCN 39639 (IC250309A + GRB coincidence follow-up)"
+  ],
+  "contacts": [
+    {
+      "name": "Robert Stein",
+      "role": "Neutrino Science Case Lead",
+      "affiliation": "University of Maryland / NASA GSFC"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "neutrino",
+    "subclass": "neutrino_mm_coincidence",
+    "alert_channels": ["gcn_kafka"],
+    "kafka_topics": ["gcn.notices.icecube.gold_bronze_track_alerts"],
+    "alert_streams": ["ICECUBE_Astrotrack_GOLD", "ICECUBE_Astrotrack_BRONZE", "KM3NET_HE_TRACK"],
+    "notice_stage": ["initial", "retraction_excluded"],
+    "active_season_constraint": "always",
+    "priority_rank": 2,
+    "mutually_exclusive_with": ["rubin-neutrino-ehe", "rubin-neutrino-standard"],
+    "criteria": {
+      "area_metric": "single_pointing_90",
+      "min_observable_probability": 0.9,
+      "min_p_astro": 0.3,
+      "p_astro_metric": "p_astro",
+      "exclude_data_quality_issues": true,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0,
+      "min_observable_duration_minutes": 60,
+      "multi_messenger_coincidence": {
+        "required": true,
+        "partner_messengers": ["gw", "grb"],
+        "max_dt_seconds": 600,
+        "require_spatial_overlap": true,
+        "exclude_if_arcmin_localized": true
+      }
+    },
+    "broker_filters": ["ampel:rubin-neutrino-counterpart"]
+  },
+  "objectives": {
+    "science_case": "neutrino_coincidence",
+    "summary": "Acquire 7 x 120 s deep single-field observations across Nights 0 and 1, including a repeat r-band visit >=1 h after g on Night 0 to probe rapid afterglow/kilonova intra-night variability.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Night 0: r (120 s) ASAP, g (120 s) >=15 min after r, r (120 s) >=1 h after g, z (120 s) any time in night."
+      },
+      {
+        "phase": "early_followup",
+        "min_facilities": 1,
+        "required_wavelengths": ["optical"],
+        "observe_within_hours": 48,
+        "results_within_hours": 72,
+        "notes": "Night 1: r, g, z (120 s) to track fast fading and color evolution."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": ["gcn_circular", "tns_astronote"],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort immediately if either the neutrino alert or coincident GW/GRB partner is retracted."
+      },
+      {
+        "condition": "arcmin_localization_received",
+        "action": "abort_immediately",
+        "notes": "Defer to narrow-field telescopes if an arcminute afterglow localization is reported."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 0.2,
+      "hours_per_trigger": 0.2,
+      "annual_time_budget_hours": 0.03
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Skip dedicated coincidence pointing and rely solely on wide-area GW/GRB tiling ToOs.",
+        "science_impact": "Reduces sensitivity to rapidly fading counterparts at the well-localized neutrino position."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-nu-coinc-n0",
+      "title": "Rubin coincident neutrino Night 0 deep r/g/r/z (intra-night repeat r)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin Coincident Neutrino ToO"
+      },
+      "start_minute": 0,
+      "end_minute": 720,
+      "cadence": {
+        "strategy": "single",
+        "min_visit_separation_minutes": 15,
+        "n_epochs": 1
+      },
+      "expected_turnaround_hours": 4,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "single_pointing",
+        "scheduler": "rubin_fbs",
+        "filter_sequence": ["r", "g", "r", "z"],
+        "exposure_time": 120,
+        "n_exposures_per_visit": 1,
+        "min_visit_separation_minutes": 15,
+        "maximum_airmass": 2.0,
+        "max_fields": 1,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [0],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-nu-coinc-n1",
+      "title": "Rubin coincident neutrino Night 1 deep r/g/z",
+      "phase": "early_followup",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin Coincident Neutrino ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "start_after": "rubin-nu-coinc-n0",
+      "cadence": {
+        "strategy": "single",
+        "n_epochs": 1
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "single_pointing",
+        "scheduler": "rubin_fbs",
+        "filter_sequence": ["r", "g", "z"],
+        "exposure_time": 120,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "max_fields": 1,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [1],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Automated Rubin Observatory deep single-field follow-up of high-energy neutrinos coincident with GW or GRB triggers.",
+    "archive_targets": ["Rubin Science Platform", "TNS", "GCN"],
+    "require_doi_for_products": false,
+    "credit_roles": [
+      "strategy_design",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis"
+    ]
+  }
+}

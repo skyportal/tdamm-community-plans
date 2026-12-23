@@ -1,0 +1,25 @@
+{
+  "alert_id": "IC-EHE-Coinc-Mock-01",
+  "event_time_utc": "2027-02-10T04:12:00Z",
+  "trigger_type": "neutrino",
+  "notice_stage": "initial",
+  "retracted": false,
+  "has_data_quality_issues": false,
+  "kafka_topic": "gcn.notices.icecube.gold_bronze_track_alerts",
+  "alert_stream": "ICECUBE_Astrotrack_GOLD",
+  "summary": "Illustrative >1 PeV neutrino alert with P_astro=0.68 and a coincident LVK BNS trigger within 120 s, verifying Priority 1 (rubin-neutrino-ehe) supersedes Priority 2 (coincidence) and Priority 3 (standard).",
+  "p_astro": 0.68,
+  "signalness": 0.72,
+  "energy_tev": 2400,
+  "observable_probability": 0.96,
+  "galactic_latitude_deg": -45.0,
+  "min_airmass": 1.25,
+  "observable_duration_minutes": 240,
+  "coincident_trigger": {
+    "messenger": "gw",
+    "dt_seconds": 120,
+    "spatial_overlap_90": true,
+    "arcmin_localized": false
+  },
+  "expected_plan_id": "rubin-neutrino-ehe"
+}

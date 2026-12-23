@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .evaluate import ALERTS_ROOT, evaluate_alert
 from .validate import PLANS_ROOT, REPO_ROOT, validate_plan
 
 PLANS_DIR = PLANS_ROOT
@@ -46,8 +47,12 @@ def _summarize_criteria(trigger: dict[str, Any]) -> list[str]:
     c = trigger.get("criteria") or {}
     lines: list[str] = []
 
+    if trigger.get("alert_streams"):
+        lines.append("Streams: " + "/".join(trigger["alert_streams"]))
     if trigger.get("notice_stage"):
         lines.append("Notice: " + "/".join(trigger["notice_stage"]))
+    if c.get("exclude_data_quality_issues"):
+        lines.append("No DQ issues")
     season = trigger.get("active_season_constraint")
     if season and season != "always":
         lines.append(f"Season: {season}")
@@ -77,7 +82,8 @@ def _summarize_criteria(trigger: dict[str, Any]) -> list[str]:
         elif "min" in mc:
             lines.append(f"M_chirp ≥ {mc['min']:g} Msun")
     if "min_p_astro" in c:
-        lines.append(f"P_astro ≥ {c['min_p_astro'] * 100:g}%")
+        metric_key = c.get("p_astro_metric", "p_astro")
+        lines.append(f"{metric_key} ≥ {c['min_p_astro'] * 100:g}%")
     if "min_energy_tev" in c:
         e = c["min_energy_tev"]
         lines.append(f"E ≥ {e / 1000:g} PeV" if e >= 1000 else f"E ≥ {e:g} TeV")
@@ -130,7 +136,9 @@ def _summarize_criteria(trigger: dict[str, Any]) -> list[str]:
     if "max_extinction_av_mag" in c:
         lines.append(f"A_V < {c['max_extinction_av_mag']:g} mag")
     if "max_airmass" in c:
-        lines.append(f"Airmass ≤ {c['max_airmass']:g}")
+        lines.append(f"Airmass < {c['max_airmass']:g}")
+    if "min_observable_duration_minutes" in c:
+        lines.append(f"Obs ≥ {c['min_observable_duration_minutes']:g}m")
     if "max_moon_illumination" in c:
         lines.append(f"Moon < {c['max_moon_illumination'] * 100:g}%")
     if "observable_within_hours" in c:
@@ -570,10 +578,20 @@ def render_index_markdown(plans: list[tuple[Path, dict[str, Any]]]) -> str:
     return "\n".join(md)
 
 
-def render_html_dashboard(plans: list[tuple[Path, dict[str, Any]]]) -> str:
+def render_html_dashboard(
+    plans: list[tuple[Path, dict[str, Any]]],
+    alert_paths: list[Path] | None = None,
+) -> str:
     """Render a standalone interactive HTML dashboard (GitHub Pages ready) using Mermaid.js."""
     plan_dicts = [p for _, p in plans]
     master_mmd = render_master_overview_tree(plan_dicts)
+
+    if alert_paths is None and ALERTS_ROOT.is_dir():
+        alert_paths = sorted(ALERTS_ROOT.glob("*.json"))
+    alert_replays = []
+    for apath in alert_paths or []:
+        alert_obj = json.loads(apath.read_text(encoding="utf-8"))
+        alert_replays.append(evaluate_alert(alert_obj, plan_dicts).to_dict())
 
     items_payload = []
     for path, plan in plans:
@@ -600,7 +618,7 @@ def render_html_dashboard(plans: list[tuple[Path, dict[str, Any]]]) -> str:
         )
 
     data_json = json.dumps(
-        {"master_tree": master_mmd, "plans": items_payload},
+        {"master_tree": master_mmd, "plans": items_payload, "alert_replays": alert_replays},
         ensure_ascii=False,
     ).replace("</", "<\\/")
 
@@ -736,12 +754,37 @@ def render_html_dashboard(plans: list[tuple[Path, dict[str, Any]]]) -> str:
             <td>${{escHtml((p.governance && p.governance.activation_mode) || "automatic")}}</td>
             <td>${{escHtml((p.attribution && p.attribution.data_release_policy) || "—")}}</td>
           </tr>`).join("");
+        const replayCards = (DATA.alert_replays || []).map(r => {{
+          const decBadge = r.selected_plan_id
+            ? `<span class="badge prod">TRIGGER → ${{escHtml(r.selected_plan_id)}}</span>`
+            : `<span class="badge rehearsal">NO TRIGGER</span>`;
+          const evalRows = (r.evaluations || []).map(ev => {{
+            if (ev.skipped_reason) {{
+              return `<li><code>P${{ev.priority_rank}} ${{escHtml(ev.plan_id)}}</code>: <em>${{escHtml(ev.skipped_reason)}}</em></li>`;
+            }}
+            const failed = (ev.checks || []).filter(c => !c.passed);
+            const detail = ev.matched
+              ? `<strong style="color:#166534">PASS</strong> (all ${{(ev.checks || []).length}} gates passed)`
+              : `<strong style="color:#b91c1c">FAIL</strong> — ${{failed.map(c => `${{escHtml(c.name)}}: ${{escHtml(c.detail)}}`).join("; ")}}`;
+            return `<li><code>P${{ev.priority_rank}} ${{escHtml(ev.plan_id)}}</code>: ${{detail}}</li>`;
+          }}).join("");
+          return `
+            <div style="border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:10px;background:#f8fafc">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <strong>${{escHtml(r.alert_id)}}</strong>
+                ${{decBadge}}
+              </div>
+              <p style="margin:6px 0 8px;font-size:0.84rem;color:#334155">${{escHtml(r.summary)}}</p>
+              <ul style="margin:0;padding-left:18px;font-size:0.82rem;line-height:1.5">${{evalRows}}</ul>
+            </div>`;
+        }}).join("");
         main.innerHTML = `
           <div class="card">
             <h2>Cross-Stream Alert Routing</h2>
             <p style="color:var(--muted);margin-top:0">All validated community observing plans in <code>plans/*.json</code>.</p>
             <div class="diagram-wrap"><div class="mermaid">${{escHtml(DATA.master_tree)}}</div></div>
           </div>
+          ${{replayCards ? `<div class="card"><h3>Real-World Alert Replay Traces</h3><p style="color:var(--muted);margin-top:0">Gate-by-gate evaluation of real and illustrative IceCube neutrino triggers against the mutually exclusive priority cascade.</p>${{replayCards}}</div>` : ""}}
           <div class="card">
             <h3>Catalog of Plans</h3>
             <table>

@@ -47,6 +47,7 @@ Issues = "https://github.com/skyportal/tdamm-community-plans/issues"
 [project.scripts]
 tdamm-plans-validate = "tdamm_community_plans.validate:main"
 tdamm-plans-visualize = "tdamm_community_plans.visualize:main"
+tdamm-plans-evaluate = "tdamm_community_plans.evaluate:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["tdamm_community_plans"]
@@ -60,6 +61,7 @@ include = [
     "/tdamm_community_plans",
     "/schema",
     "/plans",
+    "/examples",
     "/tests",
     "/README.md",
     "/CONTRIBUTING.md",

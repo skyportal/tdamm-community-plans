@@ -23,7 +23,9 @@ jobs:
         run: pip install -e ".[dev]"
       - name: Validate community observing plans
         run: tdamm-plans-validate plans/*.json
-      - name: Run schema, compiler, and visualization test suite
+      - name: Replay real-world alert fixtures
+        run: tdamm-plans-evaluate examples/alerts/*.json
+      - name: Run schema, evaluator, compiler, and visualization test suite
         run: pytest -q
       - name: Render decision trees into GitHub Job Summary
         run: |

@@ -1,5 +1,12 @@
 """Open JSON Schemas, semantic validation, and SkyPortal compiler for campaign plans."""
 
+from .evaluate import (
+    AlertEvaluationReport,
+    GateCheck,
+    PlanEvaluation,
+    evaluate_alert,
+    evaluate_alert_against_plan,
+)
 from .skyportal import compile_to_skyportal
 from .validate import (
     GW_PHASES,
@@ -19,10 +26,15 @@ from .visualize import (
 )
 
 __all__ = [
+    "AlertEvaluationReport",
     "GW_PHASES",
+    "GateCheck",
+    "PlanEvaluation",
     "SCHEMA_ROOT",
     "ValidationReport",
     "compile_to_skyportal",
+    "evaluate_alert",
+    "evaluate_alert_against_plan",
     "generate_visualizations",
     "load_registry",
     "render_execution_dag",

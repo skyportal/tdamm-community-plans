@@ -16,7 +16,7 @@ flowchart TD
     alert --> prio
     prio_no["Skip (Handled by higher-priority plan)"]
     prio -->|No| prio_no
-    gate{"Pass Trigger Criteria?<br/>Notice: initial/retraction_excluded<br/>P_astro ≥ 50%<br/>E ≥ 1 PeV<br/>90% in 1 pointing<br/>P_obs ≥ 90%<br/>|b_gal| > 10°<br/>Airmass ≤ 2"}
+    gate{"Pass Trigger Criteria?<br/>Streams: ICECUBE_Astrotrack_GOLD/KM3NET_HE_TRACK<br/>Notice: initial/retraction_excluded<br/>No DQ issues<br/>p_astro ≥ 50%<br/>E ≥ 1 PeV<br/>90% in 1 pointing<br/>P_obs ≥ 90%<br/>|b_gal| > 10°<br/>Airmass < 2<br/>Obs ≥ 20m"}
     prio -->|Yes| gate
     no_too["No Campaign / No ToO"]
     gate -->|No| no_too

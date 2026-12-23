@@ -1,0 +1,19 @@
+{
+  "alert_id": "IC-143692_14408804",
+  "event_time_utc": "2026-12-23T06:45:32Z",
+  "trigger_type": "neutrino",
+  "notice_stage": "initial",
+  "retracted": false,
+  "has_data_quality_issues": false,
+  "kafka_topic": "gcn.notices.icecube.gold_bronze_track_alerts",
+  "alert_stream": "ICECUBE_Astrotrack_GOLD",
+  "summary": "Real Dec 23, 2026 southern-sky IceCube Gold alert. Barely visible from Cerro Pachon at the end of the night and never dropped below airmass 2.3, failing max_airmass < 2.0.",
+  "p_astro": 0.51,
+  "signalness": 0.53,
+  "energy_tev": 190,
+  "observable_probability": 0.94,
+  "galactic_latitude_deg": -22.5,
+  "min_airmass": 2.3,
+  "observable_duration_minutes": 0,
+  "expected_plan_id": null
+}

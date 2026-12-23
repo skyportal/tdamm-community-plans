@@ -54,6 +54,28 @@
         ]
       }
     },
+    "kafka_topics": {
+      "type": "array",
+      "uniqueItems": true,
+      "default": [],
+      "description": "Specific GCN Kafka or SCiMMA topics subscribed to by this plan (e.g. 'gcn.notices.icecube.gold_bronze_track_alerts').",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 128
+      }
+    },
+    "alert_streams": {
+      "type": "array",
+      "uniqueItems": true,
+      "default": [],
+      "description": "Allowed upstream alert stream names or tiers (e.g. 'ICECUBE_Astrotrack_GOLD', 'KM3NET_HE_TRACK').",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+      }
+    },
     "notice_stage": {
       "type": "array",
       "minItems": 1,
@@ -193,7 +215,18 @@
           "type": "number",
           "minimum": 0,
           "maximum": 1,
-          "description": "Minimum astrophysical signalness probability (e.g. IceCube/KM3NeT P_astro > 0.30/0.40/0.50)."
+          "description": "Minimum astrophysical probability threshold (e.g. IceCube/KM3NeT P_astro > 0.30/0.40/0.50). Evaluated against the explicit notice key specified by p_astro_metric (default 'p_astro'; never conflate IceCube 'signalness' with 'p_astro')."
+        },
+        "p_astro_metric": {
+          "type": "string",
+          "enum": ["p_astro", "signalness"],
+          "default": "p_astro",
+          "description": "Explicit alert-packet probability key evaluated against min_p_astro. Prevents confusion between IceCube 'signalness' and astrophysical 'p_astro'."
+        },
+        "exclude_data_quality_issues": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reject alerts flagged with detector or reconstruction data-quality issues."
         },
         "min_energy_tev": {
           "type": "number",
@@ -303,6 +336,11 @@
           "minimum": 1,
           "maximum": 5,
           "description": "Maximum target airmass required for trigger eligibility (e.g. < 2.0)."
+        },
+        "min_observable_duration_minutes": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Minimum continuous duration (minutes) the target must remain observable below max_airmass during astronomical night (e.g. 20 min for Rubin neutrino Night 0 sequence, 30 min for Rubin PHA triggers)."
         },
         "max_moon_illumination": {
           "type": "number",

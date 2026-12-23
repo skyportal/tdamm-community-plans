@@ -1,0 +1,508 @@
+"""Deterministic alert-replay evaluator for TDAMM community observing plans.
+
+Evaluates incoming alert snapshots (e.g. IceCube/KM3NeT neutrino alerts, GW notices,
+GRB alerts) against one or more validated community observing plans in priority order,
+enforcing mutual exclusion and producing a gate-by-gate pass/fail audit trail.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+from .validate import PLANS_ROOT, REPO_ROOT, validate_plan
+
+ALERTS_ROOT = REPO_ROOT / "examples" / "alerts"
+
+
+@dataclass
+class GateCheck:
+    """Single trigger criterion evaluation result."""
+
+    name: str
+    passed: bool
+    detail: str
+
+    def to_dict(self) -> dict[str, Any]:
+        return {"name": self.name, "passed": self.passed, "detail": self.detail}
+
+
+@dataclass
+class PlanEvaluation:
+    """Evaluation trace for a single observing plan against an alert."""
+
+    plan_id: str
+    title: str
+    priority_rank: int
+    matched: bool
+    skipped_reason: str | None = None
+    checks: list[GateCheck] = field(default_factory=list)
+
+    @property
+    def failed_checks(self) -> list[GateCheck]:
+        return [c for c in self.checks if not c.passed]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "plan_id": self.plan_id,
+            "title": self.title,
+            "priority_rank": self.priority_rank,
+            "matched": self.matched,
+            "skipped_reason": self.skipped_reason,
+            "checks": [c.to_dict() for c in self.checks],
+        }
+
+
+@dataclass
+class AlertEvaluationReport:
+    """Aggregated cascade result for one alert across all candidate plans."""
+
+    alert_id: str
+    trigger_type: str
+    summary: str
+    selected_plan_id: str | None
+    evaluations: list[PlanEvaluation] = field(default_factory=list)
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "alert_id": self.alert_id,
+            "trigger_type": self.trigger_type,
+            "summary": self.summary,
+            "selected_plan_id": self.selected_plan_id,
+            "evaluations": [e.to_dict() for e in self.evaluations],
+        }
+
+
+def evaluate_alert_against_plan(
+    alert: dict[str, Any],
+    plan: dict[str, Any],
+) -> PlanEvaluation:
+    """Evaluate a single alert dict against one plan's trigger criteria."""
+    trigger = plan["trigger"]
+    criteria = trigger.get("criteria") or {}
+    checks: list[GateCheck] = []
+
+    # 1. Trigger type match
+    a_type = alert.get("trigger_type")
+    p_type = trigger["trigger_type"]
+    checks.append(
+        GateCheck(
+            name="trigger_type",
+            passed=(a_type == p_type),
+            detail=f"alert={a_type} vs plan={p_type}",
+        )
+    )
+
+    # 2. Notice stage & retraction guard
+    notice_stages = trigger.get("notice_stage") or []
+    if "retraction_excluded" in notice_stages:
+        retracted = bool(alert.get("retracted", False))
+        checks.append(
+            GateCheck(
+                name="not_retracted",
+                passed=(not retracted),
+                detail="retracted=True (must abort/skip)" if retracted else "not retracted",
+            )
+        )
+    allowed_stages = [s for s in notice_stages if s != "retraction_excluded"]
+    if allowed_stages and "notice_stage" in alert:
+        stage = alert["notice_stage"]
+        checks.append(
+            GateCheck(
+                name="notice_stage",
+                passed=(stage in allowed_stages),
+                detail=f"stage={stage} in {allowed_stages}",
+            )
+        )
+
+    # 3. Alert stream filter (e.g. ICECUBE_Astrotrack_GOLD)
+    allowed_streams = trigger.get("alert_streams") or []
+    if allowed_streams and "alert_stream" in alert:
+        stream = alert["alert_stream"]
+        checks.append(
+            GateCheck(
+                name="alert_stream",
+                passed=(stream in allowed_streams),
+                detail=f"stream={stream} in {allowed_streams}",
+            )
+        )
+
+    # 4. Data-quality flag
+    if criteria.get("exclude_data_quality_issues"):
+        dq = bool(alert.get("has_data_quality_issues", False))
+        checks.append(
+            GateCheck(
+                name="data_quality",
+                passed=(not dq),
+                detail="data-quality flag set" if dq else "no data-quality issues",
+            )
+        )
+
+    # 5. Astrophysical probability (strictly respecting p_astro_metric vs. signalness)
+    if "min_p_astro" in criteria:
+        metric = criteria.get("p_astro_metric", "p_astro")
+        other_metric = "signalness" if metric == "p_astro" else "p_astro"
+        thresh = criteria["min_p_astro"]
+        val = alert.get(metric)
+        other_val = alert.get(other_metric)
+        note = (
+            f" ({other_metric}={other_val:g} ignored per p_astro_metric='{metric}')"
+            if other_val is not None
+            else ""
+        )
+        if val is None:
+            checks.append(
+                GateCheck(
+                    name=f"min_p_astro[{metric}]",
+                    passed=False,
+                    detail=f"{metric} missing (need >= {thresh:g}){note}",
+                )
+            )
+        else:
+            ok = val >= thresh
+            op = ">=" if ok else "<"
+            checks.append(
+                GateCheck(
+                    name=f"min_p_astro[{metric}]",
+                    passed=ok,
+                    detail=f"{metric}={val:g} {op} {thresh:g}{note}",
+                )
+            )
+
+    # 6. Particle / photon energy threshold
+    if "min_energy_tev" in criteria:
+        min_e = criteria["min_energy_tev"]
+        e_val = alert.get("energy_tev")
+        if e_val is None:
+            checks.append(
+                GateCheck(
+                    name="min_energy_tev",
+                    passed=False,
+                    detail=f"energy_tev missing (need >= {min_e:g} TeV)",
+                )
+            )
+        else:
+            ok = e_val >= min_e
+            op = ">=" if ok else "<"
+            checks.append(
+                GateCheck(
+                    name="min_energy_tev",
+                    passed=ok,
+                    detail=f"energy={e_val:g} TeV {op} {min_e:g} TeV",
+                )
+            )
+
+    # 7. False alarm rate
+    if "max_far_hz" in criteria and "far_hz" in alert:
+        far = alert["far_hz"]
+        max_far = criteria["max_far_hz"]
+        ok = far <= max_far
+        checks.append(
+            GateCheck(
+                name="max_far_hz",
+                passed=ok,
+                detail=f"FAR={far:.2e} Hz {'<=' if ok else '>'} {max_far:.2e} Hz",
+            )
+        )
+
+    # 8. Observable probability / single-pointing containment
+    if "min_observable_probability" in criteria:
+        min_pobs = criteria["min_observable_probability"]
+        pobs = alert.get("observable_probability")
+        metric = criteria.get("area_metric", "full_90")
+        if pobs is None:
+            checks.append(
+                GateCheck(
+                    name="min_observable_probability",
+                    passed=False,
+                    detail=f"observable_probability missing (need >= {min_pobs:g} for {metric})",
+                )
+            )
+        else:
+            ok = pobs >= min_pobs
+            checks.append(
+                GateCheck(
+                    name="min_observable_probability",
+                    passed=ok,
+                    detail=f"P_obs({metric})={pobs:g} {'>=' if ok else '<'} {min_pobs:g}",
+                )
+            )
+
+    # 9. Localization area bounds
+    if "min_area_deg2" in criteria and "area_deg2" in alert:
+        area = alert["area_deg2"]
+        lo = criteria["min_area_deg2"]
+        ok = area >= lo
+        checks.append(
+            GateCheck(
+                name="min_area_deg2",
+                passed=ok,
+                detail=f"area={area:g} deg^2 {'>=' if ok else '<'} {lo:g} deg^2",
+            )
+        )
+    if "max_area_deg2" in criteria and "area_deg2" in alert:
+        area = alert["area_deg2"]
+        hi = criteria["max_area_deg2"]
+        ok = area <= hi
+        checks.append(
+            GateCheck(
+                name="max_area_deg2",
+                passed=ok,
+                detail=f"area={area:g} deg^2 {'<=' if ok else '>'} {hi:g} deg^2",
+            )
+        )
+
+    # 10. Galactic latitude cuts
+    if "min_galactic_latitude_deg" in criteria:
+        min_b = criteria["min_galactic_latitude_deg"]
+        b_val = alert.get("galactic_latitude_deg")
+        if b_val is None:
+            checks.append(
+                GateCheck(
+                    name="min_galactic_latitude_deg",
+                    passed=False,
+                    detail=f"galactic_latitude_deg missing (need |b| > {min_b:g} deg)",
+                )
+            )
+        else:
+            abs_b = abs(b_val)
+            ok = abs_b > min_b
+            checks.append(
+                GateCheck(
+                    name="min_galactic_latitude_deg",
+                    passed=ok,
+                    detail=f"|b|={abs_b:g} deg {'>' if ok else '<='} {min_b:g} deg",
+                )
+            )
+
+    if "max_galactic_latitude_deg" in criteria and "galactic_latitude_deg" in alert:
+        max_b = criteria["max_galactic_latitude_deg"]
+        abs_b = abs(alert["galactic_latitude_deg"])
+        ok = abs_b <= max_b
+        checks.append(
+            GateCheck(
+                name="max_galactic_latitude_deg",
+                passed=ok,
+                detail=f"|b|={abs_b:g} deg {'<=' if ok else '>'} {max_b:g} deg",
+            )
+        )
+
+    # 11. Airmass & observable duration gates
+    if "max_airmass" in criteria:
+        max_am = criteria["max_airmass"]
+        min_am = alert.get("min_airmass")
+        if min_am is None:
+            checks.append(
+                GateCheck(
+                    name="max_airmass",
+                    passed=False,
+                    detail=f"min_airmass missing (need < {max_am:g})",
+                )
+            )
+        else:
+            ok = min_am < max_am
+            checks.append(
+                GateCheck(
+                    name="max_airmass",
+                    passed=ok,
+                    detail=f"min_airmass={min_am:g} {'<' if ok else '>='} {max_am:g}",
+                )
+            )
+
+    if "min_observable_duration_minutes" in criteria:
+        min_dur = criteria["min_observable_duration_minutes"]
+        dur = alert.get("observable_duration_minutes")
+        if dur is None:
+            checks.append(
+                GateCheck(
+                    name="min_observable_duration_minutes",
+                    passed=False,
+                    detail=f"observable_duration_minutes missing (need >= {min_dur:g} min)",
+                )
+            )
+        else:
+            ok = dur >= min_dur
+            checks.append(
+                GateCheck(
+                    name="min_observable_duration_minutes",
+                    passed=ok,
+                    detail=f"observable_duration={dur:g} min {'>=' if ok else '<'} {min_dur:g} min",
+                )
+            )
+
+    # 12. Multi-messenger coincidence gate (e.g. Neutrino + GW/GRB)
+    mm = criteria.get("multi_messenger_coincidence")
+    if isinstance(mm, dict) and mm.get("required"):
+        coinc = alert.get("coincident_trigger")
+        if not isinstance(coinc, dict):
+            checks.append(
+                GateCheck(
+                    name="multi_messenger_coincidence",
+                    passed=False,
+                    detail="no coincident external trigger present",
+                )
+            )
+        else:
+            partners = mm.get("partner_messengers") or []
+            partner_ok = (not partners) or (coinc.get("messenger") in partners)
+            max_dt = mm.get("max_dt_seconds")
+            dt = coinc.get("dt_seconds")
+            dt_ok = (max_dt is None) or (dt is not None and abs(dt) <= max_dt)
+            spatial_ok = (not mm.get("require_spatial_overlap", True)) or bool(
+                coinc.get("spatial_overlap_90", False)
+            )
+            arcmin_ok = (not mm.get("exclude_if_arcmin_localized", False)) or (
+                not bool(coinc.get("arcmin_localized", False))
+            )
+            all_mm_ok = partner_ok and dt_ok and spatial_ok and arcmin_ok
+            detail_parts = [
+                f"partner={coinc.get('messenger')}",
+                f"|dt|={abs(dt):g}s" if dt is not None else "dt=missing",
+                f"overlap_90={coinc.get('spatial_overlap_90', False)}",
+            ]
+            if mm.get("exclude_if_arcmin_localized"):
+                detail_parts.append(f"arcmin_localized={coinc.get('arcmin_localized', False)}")
+            checks.append(
+                GateCheck(
+                    name="multi_messenger_coincidence",
+                    passed=all_mm_ok,
+                    detail=", ".join(detail_parts),
+                )
+            )
+
+    matched = all(c.passed for c in checks)
+    return PlanEvaluation(
+        plan_id=plan["plan_id"],
+        title=plan["title"],
+        priority_rank=int(trigger.get("priority_rank", 99)),
+        matched=matched,
+        checks=checks,
+    )
+
+
+def evaluate_alert(
+    alert: dict[str, Any],
+    plans: list[dict[str, Any]],
+) -> AlertEvaluationReport:
+    """Evaluate an alert across all matching-stream plans in priority order with mutual exclusion."""
+    a_type = str(alert.get("trigger_type", "unknown"))
+    matching_stream_plans = [
+        p for p in plans if p["trigger"]["trigger_type"] == a_type and p.get("enabled", True)
+    ]
+    ordered = sorted(
+        matching_stream_plans,
+        key=lambda p: (int(p["trigger"].get("priority_rank", 99)), p["plan_id"]),
+    )
+
+    claimed_plan_id: str | None = None
+    claimed_exclusions: set[str] = set()
+    evaluations: list[PlanEvaluation] = []
+
+    for plan in ordered:
+        pid = plan["plan_id"]
+        plan_exclusions = set(plan["trigger"].get("mutually_exclusive_with") or [])
+        if claimed_plan_id is not None and (
+            pid in claimed_exclusions or claimed_plan_id in plan_exclusions
+        ):
+            evaluations.append(
+                PlanEvaluation(
+                    plan_id=pid,
+                    title=plan["title"],
+                    priority_rank=int(plan["trigger"].get("priority_rank", 99)),
+                    matched=False,
+                    skipped_reason=f"Superseded by higher-priority plan '{claimed_plan_id}'",
+                )
+            )
+            continue
+
+        ev = evaluate_alert_against_plan(alert, plan)
+        evaluations.append(ev)
+        if ev.matched and claimed_plan_id is None:
+            claimed_plan_id = pid
+            claimed_exclusions = plan_exclusions
+
+    return AlertEvaluationReport(
+        alert_id=str(alert.get("alert_id", "unnamed-alert")),
+        trigger_type=a_type,
+        summary=str(alert.get("summary", "")),
+        selected_plan_id=claimed_plan_id,
+        evaluations=evaluations,
+    )
+
+
+def format_report_text(report: AlertEvaluationReport) -> str:
+    """Format an AlertEvaluationReport as a readable CLI audit trail."""
+    decision = (
+        f"TRIGGER -> {report.selected_plan_id}"
+        if report.selected_plan_id
+        else "NO TRIGGER (all candidate plans rejected)"
+    )
+    lines = [
+        f"=== Alert: {report.alert_id} ({report.trigger_type}) ===",
+    ]
+    if report.summary:
+        lines.append(f"Summary:  {report.summary}")
+    lines.append(f"Decision: {decision}")
+    for ev in report.evaluations:
+        if ev.skipped_reason:
+            lines.append(f"  [SKIP] P{ev.priority_rank} {ev.plan_id}: {ev.skipped_reason}")
+            continue
+        tag = "PASS" if ev.matched else "FAIL"
+        lines.append(f"  [{tag}] P{ev.priority_rank} {ev.plan_id}")
+        for chk in ev.checks:
+            mark = "ok  " if chk.passed else "FAIL"
+            lines.append(f"       - {mark} {chk.name}: {chk.detail}")
+    return "\n".join(lines)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Replay alert JSON snapshots against TDAMM community observing plans."
+    )
+    parser.add_argument(
+        "alerts",
+        nargs="+",
+        type=Path,
+        help="Path(s) to alert JSON snapshot files (e.g. examples/alerts/*.json).",
+    )
+    parser.add_argument(
+        "--plans-dir",
+        type=Path,
+        default=PLANS_ROOT,
+        help="Directory containing validated community observing plan JSON files.",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Emit machine-readable JSON output.",
+    )
+    args = parser.parse_args(argv)
+
+    plans: list[dict[str, Any]] = []
+    for ppath in sorted(args.plans_dir.glob("*.json")):
+        plan = json.loads(ppath.read_text(encoding="utf-8"))
+        vrep = validate_plan(plan)
+        if not vrep.ok:
+            print(f"ERROR: invalid plan {ppath}: {vrep.errors}", file=sys.stderr)
+            return 2
+        plans.append(plan)
+
+    reports: list[AlertEvaluationReport] = []
+    for apath in args.alerts:
+        alert = json.loads(apath.read_text(encoding="utf-8"))
+        reports.append(evaluate_alert(alert, plans))
+
+    if args.as_json:
+        print(json.dumps([r.to_dict() for r in reports], indent=2))
+    else:
+        print("\n\n".join(format_report_text(r) for r in reports))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
