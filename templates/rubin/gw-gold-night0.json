@@ -1,0 +1,24 @@
+{
+  "$schema": "../../schema/v1/core/template.schema.json",
+  "$ref": "base-tiling.json",
+  "template_id": "rubin/gw-gold-night0",
+  "template_description": "Shared Rubin ToO 2026 GW Gold Night 0 3-scan tiling (u,g,r,i dark / g,r,i,z bright, 90% skymap coverage, 48 h flush).",
+  "phase": "search",
+  "tiers": ["gold"],
+  "start_minute": 60,
+  "end_minute": 1440,
+  "cadence": {
+    "epoch_offsets_hours": [1, 3, 5],
+    "min_visit_separation_minutes": 30
+  },
+  "expected_turnaround_hours": 4,
+  "auto_send": true,
+  "payload": {
+    "flushtime_hours": 48,
+    "filters": "u,g,r,i",
+    "bright_time_filters": "g,r,i,z",
+    "n_scans": 3,
+    "integrated_probability": 90,
+    "epoch_nights": [0]
+  }
+}

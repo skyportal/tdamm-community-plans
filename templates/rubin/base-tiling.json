@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/v1/core/template.schema.json",
+  "template_id": "rubin/base-tiling",
+  "template_description": "Base Rubin LSSTCam ToO wide-field tiling step defaults (30s single-snap visits, rubin_fbs scheduler, max airmass 2.0, dithering enabled).",
+  "request_kind": "observation_plan",
+  "facility": {
+    "facility_id": "rubin",
+    "instrument": "LSSTCam",
+    "wavelength_regime": "optical"
+  },
+  "payload": {
+    "pointing_mode": "tiling",
+    "scheduler": "rubin_fbs",
+    "n_snaps": 1,
+    "n_visits": 1,
+    "exposure_time": 30,
+    "min_visit_separation_minutes": 30,
+    "maximum_airmass": 2.0,
+    "dither": true
+  }
+}

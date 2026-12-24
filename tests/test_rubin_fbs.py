@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from tdamm_community_plans import compile_to_rubin_fbs, validate_plan
+from tdamm_community_plans import compile_to_rubin_fbs, load_plan, validate_plan
 
 PLANS_DIR = Path(__file__).resolve().parents[1] / "plans"
 
@@ -15,10 +15,10 @@ PLANS_DIR = Path(__file__).resolve().parents[1] / "plans"
 def _load(name: str) -> dict:
     direct = PLANS_DIR / name
     if direct.is_file():
-        return json.loads(direct.read_text(encoding="utf-8"))
+        return load_plan(direct)
     matches = list(PLANS_DIR.rglob(name))
     assert len(matches) == 1, f"Expected 1 plan named {name}, found {matches}"
-    return json.loads(matches[0].read_text(encoding="utf-8"))
+    return load_plan(matches[0])
 
 
 def test_rubin_gw_bns_ir1_compiles_all_three_tiers_to_too_scripted_survey():
@@ -101,7 +101,7 @@ def test_all_rubin_plans_compile_to_valid_fbs_surveys():
     rubin_plans = sorted(PLANS_DIR.rglob("rubin-*.json"))
     assert len(rubin_plans) >= 18
     for path in rubin_plans:
-        plan = json.loads(path.read_text(encoding="utf-8"))
+        plan = load_plan(path)
         assert validate_plan(plan).ok, f"{path} failed validation"
         surveys = compile_to_rubin_fbs(plan)
         assert surveys, f"{path} produced no ToOScriptedSurvey entries"

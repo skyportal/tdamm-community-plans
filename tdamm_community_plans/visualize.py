@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .evaluate import ALERTS_ROOT, evaluate_alert
+from .resolve import load_plan
 from .validate import PLANS_ROOT, REPO_ROOT, discover_plan_paths, validate_plan
 
 PLANS_DIR = PLANS_ROOT
@@ -930,7 +931,7 @@ def render_html_dashboard(
 def load_plans(paths: list[Path]) -> list[tuple[Path, dict[str, Any]]]:
     loaded: list[tuple[Path, dict[str, Any]]] = []
     for p in discover_plan_paths(paths):
-        plan = json.loads(p.read_text(encoding="utf-8"))
+        plan = load_plan(p)
         report = validate_plan(plan)
         if not report.ok:
             raise ValueError(f"{p} failed validation:\n" + "\n".join(report.errors))

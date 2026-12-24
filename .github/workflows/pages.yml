@@ -24,10 +24,11 @@ jobs:
           python-version: "3.12"
       - name: Install package
         run: pip install -e .
-      - name: Build interactive HTML site
+      - name: Build interactive HTML site and resolved JSON plans
         run: |
           mkdir -p _site
           tdamm-plans-visualize plans --html _site/index.html
+          tdamm-plans-resolve plans --output-dir _site/plans
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

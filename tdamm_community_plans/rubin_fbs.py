@@ -13,6 +13,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from .resolve import load_plan, resolve_plan
+
 
 def _step_epoch_hours(step: dict[str, Any]) -> list[float]:
     cadence = step.get("cadence") or {}
@@ -88,6 +90,7 @@ def compile_to_rubin_fbs(
     ``tier_id`` is omitted, returns one survey specification per tier that has
     Rubin steps.
     """
+    plan = resolve_plan(plan)
     rubin_steps = [
         step
         for step in plan.get("steps", [])
@@ -204,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         "--science-program", default=None, help="Override Rubin science_program tag."
     )
     args = parser.parse_args(argv)
-    plan = json.loads(args.plan.read_text(encoding="utf-8"))
+    plan = load_plan(args.plan)
     surveys = compile_to_rubin_fbs(
         plan, tier_id=args.tier, science_program=args.science_program
     )

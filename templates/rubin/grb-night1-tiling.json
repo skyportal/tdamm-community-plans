@@ -1,0 +1,22 @@
+{
+  "$schema": "../../schema/v1/core/template.schema.json",
+  "$ref": "base-tiling.json",
+  "template_id": "rubin/grb-night1-tiling",
+  "template_description": "Shared Rubin ToO 2026 GRB Night 1 multi-band color and decay characterization (24–48 h, g/r/z sequence, 48 h flush).",
+  "phase": "characterization",
+  "start_minute": 1440,
+  "end_minute": 2880,
+  "cadence": {
+    "epoch_offsets_hours": [24.0],
+    "min_visit_separation_minutes": 30
+  },
+  "expected_turnaround_hours": 6,
+  "auto_send": true,
+  "payload": {
+    "flushtime_hours": 48,
+    "filter_sequence": ["g", "r", "z"],
+    "max_fields": 40,
+    "galactic_plane_avoidance_deg": 10,
+    "epoch_nights": [1]
+  }
+}

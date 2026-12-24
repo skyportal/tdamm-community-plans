@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/skyportal/tdamm-community-plans/main/schema/v1/core/template.schema.json",
+  "title": "Reusable Campaign Step Template",
+  "description": "Reusable observing step template referenced via '$ref' from one or more community observing plans. Templates may omit plan-specific fields such as 'key' or 'tiers' and may themselves chain via '$ref'.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "$id": { "type": "string" },
+    "$comment": { "type": "string" },
+    "$ref": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Optional parent template to inherit from."
+    },
+    "template_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9/_-]{1,80}$",
+      "description": "Stable identifier for this reusable step template."
+    },
+    "template_description": {
+      "type": "string",
+      "maxLength": 1000,
+      "description": "Human-readable description of the shared observing strategy encoded by this template."
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_-]{0,23}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 140
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "prompt",
+        "search",
+        "early_followup",
+        "characterization",
+        "monitoring",
+        "late_time",
+        "state_transition"
+      ]
+    },
+    "tiers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9_-]{0,31}$"
+      }
+    },
+    "request_kind": {
+      "type": "string",
+      "enum": ["observation_plan", "followup"]
+    },
+    "facility": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "facility_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]{1,40}$"
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "wavelength_regime": {
+          "type": "string",
+          "enum": ["gamma", "vhe", "xray", "uv", "optical", "nir", "mir", "radio", "spectroscopy", "polarimetry", "astrometry", "neutrino"]
+        },
+        "across_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "program_hint": { "type": "string", "maxLength": 120 },
+        "allocation_id": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "start_minute": { "type": "integer", "minimum": 0 },
+    "end_minute": { "type": "integer", "minimum": 1 },
+    "cadence": { "type": "object" },
+    "expected_turnaround_hours": { "type": "number", "exclusiveMinimum": 0 },
+    "counterpart": { "type": ["string", "null"], "enum": ["candidate", "confirmed", null] },
+    "check_observability": { "type": "boolean" },
+    "auto_send": { "type": "boolean" },
+    "adapt_on_skymap_update": { "type": "boolean" },
+    "cancel_on_confirmed_counterpart": { "type": "boolean" },
+    "require_approval": { "type": "boolean" },
+    "approval_timeout_minutes": { "type": ["integer", "null"], "minimum": 1 },
+    "min_observed_fraction": { "type": ["number", "null"], "exclusiveMinimum": 0, "maximum": 1 },
+    "require_quality_check": { "type": "boolean" },
+    "accepted_quality": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "type": "string", "enum": ["pass", "warn"] }
+    },
+    "start_after": { "type": ["string", "null"] },
+    "fallback_for": { "type": ["string", "null"] },
+    "cancel_if_observed": { "type": ["string", "null"] },
+    "simultaneous_with": { "type": "array", "items": { "type": "string" } },
+    "payload": { "type": "object" }
+  }
+}

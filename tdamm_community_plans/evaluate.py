@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from .resolve import load_plan, resolve_plan
 from .validate import PLANS_ROOT, REPO_ROOT, validate_plan
 from .visibility import OBSERVATORIES, assess_point_observability
 
@@ -648,7 +649,7 @@ def main(argv: list[str] | None = None) -> int:
 
     plans: list[dict[str, Any]] = []
     for ppath in sorted(args.plans_dir.rglob("*.json")):
-        plan = json.loads(ppath.read_text(encoding="utf-8"))
+        plan = load_plan(ppath)
         vrep = validate_plan(plan)
         if not vrep.ok:
             print(f"ERROR: invalid plan {ppath}: {vrep.errors}", file=sys.stderr)

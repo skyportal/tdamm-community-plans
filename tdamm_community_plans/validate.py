@@ -13,6 +13,14 @@ from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
+from .resolve import (
+    TEMPLATES_ROOT,
+    TemplateResolutionError,
+    discover_template_paths,
+    load_plan,
+    resolve_plan,
+)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 _PACKAGE_DATA_ROOT = Path(__file__).resolve().parent / "_data"
 SCHEMA_ROOT = (
@@ -83,9 +91,24 @@ def _format_path(path: Any) -> str:
     return ".".join(parts) if parts else "<root>"
 
 
-def validate_plan(plan: dict[str, Any], schema_root: Path = SCHEMA_ROOT) -> ValidationReport:
-    """Validate a plan dict against core JSON Schema, facility schemas, and semantic rules."""
+def validate_plan(
+    plan: dict[str, Any],
+    schema_root: Path = SCHEMA_ROOT,
+    *,
+    base_dir: Path | None = None,
+    templates_root: Path = TEMPLATES_ROOT,
+) -> ValidationReport:
+    """Validate a plan dict against core JSON Schema, facility schemas, and semantic rules.
+
+    Any ``$ref`` step/strategy templates are expanded first before validation.
+    """
     report = ValidationReport()
+    try:
+        plan = resolve_plan(plan, base_dir=base_dir, templates_root=templates_root)
+    except TemplateResolutionError as exc:
+        report.errors.append(f"template: {exc}")
+        return report
+
     registry, schemas = load_registry(schema_root)
 
     plan_schema = schemas["core/plan.schema.json"]
@@ -460,9 +483,66 @@ def discover_plan_paths(paths: list[Path] | None = None) -> list[Path]:
     return found
 
 
-def validate_plan_file(path: Path, schema_root: Path = SCHEMA_ROOT) -> ValidationReport:
-    plan = json.loads(path.read_text(encoding="utf-8"))
-    return validate_plan(plan, schema_root=schema_root)
+def validate_plan_file(
+    path: Path,
+    schema_root: Path = SCHEMA_ROOT,
+    *,
+    templates_root: Path = TEMPLATES_ROOT,
+) -> ValidationReport:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    return validate_plan(
+        raw,
+        schema_root=schema_root,
+        base_dir=path.parent,
+        templates_root=templates_root,
+    )
+
+
+def validate_template_file(
+    path: Path,
+    schema_root: Path = SCHEMA_ROOT,
+    *,
+    templates_root: Path = TEMPLATES_ROOT,
+) -> ValidationReport:
+    """Validate a reusable step template JSON file and its resolved inheritance chain."""
+    report = ValidationReport()
+    registry, schemas = load_registry(schema_root)
+    try:
+        raw = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        report.errors.append(f"json: {exc}")
+        return report
+
+    tmpl_schema = schemas.get("core/template.schema.json")
+    if tmpl_schema is not None:
+        validator = Draft202012Validator(tmpl_schema, registry=registry)
+        for err in sorted(validator.iter_errors(raw), key=lambda e: list(e.path)):
+            report.errors.append(f"template_schema[{_format_path(err.path)}]: {err.message}")
+
+    try:
+        resolved = resolve_plan(raw, base_dir=path.parent, templates_root=templates_root)
+    except TemplateResolutionError as exc:
+        report.errors.append(f"template: {exc}")
+        return report
+
+    facility = resolved.get("facility") or {}
+    facility_id = facility.get("facility_id")
+    payload = resolved.get("payload")
+    schema_key = f"facilities/{facility_id}.schema.json"
+    if facility_id and isinstance(payload, dict) and schema_key in schemas:
+        # Partial base templates may omit required fields supplied by concrete plans
+        # (e.g. filters/filter_sequence), so check present properties & forbid unknowns.
+        partial_schema = {
+            k: v
+            for k, v in schemas[schema_key].items()
+            if k not in {"required", "anyOf", "oneOf", "allOf"}
+        }
+        fvalidator = Draft202012Validator(partial_schema, registry=registry)
+        for err in sorted(fvalidator.iter_errors(payload), key=lambda e: list(e.path)):
+            report.errors.append(
+                f"facility[{path.stem}/{facility_id}][{_format_path(err.path)}]: {err.message}"
+            )
+    return report
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -476,6 +556,13 @@ def main(argv: list[str] | None = None) -> int:
         help="Path(s) to campaign plan JSON files or directories (default: plans/).",
     )
     parser.add_argument(
+        "--templates",
+        action="append",
+        type=Path,
+        default=None,
+        help="Optional template file or directory to validate (repeatable, e.g. --templates templates).",
+    )
+    parser.add_argument(
         "--schema-root",
         type=Path,
         default=SCHEMA_ROOT,
@@ -485,6 +572,20 @@ def main(argv: list[str] | None = None) -> int:
     plan_paths = discover_plan_paths(args.plans)
 
     had_error = False
+    if args.templates is not None:
+        template_paths = discover_template_paths(args.templates or [TEMPLATES_ROOT])
+        for tmpl_path in template_paths:
+            report = validate_template_file(tmpl_path, schema_root=args.schema_root)
+            if report.ok:
+                print(f"OK   {tmpl_path}")
+            else:
+                had_error = True
+                print(f"FAIL {tmpl_path}")
+                for err in report.errors:
+                    print(f"  ERROR: {err}")
+            for warn in report.warnings:
+                print(f"  WARN:  {warn}")
+
     for plan_path in plan_paths:
         report = validate_plan_file(plan_path, schema_root=args.schema_root)
         if report.ok:

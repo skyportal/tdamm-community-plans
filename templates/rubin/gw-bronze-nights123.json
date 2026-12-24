@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/v1/core/template.schema.json",
+  "$ref": "base-tiling.json",
+  "template_id": "rubin/gw-bronze-nights123",
+  "template_description": "Shared Rubin ToO 2026 GW Bronze Nights 1–3 single-visit monitoring (g,z, 1500 deg^2 trim cap, |b| >= 10 deg).",
+  "phase": "characterization",
+  "tiers": ["bronze"],
+  "start_minute": 1440,
+  "end_minute": 5760,
+  "cadence": {
+    "epoch_offsets_hours": [24, 48, 72],
+    "min_visit_separation_minutes": 30
+  },
+  "expected_turnaround_hours": 12,
+  "auto_send": true,
+  "payload": {
+    "flushtime_hours": 48,
+    "filters": "g,z",
+    "n_exposures_per_visit": 1,
+    "n_scans": 1,
+    "integrated_probability": 90,
+    "trim_area_deg2": 1500,
+    "galactic_plane_avoidance_deg": 10,
+    "epoch_nights": [1, 2, 3],
+    "data_processing": {
+      "template_source": "rubin_or_decam",
+      "coadd_policy": "none"
+    }
+  }
+}

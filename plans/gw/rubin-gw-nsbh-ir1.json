@@ -220,50 +220,20 @@
   },
   "steps": [
     {
+      "$ref": "../../templates/rubin/gw-gold-night0.json",
       "key": "rubin-nsbh-gold-n0",
       "title": "Rubin Gold NSBH Night 0 (3 scans griz, 30 s)",
-      "phase": "search",
-      "tiers": [
-        "gold"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO IR1 NSBH Gold"
       },
-      "start_minute": 60,
-      "end_minute": 1440,
-      "cadence": {
-        "epoch_offsets_hours": [
-          1,
-          3,
-          5
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 4,
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_case_B",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
-        "filters": "g,r,i,z",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 1,
-        "n_scans": 3,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "galactic_plane_avoidance_deg": 10,
-        "dither": true,
-        "epoch_nights": [
-          0
+        "$unset": [
+          "bright_time_filters"
         ],
+        "rubin_too_type": "GW_case_B",
+        "filters": "g,r,i,z",
+        "n_exposures_per_visit": 1,
+        "galactic_plane_avoidance_deg": 10,
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -271,20 +241,12 @@
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-gold-nights123.json",
       "key": "rubin-nsbh-gold-n1237",
       "title": "Rubin Gold NSBH Nights 1, 2, 3, 7 (giz, 3x30 s)",
-      "phase": "characterization",
-      "tiers": [
-        "gold"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO IR1 NSBH Gold"
       },
-      "start_minute": 1440,
       "end_minute": 11520,
       "cadence": {
         "epoch_offsets_hours": [
@@ -292,28 +254,13 @@
           48,
           72,
           168
-        ],
-        "min_visit_separation_minutes": 30
+        ]
       },
-      "expected_turnaround_hours": 12,
       "start_after": "rubin-nsbh-gold-n0",
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
         "rubin_too_type": "GW_case_B",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 3,
-        "filters": "g,i,z",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 3,
         "n_scans": 1,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
         "galactic_plane_avoidance_deg": 10,
-        "dither": true,
         "epoch_nights": [
           1,
           2,
@@ -327,50 +274,17 @@
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-silver-night0.json",
       "key": "rubin-nsbh-silver-n0",
       "title": "Rubin Silver NSBH Night 0 (2 scans gz, 30 s)",
-      "phase": "search",
-      "tiers": [
-        "silver"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO IR1 NSBH Silver"
       },
-      "start_minute": 60,
-      "end_minute": 1440,
-      "cadence": {
-        "epoch_offsets_hours": [
-          1,
-          3
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 6,
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
         "rubin_too_type": "GW_case_D",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
         "filters": "g,z",
-        "exposure_time": 30,
         "n_exposures_per_visit": 1,
-        "n_scans": 2,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "trim_area_deg2": 500,
         "galactic_plane_avoidance_deg": 10,
-        "dither": true,
-        "epoch_nights": [
-          0
-        ],
         "data_processing": {
           "template_source": "rubin_or_decam",
           "coadd_policy": "none"
@@ -378,20 +292,12 @@
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-silver-nights123.json",
       "key": "rubin-nsbh-silver-n1237",
       "title": "Rubin Silver NSBH Nights 1, 2, 3, 7 (gz, 3x30 s)",
-      "phase": "characterization",
-      "tiers": [
-        "silver"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO IR1 NSBH Silver"
       },
-      "start_minute": 1440,
       "end_minute": 11520,
       "cadence": {
         "epoch_offsets_hours": [
@@ -399,29 +305,14 @@
           48,
           72,
           168
-        ],
-        "min_visit_separation_minutes": 30
+        ]
       },
-      "expected_turnaround_hours": 12,
       "start_after": "rubin-nsbh-silver-n0",
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
         "rubin_too_type": "GW_case_D",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 3,
         "filters": "g,z",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 3,
         "n_scans": 1,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "trim_area_deg2": 500,
         "galactic_plane_avoidance_deg": 10,
-        "dither": true,
         "epoch_nights": [
           1,
           2,
@@ -435,108 +326,26 @@
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-bronze-night0.json",
       "key": "rubin-nsbh-bronze-n0",
       "title": "Rubin Bronze NSBH Night 0 (1 scan gz, 30 s, <=1500 deg^2)",
-      "phase": "search",
-      "tiers": [
-        "bronze"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO IR1 NSBH Bronze"
       },
-      "start_minute": 60,
-      "end_minute": 1440,
-      "cadence": {
-        "epoch_offsets_hours": [
-          1
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 8,
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_bronze",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
-        "filters": "g,z",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 1,
-        "n_scans": 1,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "trim_area_deg2": 1500,
-        "galactic_plane_avoidance_deg": 10,
-        "dither": true,
-        "epoch_nights": [
-          0
-        ],
-        "data_processing": {
-          "template_source": "rubin_or_decam",
-          "coadd_policy": "none"
-        }
+        "rubin_too_type": "GW_bronze"
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-bronze-nights123.json",
       "key": "rubin-nsbh-bronze-n123",
       "title": "Rubin Bronze NSBH Nights 1-3 (1 scan gz, 30 s)",
-      "phase": "characterization",
-      "tiers": [
-        "bronze"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO IR1 NSBH Bronze"
       },
-      "start_minute": 1440,
-      "end_minute": 5760,
-      "cadence": {
-        "epoch_offsets_hours": [
-          24,
-          48,
-          72
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 12,
       "start_after": "rubin-nsbh-bronze-n0",
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_bronze",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
-        "filters": "g,z",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 1,
-        "n_scans": 1,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "trim_area_deg2": 1500,
-        "galactic_plane_avoidance_deg": 10,
-        "dither": true,
-        "epoch_nights": [
-          1,
-          2,
-          3
-        ],
-        "data_processing": {
-          "template_source": "rubin_or_decam",
-          "coadd_policy": "none"
-        }
+        "rubin_too_type": "GW_bronze"
       }
     }
   ],

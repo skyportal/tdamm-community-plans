@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from tdamm_community_plans.resolve import load_plan
 from tdamm_community_plans.visualize import (
     DOCS_PLANS_DIR,
     PLANS_DIR,
@@ -24,7 +25,7 @@ ALL_PLAN_PATHS = sorted(PLANS_DIR.rglob("*.json"))
 
 @pytest.mark.parametrize("plan_path", ALL_PLAN_PATHS)
 def test_plan_diagrams_render_clean_mermaid(plan_path: Path) -> None:
-    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    plan = load_plan(plan_path)
 
     tree = render_trigger_decision_tree(plan)
     assert tree.startswith("flowchart TD\n")
@@ -45,7 +46,7 @@ def test_plan_diagrams_render_clean_mermaid(plan_path: Path) -> None:
 
 
 def test_rubin_bns_tree_contains_all_tiers_and_escalations() -> None:
-    plan = json.loads((PLANS_DIR / "gw" / "rubin-gw-bns-ir1.json").read_text(encoding="utf-8"))
+    plan = load_plan(PLANS_DIR / "gw" / "rubin-gw-bns-ir1.json")
     tree = render_trigger_decision_tree(plan)
     for expected in (
         "Gold BNS Localization",
@@ -60,7 +61,7 @@ def test_rubin_bns_tree_contains_all_tiers_and_escalations() -> None:
 
 
 def test_master_tree_and_html_dashboard_include_all_plans(tmp_path: Path) -> None:
-    plans = [(p, json.loads(p.read_text(encoding="utf-8"))) for p in ALL_PLAN_PATHS]
+    plans = [(p, load_plan(p)) for p in ALL_PLAN_PATHS]
     master = render_master_overview_tree([p for _, p in plans])
     assert master.startswith("flowchart TD\n")
     for _, plan in plans:
@@ -89,7 +90,7 @@ def test_master_tree_and_html_dashboard_include_all_plans(tmp_path: Path) -> Non
 
 def test_committed_docs_plans_are_in_sync() -> None:
     """Guard against plans/<topic>/*.json changing without regenerating docs/plans/*.md."""
-    plans = [(p, json.loads(p.read_text(encoding="utf-8"))) for p in ALL_PLAN_PATHS]
+    plans = [(p, load_plan(p)) for p in ALL_PLAN_PATHS]
 
     expected_index = render_index_markdown(plans)
     actual_index = (DOCS_PLANS_DIR / "README.md").read_text(encoding="utf-8")

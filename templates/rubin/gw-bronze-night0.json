@@ -1,0 +1,30 @@
+{
+  "$schema": "../../schema/v1/core/template.schema.json",
+  "$ref": "base-tiling.json",
+  "template_id": "rubin/gw-bronze-night0",
+  "template_description": "Shared Rubin ToO 2026 GW Bronze Night 0 single-scan tiling (g,z, 1500 deg^2 trim cap, |b| >= 10 deg).",
+  "phase": "search",
+  "tiers": ["bronze"],
+  "start_minute": 60,
+  "end_minute": 1440,
+  "cadence": {
+    "epoch_offsets_hours": [1],
+    "min_visit_separation_minutes": 30
+  },
+  "expected_turnaround_hours": 8,
+  "auto_send": true,
+  "payload": {
+    "flushtime_hours": 48,
+    "filters": "g,z",
+    "n_exposures_per_visit": 1,
+    "n_scans": 1,
+    "integrated_probability": 90,
+    "trim_area_deg2": 1500,
+    "galactic_plane_avoidance_deg": 10,
+    "epoch_nights": [0],
+    "data_processing": {
+      "template_source": "rubin_or_decam",
+      "coadd_policy": "none"
+    }
+  }
+}

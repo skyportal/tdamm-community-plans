@@ -6,6 +6,7 @@ import warnings
 from collections.abc import Mapping
 from typing import Any
 
+from .resolve import resolve_plan
 from .validate import GW_PHASES, validate_plan
 
 # GW trigger criteria enforced natively by SkyPortal's GwTriggerCriteria.
@@ -223,6 +224,7 @@ def compile_to_skyportal(
     if group_id < 1:
         raise ValueError("group_id must be a positive integer")
 
+    plan = resolve_plan(plan)
     if validate:
         report = validate_plan(plan)
         if not report.ok:

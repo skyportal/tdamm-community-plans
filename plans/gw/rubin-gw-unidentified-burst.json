@@ -135,197 +135,60 @@
   },
   "steps": [
     {
+      "$ref": "../../templates/rubin/gw-gold-night0.json",
       "key": "rubin-burst-gold-n0",
       "title": "Rubin Gold Unidentified GW Burst Night 0 (ugri/griz, 30 s)",
-      "phase": "search",
-      "tiers": [
-        "gold"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO Unidentified GW Burst"
-      },
-      "start_minute": 60,
-      "end_minute": 1440,
-      "cadence": {
-        "epoch_offsets_hours": [
-          1,
-          3,
-          5
-        ],
-        "min_visit_separation_minutes": 30
       },
       "expected_turnaround_hours": 6,
       "require_approval": true,
       "approval_timeout_minutes": 360,
       "auto_send": false,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_case_A",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
-        "filters": "u,g,r,i",
-        "bright_time_filters": "g,r,i,z",
-        "exposure_time": 30,
-        "n_scans": 3,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "dither": true,
-        "epoch_nights": [
-          0
-        ]
+        "rubin_too_type": "GW_case_A"
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-gold-nights123.json",
       "key": "rubin-burst-gold-n123",
       "title": "Rubin Gold Unidentified GW Burst Nights 1-3 (giz, 3x30 s)",
-      "phase": "characterization",
-      "tiers": [
-        "gold"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO Unidentified GW Burst"
       },
-      "start_minute": 1440,
-      "end_minute": 5760,
-      "cadence": {
-        "epoch_offsets_hours": [
-          24,
-          48,
-          72
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 12,
       "start_after": "rubin-burst-gold-n0",
       "require_approval": true,
       "auto_send": false,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_case_A",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 3,
-        "filters": "g,i,z",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 3,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "dither": true,
-        "epoch_nights": [
-          1,
-          2,
-          3
-        ]
+        "rubin_too_type": "GW_case_A"
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-silver-night0.json",
       "key": "rubin-burst-silver-n0",
       "title": "Rubin Silver Unidentified GW Burst Night 0 (gi, 30 s)",
-      "phase": "search",
-      "tiers": [
-        "silver"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO Unidentified GW Burst"
       },
-      "start_minute": 60,
-      "end_minute": 1440,
-      "cadence": {
-        "epoch_offsets_hours": [
-          1,
-          3
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 6,
       "require_approval": true,
       "approval_timeout_minutes": 360,
       "auto_send": false,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_case_A",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
-        "filters": "g,i",
-        "exposure_time": 30,
-        "n_scans": 2,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "trim_area_deg2": 500,
-        "dither": true,
-        "epoch_nights": [
-          0
-        ]
+        "rubin_too_type": "GW_case_A"
       }
     },
     {
+      "$ref": "../../templates/rubin/gw-silver-nights123.json",
       "key": "rubin-burst-silver-n123",
       "title": "Rubin Silver Unidentified GW Burst Nights 1-3 (gi, 3x30 s)",
-      "phase": "characterization",
-      "tiers": [
-        "silver"
-      ],
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO Unidentified GW Burst"
       },
-      "start_minute": 1440,
-      "end_minute": 5760,
-      "cadence": {
-        "epoch_offsets_hours": [
-          24,
-          48,
-          72
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 12,
       "start_after": "rubin-burst-silver-n0",
       "require_approval": true,
       "auto_send": false,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GW_case_A",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 3,
-        "filters": "g,i",
-        "exposure_time": 30,
-        "n_exposures_per_visit": 3,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "integrated_probability": 90,
-        "trim_area_deg2": 500,
-        "dither": true,
-        "epoch_nights": [
-          1,
-          2,
-          3
-        ]
+        "rubin_too_type": "GW_case_A"
       }
     }
   ],

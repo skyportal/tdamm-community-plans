@@ -125,94 +125,33 @@
   },
   "steps": [
     {
+      "$ref": "../../templates/rubin/grb-night0-tiling.json",
       "key": "rubin-sgrb-n0",
       "title": "Rubin Short GRB Night 0 (30 s: r, z, r)",
-      "phase": "search",
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO Short GRB"
       },
-      "start_minute": 0,
-      "end_minute": 720,
-      "cadence": {
-        "epoch_offsets_hours": [
-          0.0
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 4,
       "cancel_on_confirmed_counterpart": true,
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
         "rubin_too_type": "GRB_short",
-        "flushtime_hours": 24,
-        "n_snaps": 1,
-        "n_visits": 1,
         "filter_sequence": [
           "r",
           "z",
           "r"
-        ],
-        "exposure_time": 30,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "max_fields": 40,
-        "galactic_plane_avoidance_deg": 10,
-        "dither": true,
-        "epoch_nights": [
-          0
         ]
       }
     },
     {
+      "$ref": "../../templates/rubin/grb-night1-tiling.json",
       "key": "rubin-sgrb-n1",
       "title": "Rubin Short GRB Night 1 (30 s: g, r, z)",
-      "phase": "characterization",
-      "request_kind": "observation_plan",
       "facility": {
-        "facility_id": "rubin",
-        "instrument": "LSSTCam",
-        "wavelength_regime": "optical",
         "program_hint": "Rubin ToO Short GRB"
       },
-      "start_minute": 1440,
-      "end_minute": 2880,
-      "cadence": {
-        "epoch_offsets_hours": [
-          24.0
-        ],
-        "min_visit_separation_minutes": 30
-      },
-      "expected_turnaround_hours": 6,
       "start_after": "rubin-sgrb-n0",
       "cancel_on_confirmed_counterpart": true,
-      "auto_send": true,
       "payload": {
-        "pointing_mode": "tiling",
-        "scheduler": "rubin_fbs",
-        "rubin_too_type": "GRB_short",
-        "flushtime_hours": 48,
-        "n_snaps": 1,
-        "n_visits": 1,
-        "filter_sequence": [
-          "g",
-          "r",
-          "z"
-        ],
-        "exposure_time": 30,
-        "min_visit_separation_minutes": 30,
-        "maximum_airmass": 2.0,
-        "max_fields": 40,
-        "galactic_plane_avoidance_deg": 10,
-        "dither": true,
-        "epoch_nights": [
-          1
-        ]
+        "rubin_too_type": "GRB_short"
       }
     }
   ],

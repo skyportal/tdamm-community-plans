@@ -1,0 +1,21 @@
+{
+  "$schema": "../../schema/v1/core/template.schema.json",
+  "$ref": "base-tiling.json",
+  "template_id": "rubin/grb-night0-tiling",
+  "template_description": "Shared Rubin ToO 2026 GRB Night 0 afterglow search tiling (0–12 h, 24 h flush, 30 min visit separation, 40-field cap, |b| >= 10 deg).",
+  "phase": "search",
+  "start_minute": 0,
+  "end_minute": 720,
+  "cadence": {
+    "epoch_offsets_hours": [0.0],
+    "min_visit_separation_minutes": 30
+  },
+  "expected_turnaround_hours": 4,
+  "auto_send": true,
+  "payload": {
+    "flushtime_hours": 24,
+    "max_fields": 40,
+    "galactic_plane_avoidance_deg": 10,
+    "epoch_nights": [0]
+  }
+}

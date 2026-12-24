@@ -12,6 +12,7 @@ from jsonschema import Draft202012Validator
 from tdamm_community_plans import (
     SCHEMA_ROOT,
     compile_to_skyportal,
+    load_plan,
     validate_plan,
     validate_plan_file,
 )
@@ -37,10 +38,10 @@ def test_all_worked_plans_pass_validation(plan_path: Path) -> None:
 def _load_plan(name: str) -> dict:
     direct = PLANS_DIR / name
     if direct.is_file():
-        return json.loads(direct.read_text(encoding="utf-8"))
+        return load_plan(direct)
     matches = list(PLANS_DIR.rglob(name))
     assert len(matches) == 1, f"Expected 1 plan named {name}, found {matches}"
-    return json.loads(matches[0].read_text(encoding="utf-8"))
+    return load_plan(matches[0])
 
 
 def test_rejects_production_dry_run() -> None:
@@ -342,7 +343,7 @@ def test_compile_rubin_gw_neutrino_grb_and_galactic_sn_plans() -> None:
     }
     compiled_count = 0
     for path in sorted(PLANS_DIR.rglob("rubin-*.json")):
-        plan = json.loads(path.read_text(encoding="utf-8"))
+        plan = load_plan(path)
         if plan["trigger"]["trigger_type"] == "solar_system":
             continue
         tiers = [

@@ -16,9 +16,10 @@ from tdamm_community_plans.evaluate import (
     main as evaluate_main,
     resolve_notification_dispatches,
 )
+from tdamm_community_plans.resolve import load_plan
 from tdamm_community_plans.validate import PLANS_ROOT
 
-ALL_PLANS = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(PLANS_ROOT.rglob("*.json"))]
+ALL_PLANS = [load_plan(p) for p in sorted(PLANS_ROOT.rglob("*.json"))]
 ALL_ALERTS = sorted(ALERTS_ROOT.glob("*.json"))
 
 
