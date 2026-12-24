@@ -11,6 +11,7 @@ from .evaluate import (
     evaluate_alert_against_plan,
     resolve_notification_dispatches,
 )
+from .rubin_fbs import compile_to_rubin_fbs
 from .skyportal import compile_to_skyportal
 from .validate import (
     GW_PHASES,
@@ -48,6 +49,7 @@ __all__ = [
     "VisibilityAssessment",
     "assess_point_observability",
     "check_expected_outcome",
+    "compile_to_rubin_fbs",
     "compile_to_skyportal",
     "equatorial_to_galactic_lat_deg",
     "evaluate_alert",

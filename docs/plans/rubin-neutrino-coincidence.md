@@ -38,11 +38,11 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph phase_search["Search (X≥1 fac | obs≤12h | res≤24h | optical)"]
-        step_rubin_nu_coinc_n0["rubin-nu-coinc-n0<br/>LSSTCam (observation_plan)<br/>T0..T0+12h<br/>seq=r,g,r,z · 120s · Δt≥15m<br/>SLA≤4h"]
+        step_rubin_nu_coinc_n0["rubin-nu-coinc-n0<br/>LSSTCam (observation_plan)<br/>T0..T0+12h<br/>seq=r,g,r,z · 4×30s · Δt≥15m<br/>SLA≤4h"]
         style step_rubin_nu_coinc_n0 fill:#ecfdf5,stroke:#059669,color:#1f2937
     end
     subgraph phase_early_followup["Early Followup (X≥1 fac | obs≤48h | res≤72h | optical)"]
-        step_rubin_nu_coinc_n1["rubin-nu-coinc-n1<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+2d<br/>seq=r,g,z · 120s<br/>SLA≤12h"]
+        step_rubin_nu_coinc_n1["rubin-nu-coinc-n1<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+2d<br/>seq=r,g,z · 4×30s<br/>SLA≤12h"]
         style step_rubin_nu_coinc_n1 fill:#ecfdf5,stroke:#059669,color:#1f2937
     end
     step_rubin_nu_coinc_n0 -->|start_after| step_rubin_nu_coinc_n1

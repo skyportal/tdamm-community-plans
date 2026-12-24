@@ -281,8 +281,20 @@
       "payload": {
         "pointing_mode": "tiling",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_B",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
         "filters": "u,g,r,i",
         "bright_time_filters": "g,r,i,z",
+        "band_pick_rules": [
+          {
+            "band_start": "z",
+            "band_end": "u",
+            "check_mounted": true,
+            "require_dark": true
+          }
+        ],
         "exposure_time": 30,
         "n_exposures_per_visit": 1,
         "n_scans": 3,
@@ -334,6 +346,10 @@
       "payload": {
         "pointing_mode": "tiling",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_B",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 3,
         "filters": "g,i,z",
         "exposure_time": 30,
         "n_exposures_per_visit": 3,
@@ -387,6 +403,10 @@
       "payload": {
         "pointing_mode": "tiling",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_D",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
         "filters": "g,i",
         "exposure_time": 30,
         "n_exposures_per_visit": 1,
@@ -440,6 +460,10 @@
       "payload": {
         "pointing_mode": "tiling",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_D",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 3,
         "filters": "g,i",
         "exposure_time": 30,
         "n_exposures_per_visit": 3,
@@ -490,6 +514,10 @@
       "payload": {
         "pointing_mode": "tiling",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_bronze",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
         "filters": "g,i",
         "exposure_time": 30,
         "n_exposures_per_visit": 1,
@@ -543,6 +571,10 @@
       "payload": {
         "pointing_mode": "tiling",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_bronze",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
         "filters": "g,i",
         "exposure_time": 30,
         "n_exposures_per_visit": 1,

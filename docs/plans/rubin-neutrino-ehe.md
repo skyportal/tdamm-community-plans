@@ -36,11 +36,11 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph phase_search["Search (X≥1 fac | obs≤12h | res≤24h | optical)"]
-        step_rubin_ehe_n0["rubin-ehe-n0<br/>LSSTCam (observation_plan)<br/>T0..T0+12h<br/>seq=g,r,z · 120s · Δt≥15m<br/>SLA≤4h"]
+        step_rubin_ehe_n0["rubin-ehe-n0<br/>LSSTCam (observation_plan)<br/>T0..T0+12h<br/>seq=g,r,z · 4×30s · Δt≥15m<br/>SLA≤4h"]
         style step_rubin_ehe_n0 fill:#ecfdf5,stroke:#059669,color:#1f2937
     end
     subgraph phase_monitoring["Monitoring (X≥1 fac | obs≤240h | res≤288h | optical)"]
-        step_rubin_ehe_n1_9["rubin-ehe-n1-9<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+10d<br/>filters=g,r,z · 120s<br/>SLA≤24h"]
+        step_rubin_ehe_n1_9["rubin-ehe-n1-9<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+10d<br/>filters=g,r,z · 4×30s<br/>SLA≤24h"]
         style step_rubin_ehe_n1_9 fill:#ecfdf5,stroke:#059669,color:#1f2937
     end
 ```

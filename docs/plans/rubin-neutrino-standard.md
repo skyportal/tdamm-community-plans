@@ -36,13 +36,13 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph phase_search["Search (X≥1 fac | obs≤12h | res≤24h | optical)"]
-        step_rubin_nu_std_n0_g["rubin-nu-std-n0-g<br/>LSSTCam (observation_plan)<br/>T0..T0+12h<br/>filters=g · 120s<br/>SLA≤4h"]
+        step_rubin_nu_std_n0_g["rubin-nu-std-n0-g<br/>LSSTCam (observation_plan)<br/>T0..T0+12h<br/>filters=g · 4×30s<br/>SLA≤4h"]
         style step_rubin_nu_std_n0_g fill:#ecfdf5,stroke:#059669,color:#1f2937
         step_rubin_nu_std_n0_rz["rubin-nu-std-n0-rz<br/>LSSTCam (observation_plan)<br/>T0+15m..T0+12h<br/>seq=r,z · 30s · Δt≥15m<br/>SLA≤6h"]
         style step_rubin_nu_std_n0_rz fill:#ecfdf5,stroke:#059669,color:#1f2937
     end
     subgraph phase_monitoring["Monitoring (X≥1 fac | obs≤240h | res≤288h | optical)"]
-        step_rubin_nu_std_deep_g["rubin-nu-std-deep-g<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+8d<br/>filters=g · 120s<br/>SLA≤24h"]
+        step_rubin_nu_std_deep_g["rubin-nu-std-deep-g<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+8d<br/>filters=g · 4×30s<br/>SLA≤24h"]
         style step_rubin_nu_std_deep_g fill:#ecfdf5,stroke:#059669,color:#1f2937
         step_rubin_nu_std_daily_grz["rubin-nu-std-daily-grz<br/>LSSTCam (observation_plan)<br/>T0+24h..T0+10d<br/>filters=g,r,z · 30s<br/>SLA≤24h"]
         style step_rubin_nu_std_daily_grz fill:#ecfdf5,stroke:#059669,color:#1f2937

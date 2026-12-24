@@ -48,6 +48,7 @@ Issues = "https://github.com/skyportal/tdamm-community-plans/issues"
 tdamm-plans-validate = "tdamm_community_plans.validate:main"
 tdamm-plans-visualize = "tdamm_community_plans.visualize:main"
 tdamm-plans-evaluate = "tdamm_community_plans.evaluate:main"
+tdamm-plans-to-rubin-fbs = "tdamm_community_plans.rubin_fbs:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["tdamm_community_plans"]

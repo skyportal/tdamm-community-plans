@@ -158,9 +158,13 @@
       "payload": {
         "pointing_mode": "single_pointing",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "neutrino",
+        "flushtime_hours": 480,
+        "n_snaps": 1,
+        "n_visits": 4,
         "filters": "g",
-        "exposure_time": 120,
-        "n_exposures_per_visit": 1,
+        "exposure_time": 30,
+        "n_exposures_per_visit": 4,
         "maximum_airmass": 2.0,
         "max_fields": 1,
         "galactic_plane_avoidance_deg": 10,
@@ -198,6 +202,10 @@
       "payload": {
         "pointing_mode": "single_pointing",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "neutrino",
+        "flushtime_hours": 480,
+        "n_snaps": 1,
+        "n_visits": 1,
         "filter_sequence": [
           "r",
           "z"
@@ -241,9 +249,13 @@
       "payload": {
         "pointing_mode": "single_pointing",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "neutrino",
+        "flushtime_hours": 480,
+        "n_snaps": 1,
+        "n_visits": 4,
         "filters": "g",
-        "exposure_time": 120,
-        "n_exposures_per_visit": 1,
+        "exposure_time": 30,
+        "n_exposures_per_visit": 4,
         "maximum_airmass": 2.0,
         "max_fields": 1,
         "galactic_plane_avoidance_deg": 10,
@@ -282,6 +294,10 @@
       "payload": {
         "pointing_mode": "single_pointing",
         "scheduler": "rubin_fbs",
+        "rubin_too_type": "neutrino",
+        "flushtime_hours": 480,
+        "n_snaps": 1,
+        "n_visits": 1,
         "filters": "g,r,z",
         "exposure_time": 30,
         "n_exposures_per_visit": 1,
