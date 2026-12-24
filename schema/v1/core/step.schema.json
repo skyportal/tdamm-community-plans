@@ -152,9 +152,9 @@
     },
     "counterpart": {
       "type": ["string", "null"],
-      "enum": ["candidate", "confirmed", null],
+      "enum": ["candidate", "saved", "confirmed", null],
       "default": null,
-      "description": "Require a cross-matched broker counterpart ('candidate' accepts pending or confirmed; 'confirmed' requires vetted confirmation)."
+      "description": "Require a cross-matched counterpart ('candidate' accepts automated broker candidates; 'saved' requires a human- or agent-vetted Source saved to the campaign group; 'confirmed' requires vetted confirmation)."
     },
     "max_candidates": {
       "type": "integer",

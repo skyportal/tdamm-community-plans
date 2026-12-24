@@ -34,7 +34,7 @@ flowchart LR
         style step_winter_triage_nir fill:#ecfdf5,stroke:#059669,color:#1f2937
         step_sedm_triage_spec["sedm-triage-spec<br/>SEDM (followup)<br/>T0+60m..T0+24h<br/>IFU<br/>cp:candidate · vis-check · SLA≤12h"]
         style step_sedm_triage_spec fill:#ecfdf5,stroke:#059669,color:#1f2937
-        step_soar_triage_spec["soar-triage-spec<br/>SOAR GHTS (followup)<br/>T0+60m..T0+24h<br/>GHTS_R_400m1_2x2 · 600s<br/>cp:candidate · vis-check · approval≤60m · SLA≤12h"]
+        step_soar_triage_spec["soar-triage-spec<br/>SOAR GHTS (followup)<br/>T0+60m..T0+24h<br/>GHTS_R_400m1_2x2 · 600s<br/>cp:saved · vis-check · approval≤60m · SLA≤12h"]
         style step_soar_triage_spec fill:#ede9fe,stroke:#7c3aed,color:#1f2937
     end
 ```

@@ -164,7 +164,7 @@
     },
     {
       "key": "soar-triage-spec",
-      "title": "SOAR Goodman triage spectroscopy (faint high-priority candidates)",
+      "title": "SOAR Goodman triage spectroscopy (vetted saved candidates)",
       "phase": "search",
       "request_kind": "followup",
       "facility": {
@@ -176,7 +176,7 @@
       "start_minute": 60,
       "end_minute": 1440,
       "expected_turnaround_hours": 12,
-      "counterpart": "candidate",
+      "counterpart": "saved",
       "max_candidates": 5,
       "candidate_ranking": "skymap_probability",
       "cancel_on_confirmed_counterpart": true,
