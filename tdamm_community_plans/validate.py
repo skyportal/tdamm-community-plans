@@ -217,11 +217,14 @@ def _validate_semantics(plan: dict[str, Any], report: ValidationReport) -> None:
     has_broker_filters = bool(trigger.get("broker_filters") or trigger.get("broker_filter_ids"))
     needs_broker = bool(criteria.get("require_broker_match")) or (
         trigger_type == "gw"
-        and any(isinstance(step, dict) and step.get("counterpart") for step in steps)
+        and any(
+            isinstance(step, dict) and step.get("counterpart") == "candidate"
+            for step in steps
+        )
     )
     if needs_broker and not has_broker_filters:
         report.errors.append(
-            "trigger: broker activation and GW counterpart steps require trigger.broker_filters (or broker_filter_ids)"
+            "trigger: broker activation and GW candidate-counterpart steps require trigger.broker_filters (or broker_filter_ids)"
         )
 
     seen_steps: dict[str, dict[str, Any]] = {}

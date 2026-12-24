@@ -1,0 +1,124 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "ztf-gw-bns-nsbh-search",
+  "title": "ZTF Wide-Field GW BNS/NSBH Search Plan (Broad Triggers)",
+  "description": "Standalone wide-field ZTF search plan with permissive BNS/NSBH trigger thresholds (HasNS >= 0.01, area <= 2000 deg^2) so ZTF tiles almost any observable neutron-star merger independently of Rubin's stricter cuts. Automatically halts remaining search tiles once a counterpart is confirmed.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "contacts": [
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "bns",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "notice_stage": [
+      "preliminary",
+      "initial",
+      "update"
+    ],
+    "criteria": {
+      "max_area_deg2": 2000,
+      "max_distance_mpc": null,
+      "min_has_ns": 0.01,
+      "require_grb": false,
+      "require_broker_match": false
+    }
+  },
+  "objectives": {
+    "science_case": "bns_kilonova",
+    "summary": "Tile almost any observable IGWN BNS/NSBH localization with ZTF g/r within 12 hours to feed candidate streams for downstream photometric and spectroscopic triage.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 18,
+        "notes": "Rapid wide-field discovery tiling; cancels automatically if a counterpart is confirmed."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "communication_channels": [
+      "gcn_circular",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "notification_subscriptions": {
+      "allow_self_subscribe": true,
+      "supported_outcomes": [
+        "pass",
+        "fail",
+        "both"
+      ],
+      "default_outcome": "pass",
+      "channels": [
+        "skyportal_in_app",
+        "email",
+        "slack"
+      ],
+      "include_gate_trace": true
+    }
+  },
+  "steps": [
+    {
+      "key": "ztf-wide-search",
+      "title": "ZTF broad BNS/NSBH g/r wide-field tiling",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "ztf",
+        "instrument": "ZTF",
+        "wavelength_regime": "optical",
+        "program_hint": "ZTF Partnership GW"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 6,
+      "auto_send": true,
+      "cancel_on_confirmed_counterpart": true,
+      "min_observed_fraction": 0.6,
+      "require_quality_check": true,
+      "accepted_quality": [
+        "pass",
+        "warn"
+      ],
+      "payload": {
+        "filters": "g,r",
+        "filter_strategy": "block",
+        "schedule_type": "greedy",
+        "schedule_strategy": "tiling",
+        "exposure_time": 300,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "quicklook_immediate_reduced_24h",
+    "public_summary": "Broad-trigger ZTF wide-field gravitational-wave BNS/NSBH search campaign.",
+    "archive_targets": [
+      "IRSA",
+      "Treasure Map",
+      "TNS"
+    ],
+    "require_doi_for_products": false
+  }
+}

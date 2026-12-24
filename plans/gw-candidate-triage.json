@@ -1,0 +1,213 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "gw-candidate-triage",
+  "title": "Survey-Agnostic GW Multi-Candidate Photometric & Spectroscopic Triage Plan",
+  "description": "Decoupled candidate-triage plan that activates whenever broker/survey candidates (from ZTF, Rubin, DECam, WINTER, or TNS) fall inside a GW BNS/NSBH localization. Fans out LCO, WINTER, SEDM, and SOAR follow-up across up to 10 ranked candidates and automatically cancels remaining unconfirmed triage requests once a counterpart is confirmed.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "contacts": [
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "bns",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "criteria": {
+      "max_area_deg2": 2000,
+      "max_distance_mpc": null,
+      "min_has_ns": 0.01,
+      "require_grb": false,
+      "require_broker_match": true
+    },
+    "broker_filters": [
+      "boom:gw-kilonova-fast"
+    ]
+  },
+  "objectives": {
+    "science_case": "bns_kilonova",
+    "summary": "Rapidly vet up to 10 optical/IR counterpart candidates discovered by any wide-field survey using multi-band photometry (LCO, WINTER) and triage spectroscopy (SEDM, SOAR).",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 2,
+        "required_wavelengths": [
+          "optical",
+          "nir",
+          "spectroscopy"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 36,
+        "notes": "Fan out across ranked candidates; cancel unconfirmed triage targets immediately once a true counterpart is confirmed."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "hybrid",
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "notification_subscriptions": {
+      "allow_self_subscribe": true,
+      "supported_outcomes": [
+        "pass",
+        "fail",
+        "both"
+      ],
+      "default_outcome": "pass",
+      "channels": [
+        "skyportal_in_app",
+        "email",
+        "slack"
+      ],
+      "include_gate_trace": true
+    }
+  },
+  "steps": [
+    {
+      "key": "lco-triage-phot",
+      "title": "LCO 1m Sinistro multi-candidate g/r/i triage photometry",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "wavelength_regime": "optical",
+        "program_hint": "LCO GW Key Project"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 6,
+      "counterpart": "candidate",
+      "max_candidates": 10,
+      "candidate_ranking": "skymap_probability",
+      "cancel_on_confirmed_counterpart": true,
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "RAPID_RESPONSE",
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip"
+        ],
+        "exposure_time": 180,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    },
+    {
+      "key": "winter-triage-nir",
+      "title": "WINTER J-band multi-candidate NIR triage",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "winter",
+        "instrument": "WINTER",
+        "wavelength_regime": "nir",
+        "program_hint": "WINTER GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 10,
+      "counterpart": "candidate",
+      "max_candidates": 10,
+      "candidate_ranking": "skymap_probability",
+      "cancel_on_confirmed_counterpart": true,
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "filter": "J",
+        "exposure_time_j": 120,
+        "n_dither_j": 8
+      }
+    },
+    {
+      "key": "sedm-triage-spec",
+      "title": "SEDM IFU rapid classification spectroscopy (bright candidates)",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "sedm",
+        "instrument": "SEDM",
+        "wavelength_regime": "spectroscopy",
+        "program_hint": "SEDM GW ToO"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 12,
+      "counterpart": "candidate",
+      "max_candidates": 5,
+      "candidate_ranking": "brightest",
+      "cancel_on_confirmed_counterpart": true,
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_type": "IFU",
+        "priority": 4.0
+      }
+    },
+    {
+      "key": "soar-triage-spec",
+      "title": "SOAR Goodman triage spectroscopy (faint high-priority candidates)",
+      "phase": "search",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "soar-ghts",
+        "instrument": "SOAR GHTS",
+        "wavelength_regime": "spectroscopy",
+        "program_hint": "AEON SOAR GW"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "expected_turnaround_hours": 12,
+      "counterpart": "candidate",
+      "max_candidates": 5,
+      "candidate_ranking": "skymap_probability",
+      "cancel_on_confirmed_counterpart": true,
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 60,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "TIME_CRITICAL",
+        "instrument_type": "SOAR_GHTS_REDCAM",
+        "instrument_mode": [
+          "GHTS_R_400m1_2x2"
+        ],
+        "include_calibrations": true,
+        "exposure_time": 600,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.5
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "quicklook_immediate_reduced_24h",
+    "public_summary": "Survey-agnostic multi-candidate photometric and spectroscopic triage for GW counterpart candidates.",
+    "archive_targets": [
+      "LCO Science Archive",
+      "TNS",
+      "Zenodo"
+    ],
+    "require_doi_for_products": false
+  }
+}

@@ -156,6 +156,24 @@
       "default": null,
       "description": "Require a cross-matched broker counterpart ('candidate' accepts pending or confirmed; 'confirmed' requires vetted confirmation)."
     },
+    "max_candidates": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50,
+      "default": 1,
+      "description": "Maximum number of ranked unconfirmed candidates to fan out to when request_kind='followup' and counterpart='candidate' (e.g. 10 for LCO triage photometry, 5 for SEDM/SOAR triage spectroscopy)."
+    },
+    "candidate_ranking": {
+      "type": "string",
+      "enum": ["most_recent", "skymap_probability", "brightest"],
+      "default": "most_recent",
+      "description": "Candidate ordering policy when fanning out triage follow-ups across multiple broker/survey candidates."
+    },
+    "cancel_on_confirmed_counterpart": {
+      "type": "boolean",
+      "default": false,
+      "description": "Automatically cancel remaining wide-field search tiles or unconfirmed candidate triage follow-ups once any candidate on this event is marked confirmed."
+    },
     "check_observability": {
       "type": "boolean",
       "default": false,

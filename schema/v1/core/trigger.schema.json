@@ -289,6 +289,11 @@
           "default": false,
           "description": "Wait for a cross-matched optical/IR alert-broker candidate before creating the campaign."
         },
+        "require_confirmed_counterpart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Wait for any candidate on the event to be marked confirmed (from any survey, broker, or spectroscopic classification) before activating this characterization campaign."
+        },
         "require_multiwavelength_confirmation": {
           "type": "array",
           "uniqueItems": true,

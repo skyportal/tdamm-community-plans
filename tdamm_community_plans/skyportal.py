@@ -23,6 +23,7 @@ SKYPORTAL_GW_CRITERIA_KEYS = frozenset(
         "chirp_mass_solar",
         "require_grb",
         "require_broker_match",
+        "require_confirmed_counterpart",
     }
 )
 
@@ -309,6 +310,9 @@ def compile_to_skyportal(
         for optional_key in (
             "approval_timeout_minutes",
             "counterpart",
+            "max_candidates",
+            "candidate_ranking",
+            "cancel_on_confirmed_counterpart",
             "min_observed_fraction",
             "start_after",
             "cancel_if_observed",

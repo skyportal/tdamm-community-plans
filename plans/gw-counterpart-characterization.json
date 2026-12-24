@@ -1,0 +1,192 @@
+{
+  "$schema": "../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "gw-counterpart-characterization",
+  "title": "Confirmed GW Counterpart Multi-Wavelength Characterization Plan",
+  "description": "Standalone characterization campaign triggered automatically as soon as any candidate on a GW BNS/NSBH event is marked confirmed (independent of which survey or broker discovered it). Dispatches deep optical spectroscopy (SOAR), multi-band photometric monitoring (LCO), and X-ray afterglow observations (NICER).",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "contacts": [
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "bns",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "criteria": {
+      "max_area_deg2": 10000,
+      "max_distance_mpc": null,
+      "min_has_ns": 0.01,
+      "require_grb": false,
+      "require_broker_match": false,
+      "require_confirmed_counterpart": true
+    }
+  },
+  "objectives": {
+    "science_case": "bns_kilonova",
+    "summary": "Once a GW electromagnetic counterpart is confirmed, pivot immediately to deep optical spectroscopy, multi-band light-curve monitoring, and X-ray afterglow characterization.",
+    "phase_objectives": [
+      {
+        "phase": "characterization",
+        "min_facilities": 2,
+        "required_wavelengths": [
+          "optical",
+          "spectroscopy",
+          "xray"
+        ],
+        "observe_within_hours": 72,
+        "results_within_hours": 96,
+        "notes": "Triggered strictly on confirmed counterpart regardless of discovery survey."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "hybrid",
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "across"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "notification_subscriptions": {
+      "allow_self_subscribe": true,
+      "supported_outcomes": [
+        "pass",
+        "fail",
+        "both"
+      ],
+      "default_outcome": "pass",
+      "channels": [
+        "skyportal_in_app",
+        "email",
+        "slack"
+      ],
+      "include_gate_trace": true
+    }
+  },
+  "steps": [
+    {
+      "key": "soar-char-spec",
+      "title": "SOAR Goodman deep kilonova characterization spectroscopy",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "soar-ghts",
+        "instrument": "SOAR GHTS",
+        "wavelength_regime": "spectroscopy",
+        "program_hint": "AEON SOAR GW"
+      },
+      "start_minute": 1440,
+      "end_minute": 7200,
+      "expected_turnaround_hours": 24,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 90,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "TIME_CRITICAL",
+        "instrument_type": "SOAR_GHTS_REDCAM",
+        "instrument_mode": [
+          "GHTS_R_400m1_2x2"
+        ],
+        "include_calibrations": true,
+        "exposure_time": 900,
+        "exposure_counts": 3,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.0
+      }
+    },
+    {
+      "key": "lco-char-phot",
+      "title": "LCO 1m Sinistro multi-band kilonova light-curve monitoring",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "lco-sinistro",
+        "instrument": "SINISTRO",
+        "wavelength_regime": "optical",
+        "program_hint": "LCO GW Key Project"
+      },
+      "start_minute": 1440,
+      "end_minute": 10080,
+      "expected_turnaround_hours": 12,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "auto_send": true,
+      "payload": {
+        "observation_mode": "RAPID_RESPONSE",
+        "observation_choices": [
+          "gp",
+          "rp",
+          "ip",
+          "zs"
+        ],
+        "exposure_time": 300,
+        "exposure_counts": 2,
+        "maximum_airmass": 2.0,
+        "minimum_lunar_distance": 30,
+        "priority": 1.0
+      }
+    },
+    {
+      "key": "nicer-char-xray",
+      "title": "NICER X-ray afterglow characterization",
+      "phase": "characterization",
+      "request_kind": "followup",
+      "facility": {
+        "facility_id": "nicer",
+        "instrument": "NICER",
+        "wavelength_regime": "xray",
+        "program_hint": "NICER GW ToO"
+      },
+      "start_minute": 1440,
+      "end_minute": 14400,
+      "expected_turnaround_hours": 24,
+      "counterpart": "confirmed",
+      "check_observability": true,
+      "require_approval": true,
+      "approval_timeout_minutes": 120,
+      "auto_send": false,
+      "payload": {
+        "Urgency": "Next Day",
+        "TargetCategory": "Gravitational-Wave Sources",
+        "ObservationTime": 10,
+        "ExpectedCountRate": 0.5,
+        "JustificationToO": "X-ray afterglow characterization of a confirmed GW optical/NIR counterpart.",
+        "JustificationExposure": "10 ks reaches ~1e-13 erg/cm^2/s in 0.3-10 keV to constrain off-axis jet emission.",
+        "MonitoringProgram": "N",
+        "PhaseDependentObservation": "N",
+        "SpecificTimeRangeObservation": "N",
+        "CoordinatedObservation": "Y",
+        "CoordinatingObservatory": "ZTF, Rubin, LCO, SOAR",
+        "CoordinatedObservationDescription": "Coordinated via SkyPortal and NASA ACROSS multi-facility GW campaign.",
+        "UninterruptedObservation": "N"
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "quicklook_immediate_reduced_24h",
+    "public_summary": "Multi-wavelength characterization campaign for a confirmed GW electromagnetic counterpart.",
+    "archive_targets": [
+      "NASA HEASARC",
+      "LCO Science Archive",
+      "TNS",
+      "Zenodo"
+    ],
+    "require_doi_for_products": true
+  }
+}

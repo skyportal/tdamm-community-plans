@@ -285,3 +285,36 @@ def test_compile_to_skyportal_reports_missing_mappings() -> None:
             allocation_map={"ztf": 101},
             broker_filter_map={"boom:gw-kilonova-fast": 7},
         )
+
+
+def test_compile_layered_search_triage_and_characterization_plans() -> None:
+    ztf_search = compile_to_skyportal(
+        _load_plan("ztf-gw-bns-nsbh-search.json"),
+        group_id=42,
+        allocation_map={"ztf": 101},
+    )
+    assert ztf_search["plan_key"] == "ztf-gw-bns-nsbh-search"
+    assert ztf_search["criteria"]["min_has_ns"] == 0.01
+    assert ztf_search["criteria"]["max_area_deg2"] == 2000
+    assert ztf_search["steps"][0]["cancel_on_confirmed_counterpart"] is True
+
+    triage = compile_to_skyportal(
+        _load_plan("gw-candidate-triage.json"),
+        group_id=42,
+        allocation_map={"lco-sinistro": 102, "winter": 103, "sedm": 104, "soar-ghts": 105},
+        broker_filter_map={"boom:gw-kilonova-fast": 7},
+    )
+    assert triage["plan_key"] == "gw-candidate-triage"
+    assert triage["criteria"]["require_broker_match"] is True
+    assert triage["steps"][0]["max_candidates"] == 10
+    assert triage["steps"][0]["candidate_ranking"] == "skymap_probability"
+    assert all(s["cancel_on_confirmed_counterpart"] is True for s in triage["steps"])
+
+    char = compile_to_skyportal(
+        _load_plan("gw-counterpart-characterization.json"),
+        group_id=42,
+        allocation_map={"soar-ghts": 105, "lco-sinistro": 102, "nicer": 106},
+    )
+    assert char["plan_key"] == "gw-counterpart-characterization"
+    assert char["criteria"]["require_confirmed_counterpart"] is True
+    assert all(s["counterpart"] == "confirmed" for s in char["steps"])
