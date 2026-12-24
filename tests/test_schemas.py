@@ -301,7 +301,12 @@ def test_compile_layered_search_triage_and_characterization_plans() -> None:
     assert ztf_search["plan_key"] == "ztf-gw-bns-nsbh-search"
     assert ztf_search["criteria"]["min_has_ns"] == 0.01
     assert ztf_search["criteria"]["max_area_deg2"] == 2000
+    assert ztf_search["criteria"]["max_far_hz"] == 3.858e-07
     assert ztf_search["steps"][0]["cancel_on_confirmed_counterpart"] is True
+    assert ztf_search["steps"][0]["adapt_on_skymap_update"] is True
+    assert ztf_search["steps"][0]["payload"]["program_id"] == "Partnership"
+    assert ztf_search["steps"][0]["payload"]["subprogram_name"] == "GW"
+    assert ztf_search["steps"][0]["payload"]["filters"] == "ztfg,ztfr"
 
     triage = compile_to_skyportal(
         _load_plan("gw-candidate-triage.json"),
@@ -323,3 +328,39 @@ def test_compile_layered_search_triage_and_characterization_plans() -> None:
     assert char["plan_key"] == "gw-counterpart-characterization"
     assert char["criteria"]["require_confirmed_counterpart"] is True
     assert all(s["counterpart"] == "confirmed" for s in char["steps"])
+
+
+def test_compile_rubin_gw_neutrino_grb_and_galactic_sn_plans() -> None:
+    alloc_map = {"rubin": 201}
+    filter_map = {
+        "boom:rubin-gw-kilonova": 10,
+        "boom:rubin-gw-agn-flare": 11,
+        "boom:rubin-lensed-kilonova": 12,
+        "boom:rubin-galactic-sn": 13,
+        "boom:rubin-grb-afterglow": 14,
+        "ampel:rubin-neutrino-counterpart": 17,
+    }
+    compiled_count = 0
+    for path in sorted(PLANS_DIR.rglob("rubin-*.json")):
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        if plan["trigger"]["trigger_type"] == "solar_system":
+            continue
+        tiers = [
+            t["tier_id"]
+            for t in (plan["trigger"].get("tiers") or [])
+            if not t.get("requires_advisory_board")
+        ]
+        for tid in tiers or [None]:
+            out = compile_to_skyportal(
+                plan,
+                group_id=42,
+                tier_id=tid,
+                allocation_map=alloc_map,
+                broker_filter_map=filter_map,
+                strict=False,
+                downgrade_non_cancelable_auto_send=True,
+            )
+            assert out["trigger_type"] == plan["trigger"]["trigger_type"]
+            assert out["steps"]
+            compiled_count += 1
+    assert compiled_count >= 22

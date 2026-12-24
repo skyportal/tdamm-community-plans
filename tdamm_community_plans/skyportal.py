@@ -11,14 +11,19 @@ from .validate import GW_PHASES, validate_plan
 # GW trigger criteria enforced natively by SkyPortal's GwTriggerCriteria.
 SKYPORTAL_GW_CRITERIA_KEYS = frozenset(
     {
+        "area_metric",
         "min_area_deg2",
         "max_area_deg2",
+        "min_observable_probability",
         "max_distance_mpc",
         "min_has_ns",
         "max_has_ns",
         "max_far_hz",
         "min_bns_nsbh_prob",
         "min_has_remnant",
+        "min_has_ssm",
+        "min_has_mass_gap",
+        "max_nsbh_prob",
         "min_galactic_latitude_deg",
         "chirp_mass_solar",
         "require_grb",
@@ -26,6 +31,64 @@ SKYPORTAL_GW_CRITERIA_KEYS = frozenset(
         "require_confirmed_counterpart",
     }
 )
+
+SKYPORTAL_NEUTRINO_CRITERIA_KEYS = frozenset(
+    {
+        "min_p_astro",
+        "p_astro_metric",
+        "min_energy_tev",
+        "min_observable_probability",
+        "min_galactic_latitude_deg",
+        "max_airmass",
+        "min_observable_duration_minutes",
+        "exclude_data_quality_issues",
+        "multi_messenger_coincidence",
+    }
+)
+
+SKYPORTAL_GRB_CRITERIA_KEYS = frozenset(
+    {
+        "area_metric",
+        "min_area_deg2",
+        "max_area_deg2",
+        "min_observable_probability",
+        "min_galactic_latitude_deg",
+        "max_airmass",
+        "max_moon_illumination",
+        "max_extinction_av_mag",
+        "max_redshift",
+        "observable_within_hours",
+        "duration_t90_sec",
+        "min_ep_z_mev",
+        "min_ml_merger_probability",
+        "require_high_polarization_flag",
+        "require_repeated_flaring",
+        "min_cluster_overlap_fraction",
+        "min_local_galaxy_overlap_fraction",
+        "multi_messenger_coincidence",
+    }
+)
+
+SKYPORTAL_GALACTIC_SN_CRITERIA_KEYS = frozenset(
+    {
+        "max_galactic_latitude_deg",
+        "max_airmass",
+    }
+)
+
+SKYPORTAL_CRITERIA_KEYS_BY_TRIGGER = {
+    "gw": SKYPORTAL_GW_CRITERIA_KEYS,
+    "neutrino": SKYPORTAL_NEUTRINO_CRITERIA_KEYS,
+    "grb": SKYPORTAL_GRB_CRITERIA_KEYS,
+    "galactic_sn": SKYPORTAL_GALACTIC_SN_CRITERIA_KEYS,
+}
+
+SKYPORTAL_PHASES_BY_TRIGGER = {
+    "gw": frozenset({"prompt", "search", "characterization", "monitoring"}),
+    "neutrino": frozenset({"prompt", "search", "early_followup", "characterization", "monitoring"}),
+    "grb": frozenset({"prompt", "search", "early_followup", "characterization", "monitoring", "late_time"}),
+    "galactic_sn": frozenset({"prompt", "search", "characterization"}),
+}
 
 # Facilities whose SkyPortal observation-plan API does not yet implement remote send/remove.
 SKYPORTAL_NON_CANCELABLE_OBSPLAN_FACILITIES = frozenset({"rubin"})
@@ -166,9 +229,11 @@ def compile_to_skyportal(
             raise ValueError("Invalid campaign plan:\n" + "\n".join(report.errors))
 
     trigger = plan["trigger"]
-    if trigger["trigger_type"] != "gw":
+    trigger_type = trigger["trigger_type"]
+    if trigger_type not in SKYPORTAL_CRITERIA_KEYS_BY_TRIGGER:
         raise ValueError(
-            f"SkyPortal CampaignPlanInput currently supports trigger_type='gw' only (got '{trigger['trigger_type']}')"
+            f"SkyPortal CampaignPlanInput currently supports trigger_type in "
+            f"{sorted(SKYPORTAL_CRITERIA_KEYS_BY_TRIGGER)} only (got '{trigger_type}')"
         )
 
     alloc_map = dict(allocation_map or {})
@@ -189,9 +254,8 @@ def compile_to_skyportal(
         if "max_distance_mpc" in tier_cfg:
             raw_criteria["max_distance_mpc"] = tier_cfg["max_distance_mpc"]
 
-    unsupported_criteria = sorted(
-        k for k in raw_criteria if k not in SKYPORTAL_GW_CRITERIA_KEYS
-    )
+    supported_keys = SKYPORTAL_CRITERIA_KEYS_BY_TRIGGER[trigger_type]
+    unsupported_criteria = sorted(k for k in raw_criteria if k not in supported_keys)
     if unsupported_criteria:
         msg = (
             f"Plan '{plan['plan_id']}' defines trigger criteria not enforced by SkyPortal "
@@ -201,13 +265,27 @@ def compile_to_skyportal(
             raise ValueError(msg + ". Pass strict=False to compile anyway with warnings.")
         warnings.warn(msg, UserWarning, stacklevel=2)
 
-    criteria = {
-        k: raw_criteria[k] for k in sorted(SKYPORTAL_GW_CRITERIA_KEYS) if k in raw_criteria
-    }
-    # If the plan uses max_has_ns (e.g. BBH mergers) without min_has_ns, explicitly set
-    # min_has_ns=None so SkyPortal does not apply its default min_has_ns=0.5 BNS cut.
-    if "max_has_ns" in criteria and "min_has_ns" not in criteria:
-        criteria["min_has_ns"] = None
+    criteria = {k: raw_criteria[k] for k in sorted(supported_keys) if k in raw_criteria}
+    if trigger_type == "gw":
+        # Forward notice_stage constraints (e.g. ["initial"]) to SkyPortal GW trigger rules
+        stages = [
+            s
+            for s in (trigger.get("notice_stage") or [])
+            if s != "retraction_excluded"
+        ]
+        if stages:
+            criteria["notice_stage"] = stages
+        # If the plan uses max_has_ns (e.g. BBH) or SSM/MassGap cuts without min_has_ns,
+        # explicitly set min_has_ns=None so SkyPortal does not apply its default BNS cut.
+        if "min_has_ns" not in criteria and any(
+            k in criteria for k in ("max_has_ns", "min_has_ssm", "min_has_mass_gap")
+        ):
+            criteria["min_has_ns"] = None
+    elif trigger_type == "neutrino":
+        if trigger.get("alert_streams"):
+            criteria["alert_streams"] = list(trigger["alert_streams"])
+        if "retraction_excluded" in (trigger.get("notice_stage") or []):
+            criteria["require_not_retracted"] = True
 
     broker_filter_ids: list[int] = list(trigger.get("broker_filter_ids") or [])
     missing_filters: list[str] = []
@@ -237,12 +315,13 @@ def compile_to_skyportal(
     compiled_steps: list[dict[str, Any]] = []
     missing_allocs: list[str] = []
 
+    allowed_phases = SKYPORTAL_PHASES_BY_TRIGGER[trigger_type]
     for step in selected_steps:
         key = step["key"]
         phase = step["phase"]
-        if phase not in GW_PHASES:
+        if phase not in allowed_phases:
             raise ValueError(
-                f"Step '{key}' uses extended phase '{phase}' not yet supported by SkyPortal GW CampaignPlanInput"
+                f"Step '{key}' uses extended phase '{phase}' not yet supported by SkyPortal {trigger_type} CampaignPlanInput"
             )
         facility = step["facility"]
         fid = facility["facility_id"]
@@ -313,6 +392,7 @@ def compile_to_skyportal(
             "max_candidates",
             "candidate_ranking",
             "cancel_on_confirmed_counterpart",
+            "adapt_on_skymap_update",
             "min_observed_fraction",
             "start_after",
             "cancel_if_observed",

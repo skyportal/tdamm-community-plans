@@ -5,14 +5,14 @@
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
 - **Source JSON:** [`plans/gw/ztf-gw-bns-nsbh-search.json`](../../plans/gw/ztf-gw-bns-nsbh-search.json)
 
-Standalone wide-field ZTF search plan with permissive BNS/NSBH trigger thresholds (HasNS >= 0.01, area <= 2000 deg^2) so ZTF tiles almost any observable neutron-star merger independently of Rubin's stricter cuts. Automatically halts remaining search tiles once a counterpart is confirmed.
+Standalone wide-field ZTF Partnership (program_id=2) search plan with permissive BNS/NSBH trigger thresholds (HasNS >= 0.01, FAR <= 1/month, area <= 2000 deg^2) across Preliminary/Initial/Update alerts so ZTF tiles almost any observable neutron-star merger independently of Rubin's stricter cuts. Adapts automatically to updated skymaps while skipping already-observed fields, and halts remaining tiles once a counterpart is confirmed.
 
 ## Trigger & Tier Decision Tree
 
 ```mermaid
 flowchart TD
     alert(["GW (bns) Alert<br/>Streams: gcn_kafka, gracedb<br/>[PRODUCTION]"])
-    gate{"Pass Trigger Criteria?<br/>Notice: preliminary/initial/update<br/>HasNS ≥ 1%<br/>Ω(90%) ≤ 2000 deg²"}
+    gate{"Pass Trigger Criteria?<br/>Notice: preliminary/initial/update<br/>FAR ≤ 1/0.1 yr (3.9e-07 Hz)<br/>HasNS ≥ 1%<br/>Ω(90%) ≤ 2000 deg²"}
     alert --> gate
     no_too["No Campaign / No ToO"]
     gate -->|No| no_too
@@ -28,7 +28,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     subgraph phase_search["Search (X≥1 fac | obs≤12h | res≤18h | optical)"]
-        step_ztf_wide_search["ztf-wide-search<br/>ZTF (observation_plan)<br/>T0+60m..T0+24h<br/>filters=g,r · 300s<br/>QA:pass/warn · SLA≤6h"]
+        step_ztf_wide_search["ztf-wide-search<br/>ZTF (observation_plan)<br/>T0+60m..T0+24h<br/>filters=ztfg,ztfr · 300s<br/>QA:pass/warn · SLA≤6h"]
         style step_ztf_wide_search fill:#ecfdf5,stroke:#059669,color:#1f2937
     end
 ```
