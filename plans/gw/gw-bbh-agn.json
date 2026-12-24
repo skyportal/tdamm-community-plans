@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/v1/core/plan.schema.json",
+  "$schema": "../../schema/v1/core/plan.schema.json",
   "schema_version": "1.0.0",
   "plan_id": "gw-bbh-agn-flare",
   "title": "Binary Black Hole AGN-Disk Flare Monitoring Campaign",

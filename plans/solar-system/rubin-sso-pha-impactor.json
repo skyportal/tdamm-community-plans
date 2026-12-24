@@ -1,0 +1,243 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-sso-pha-impactor",
+  "title": "Rubin Observatory Small Potentially Hazardous Asteroid (PHA) Impactor ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 6 Solar System Objects strategy for potentially Earth-impacting near-Earth objects alerted via the JPL Scout API-to-Kafka bridge. Executes 3 dithered astrometric epochs (~33 min spacing, 2x30 s r-band) on Day 0 in dark time (SSO_night), or 15 s exposures in the mounted r/i/z filter during near-Sun twilight (SSO_twilight), with immediate SSP notification and rapid MPC reporting.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 6",
+    "JPL CNEOS Scout API (https://ssd-api.jpl.nasa.gov/doc/scout.html)",
+    "rubin_scheduler.scheduler.example.too_surveys (SSO_night / SSO_twilight)"
+  ],
+  "contacts": [
+    {
+      "name": "Tim Lister",
+      "role": "Solar System Science Case Lead",
+      "affiliation": "Las Cumbres Observatory"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "solar_system",
+    "subclass": "pha_impactor",
+    "alert_channels": [
+      "jpl_scout",
+      "gcn_kafka"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "twilight_allowed",
+    "criteria": {
+      "pipeline_filter": "jpl_scout",
+      "min_optical_mag": 21.6,
+      "max_airmass": 2.0,
+      "min_observable_duration_minutes": 30,
+      "solar_system_scout": {
+        "min_neo_score": 98,
+        "max_geocentric_score": 2,
+        "min_impact_rating": 3,
+        "max_rms_n": 1.0,
+        "min_n_obs": 5,
+        "min_arc_hours": 1.0,
+        "max_rate_arcsec_per_min": 25.0,
+        "min_unc_p1_arcmin_north": 60,
+        "min_unc_p1_arcmin_south": 180
+      }
+    },
+    "tiers": [
+      {
+        "tier_id": "dark",
+        "title": "Regular Nighttime PHA Recovery (SSO_night)",
+        "notes": "3 epochs separated by ~33 min, 2x30 s dithered (~10 arcsec) r-band exposures (~0.1 hr)."
+      },
+      {
+        "tier_id": "twilight",
+        "title": "Sunward Near-Sun Twilight PHA Recovery (SSO_twilight)",
+        "notes": "3 epochs separated by ~10 min, 2x15 s exposures in currently mounted r/i/z filter to avoid filter-change overhead."
+      }
+    ]
+  },
+  "objectives": {
+    "science_case": "solar_system_pha",
+    "summary": "Deliver rapid multi-epoch astrometry and photometry of high-impact-rating faint PHAs to refine orbits and report immediately to the Minor Planet Center under NASA Policy Directive 8740.1.",
+    "phase_objectives": [
+      {
+        "phase": "prompt",
+        "tier_id": "dark",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "astrometry"
+        ],
+        "observe_within_hours": 3,
+        "results_within_hours": 6,
+        "notes": "3 astrometric epochs on Night 0 separated by ~33 min with prompt SSP/MPC astrometry reporting."
+      },
+      {
+        "phase": "prompt",
+        "tier_id": "twilight",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "astrometry"
+        ],
+        "observe_within_hours": 2,
+        "results_within_hours": 4,
+        "notes": "Rapid twilight execution before the sunward PHA sets."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board / Rubin SSP Team",
+    "review_sla_hours": 2,
+    "communication_channels": [
+      "mpc",
+      "gcn_notice"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Cancel queued epochs if Scout impact rating drops below 3 or orbit is linked/ruled out."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 1.5,
+      "hours_per_trigger": 0.1,
+      "annual_time_budget_hours": 0.2
+    }
+  },
+  "steps": [
+    {
+      "key": "rubin-pha-dark-ephem",
+      "title": "Rubin PHA Dark-Time Astrometry (3 epochs x 2x30 s r, 10\" dither)",
+      "phase": "prompt",
+      "tiers": [
+        "dark"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "astrometry",
+        "program_hint": "Rubin ToO SSO PHA"
+      },
+      "start_minute": 0,
+      "end_minute": 180,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0,
+          0.55,
+          1.1
+        ],
+        "min_visit_separation_minutes": 33
+      },
+      "expected_turnaround_hours": 2,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "ephemeris_track",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "SSO_night",
+        "flushtime_hours": 3.0,
+        "n_snaps": 1,
+        "n_visits": 2,
+        "filters": "r",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 2,
+        "min_visit_separation_minutes": 33,
+        "maximum_airmass": 2.0,
+        "max_fields": 1,
+        "dither": true,
+        "dither_arcsec": 10,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "rubin",
+          "coadd_policy": "none",
+          "notify_ssp_team": true,
+          "rapid_mpc_reporting": true
+        }
+      }
+    },
+    {
+      "key": "rubin-pha-twilight-ephem",
+      "title": "Rubin PHA Twilight Astrometry (3 epochs x 2x15 s mounted r/i/z)",
+      "phase": "prompt",
+      "tiers": [
+        "twilight"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "astrometry",
+        "program_hint": "Rubin ToO SSO PHA Twilight"
+      },
+      "start_minute": 0,
+      "end_minute": 120,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0,
+          0.1667,
+          0.3333
+        ],
+        "min_visit_separation_minutes": 10
+      },
+      "expected_turnaround_hours": 1,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "ephemeris_track",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "SSO_twilight",
+        "flushtime_hours": 3.0,
+        "n_snaps": 1,
+        "n_visits": 2,
+        "filters": "z",
+        "twilight_fallback": {
+          "exposure_time": 15,
+          "filters": "r,i,z"
+        },
+        "exposure_time": 15,
+        "n_exposures_per_visit": 2,
+        "min_visit_separation_minutes": 10,
+        "maximum_airmass": 2.0,
+        "max_fields": 1,
+        "dither": true,
+        "dither_arcsec": 10,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "rubin",
+          "coadd_policy": "none",
+          "notify_ssp_team": true,
+          "rapid_mpc_reporting": true
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "immediate_public",
+    "proprietary_period_hours": 0,
+    "public_summary": "Rubin Observatory rapid astrometric ToO recovery of potentially Earth-impacting near-Earth objects for immediate Minor Planet Center orbit refinement.",
+    "archive_targets": [
+      "Minor Planet Center",
+      "Rubin Science Platform"
+    ],
+    "require_doi_for_products": false,
+    "credit_roles": [
+      "strategy_design",
+      "facility_execution",
+      "data_reduction_and_analysis"
+    ]
+  }
+}

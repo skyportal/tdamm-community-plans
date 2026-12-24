@@ -3,7 +3,7 @@
 - **Plan ID:** `gw-bbh-agn-flare` · **Version:** `0.0.1` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` · **Science Case:** `bbh_agn_flare`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/gw-bbh-agn.json`](../../plans/gw-bbh-agn.json)
+- **Source JSON:** [`plans/gw/gw-bbh-agn.json`](../../plans/gw/gw-bbh-agn.json)
 
 Longer-baseline optical and spectroscopic follow-up plan for well-localized binary black hole mergers targeting candidate AGN-disk flares. Demonstrates relaxed multi-day responsiveness constraints compared to rapid BNS kilonova campaigns.
 

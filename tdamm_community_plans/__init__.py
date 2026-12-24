@@ -15,8 +15,10 @@ from .rubin_fbs import compile_to_rubin_fbs
 from .skyportal import compile_to_skyportal
 from .validate import (
     GW_PHASES,
+    PLANS_ROOT,
     SCHEMA_ROOT,
     ValidationReport,
+    discover_plan_paths,
     load_registry,
     validate_plan,
     validate_plan_file,
@@ -43,6 +45,7 @@ __all__ = [
     "NotificationDispatch",
     "NotificationSubscription",
     "OBSERVATORIES",
+    "PLANS_ROOT",
     "PlanEvaluation",
     "SCHEMA_ROOT",
     "ValidationReport",
@@ -51,6 +54,7 @@ __all__ = [
     "check_expected_outcome",
     "compile_to_rubin_fbs",
     "compile_to_skyportal",
+    "discover_plan_paths",
     "equatorial_to_galactic_lat_deg",
     "evaluate_alert",
     "evaluate_alert_against_plan",

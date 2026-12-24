@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/v1/core/plan.schema.json",
+  "$schema": "../../schema/v1/core/plan.schema.json",
   "schema_version": "1.0.0",
   "plan_id": "rubin-gw-bns-ir1",
   "title": "Rubin Observatory IR1 Binary Neutron Star Merger ToO Strategy (Gold/Silver/Bronze)",

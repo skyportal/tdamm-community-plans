@@ -3,7 +3,7 @@
 - **Plan ID:** `ztf-gw-bns-nsbh-search` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` / `bns` · **Science Case:** `bns_kilonova`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/ztf-gw-bns-nsbh-search.json`](../../plans/ztf-gw-bns-nsbh-search.json)
+- **Source JSON:** [`plans/gw/ztf-gw-bns-nsbh-search.json`](../../plans/gw/ztf-gw-bns-nsbh-search.json)
 
 Standalone wide-field ZTF search plan with permissive BNS/NSBH trigger thresholds (HasNS >= 0.01, area <= 2000 deg^2) so ZTF tiles almost any observable neutron-star merger independently of Rubin's stricter cuts. Automatically halts remaining search tiles once a counterpart is confirmed.
 

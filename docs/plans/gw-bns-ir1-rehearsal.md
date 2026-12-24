@@ -3,7 +3,7 @@
 - **Plan ID:** `gw-bns-ir1-rehearsal` · **Version:** `0.0.1` · **Status:** `approved` · **Mode:** `rehearsal` (dry-run: `True`)
 - **Trigger:** `gw` · **Science Case:** `rehearsal_drill`
 - **Data Release:** `rehearsal_internal` (proprietary period: `0 h`, auto-publish: `False`)
-- **Source JSON:** [`plans/gw-bns-ir1-rehearsal.json`](../../plans/gw-bns-ir1-rehearsal.json)
+- **Source JSON:** [`plans/gw/gw-bns-ir1-rehearsal.json`](../../plans/gw/gw-bns-ir1-rehearsal.json)
 
 End-to-end dry-run rehearsal plan for IGWN Interim Run 1 mock/MDC alerts. Exercises wide-field tiling, quality gating, broker counterpart ingestion, observability checks, trigger-advocate approval, and fallback release without contacting remote facility queues.
 

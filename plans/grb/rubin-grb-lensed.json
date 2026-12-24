@@ -1,0 +1,186 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-grb-lensed",
+  "title": "Rubin Observatory Gravitationally Lensed GRB (GLINT) ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 5.2 strategy for candidate strongly lensed (multiply imaged) Fermi-GBM GRBs identified in real time by GLINT (>3-sigma spatial overlap of two GRBs, >70% of convolved 90% probability visible within 24 h, A_V < 1 mag, Omega_90 <= 200 deg^2, and no sub-arcminute X-ray localization). Re-orders standard 30 s WFD r/i visits across 3 log-spaced epochs (+1 h, +2 h, +6 h; within 48 h) and aborts if SVOM or Einstein Probe delivers an arcmin localization.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 5.2",
+    "Smith et al. (2025), Phil. Trans. R. Soc. A 383; Ryczanowski et al. (2026), MNRAS 548"
+  ],
+  "contacts": [
+    {
+      "name": "Graham P. Smith",
+      "role": "Gravitational Lensing Science Case Lead",
+      "affiliation": "University of Birmingham"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "lensed_grb",
+    "alert_channels": [
+      "gcn_kafka",
+      "gcn_circular"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "always",
+    "criteria": {
+      "pipeline_filter": "glint",
+      "area_metric": "full_90",
+      "min_area_deg2": 1.0,
+      "max_area_deg2": 200,
+      "min_observable_probability": 0.7,
+      "max_extinction_av_mag": 1.0,
+      "observable_within_hours": 24,
+      "max_airmass": 2.0,
+      "multi_messenger_coincidence": {
+        "required": true,
+        "partner_messengers": [
+          "grb"
+        ],
+        "require_spatial_overlap": true,
+        "min_overlap_sigma": 3.0,
+        "exclude_if_arcmin_localized": true
+      }
+    },
+    "broker_filters": [
+      "boom:rubin-grb-afterglow"
+    ]
+  },
+  "objectives": {
+    "science_case": "grb_lensed",
+    "summary": "Discover the first confirmed strongly lensed GRB optical afterglow via 3 WFD-compatible 30 s r/i epochs (+1 h, +2 h, +6 h) across the convolved <=200 deg^2 GLINT region (~1-2 hr/trigger).",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 36,
+        "notes": "3 approximately log-spaced r/i epochs starting >=1 hr after the 2nd GRB detection (completing within 48 hr if daytime intervenes)."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort queued visits if either GRB detection is retracted."
+      },
+      {
+        "condition": "arcmin_localization_received",
+        "action": "abort_immediately",
+        "notes": "Abort Rubin ToO if SVOM or Einstein Probe delivers an unambiguous arcmin-scale X-ray localization for the 2nd GRB."
+      },
+      {
+        "condition": "counterpart_confirmed",
+        "action": "abort_immediately",
+        "notes": "Halt wide-field search once the lensed afterglow is localized and hand off to pointed follow-up."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 2.0,
+      "hours_per_trigger": 2.0,
+      "annual_time_budget_hours": 4.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Restrict valid footprint from A_V < 1.0 to the low-dust extragalactic WFD mask E(B-V) < 0.2 (~8% fewer triggers).",
+        "science_impact": "Confines observations strictly inside the nominal extragalactic WFD footprint."
+      },
+      {
+        "priority": 2,
+        "description": "Reduce maximum convolved 90% area from 200 deg^2 to 100 deg^2 (~34% fewer triggers).",
+        "science_impact": "Halves upper-limit time per trigger while retaining 3-epoch r/i power-law confirmation."
+      },
+      {
+        "priority": 3,
+        "description": "Reduce imaging epochs from 3 to 2, or restrict to r-band only.",
+        "science_impact": "Eliminates power-law decline fit or red-afterglow color separation."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-lensed-grb-ri-3ep",
+      "title": "Rubin Lensed GRB 3 Log-Spaced WFD Epochs (30 s: r, i at +1/+2/+6 h)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Lensed GRB"
+      },
+      "start_minute": 60,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1.0,
+          2.0,
+          6.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "wfd_reordering",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_lensed",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "r,i",
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          0,
+          1
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory WFD-compatible r/i search for the first confirmed strongly lensed GRB optical afterglow triggered by GLINT.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

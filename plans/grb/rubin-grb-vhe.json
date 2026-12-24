@@ -1,0 +1,366 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-grb-vhe",
+  "title": "Rubin Observatory Very High Energy (VHE, >100 GeV) GRB ToO Strategy (GBM & LAT)",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 4.3 (Table 8) VHE GRB strategy. Covers both Fermi-GBM bursts with Amati-inferred E_{p,z} > 1 MeV (98th percentile, <=40 fields) and Fermi-LAT detections (<=2 fields) at pseudo-redshift z < 1 under dark/grey moon (<50% illumination) to secure sub-arcsecond optical counterparts and redshifts for IACT/CTAO TeV follow-up and EBL correction.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 4.3, Table 8 & Table 12"
+  ],
+  "contacts": [
+    {
+      "name": "Tomas Ahumada",
+      "role": "GRB Science Case Lead",
+      "affiliation": "California Institute of Technology"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "vhe_grb",
+    "alert_channels": [
+      "gcn_kafka",
+      "gcn_circular"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "dark_time_preferred",
+    "criteria": {
+      "min_ep_z_mev": 1.0,
+      "max_redshift": 1.0,
+      "area_metric": "full_50",
+      "min_area_deg2": 1.0,
+      "max_area_deg2": 360,
+      "min_observable_probability": 0.5,
+      "max_moon_illumination": 0.5,
+      "observable_within_hours": 12,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0
+    },
+    "tiers": [
+      {
+        "tier_id": "lat",
+        "title": "Fermi-LAT VHE GRB Detection (1-2 Rubin pointings)",
+        "max_area_deg2": 15,
+        "notes": "20 MeV-300 GeV LAT detection with z < 1 (~2 triggers/yr, 0.14 hr/trigger, 0.3 hr/yr)."
+      },
+      {
+        "tier_id": "gbm",
+        "title": "Fermi-GBM High-Ep,z VHE GRB (<=360 deg^2, <=40 fields)",
+        "min_area_deg2": 15,
+        "max_area_deg2": 360,
+        "notes": "Amati pipeline E_{p,z} > 1 MeV (98th pct) & z < 1 (~1 trigger/yr, 2.7 hr/trigger)."
+      }
+    ],
+    "broker_filters": [
+      "boom:rubin-grb-afterglow"
+    ]
+  },
+  "objectives": {
+    "science_case": "grb_vhe",
+    "summary": "Rapidly localize likely TeV-bright GRBs (z < 1, moon < 50%) in r,g,z,r (Night 0) and g,r,i,z (Night 1) to trigger IACT/CTAO follow-up, secure host redshifts for EBL correction, and constrain synchrotron vs. SSC breaks.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "tier_id": "lat",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "LAT Night 0 r,g,z,r (30 s, <=2 fields)."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "lat",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 48,
+        "results_within_hours": 60,
+        "notes": "LAT Night 1 g,r,i,z (30 s, <=2 fields)."
+      },
+      {
+        "phase": "search",
+        "tier_id": "gbm",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 36,
+        "notes": "GBM Night 0 r,g,z,r (30 s, <=40 fields)."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "gbm",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 48,
+        "results_within_hours": 60,
+        "notes": "GBM Night 1 g,r,i,z (30 s, <=40 fields)."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort queued VHE GRB visits upon retraction."
+      },
+      {
+        "condition": "counterpart_confirmed",
+        "action": "abort_immediately",
+        "notes": "Immediately announce arcsec coordinates to IACTs/CTAO and halt wide tiling."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 3.0,
+      "hours_per_trigger": 1.0,
+      "annual_time_budget_hours": 3.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Drop Night 1 for LAT triggers if the field is already scheduled in WFD that night.",
+        "science_impact": "Minimal impact when WFD provides the 48 h epoch."
+      },
+      {
+        "priority": 2,
+        "description": "Reduce Night 1 to r and z bands (dropping g and i) or tighten the observable area threshold.",
+        "science_impact": "Reduces broadband SED break-frequency leverage."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-vhe-lat-n0",
+      "title": "Rubin VHE LAT GRB Night 0 (30 s: r, g, z, r, <=2 fields)",
+      "phase": "search",
+      "tiers": [
+        "lat"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO VHE GRB LAT"
+      },
+      "start_minute": 0,
+      "end_minute": 720,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 2,
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "cluster_pointings",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_vhe_lat",
+        "flushtime_hours": 24,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "r",
+          "g",
+          "z",
+          "r"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 2,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-vhe-lat-n1",
+      "title": "Rubin VHE LAT GRB Night 1 (30 s: g, r, i, z, <=2 fields)",
+      "phase": "characterization",
+      "tiers": [
+        "lat"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO VHE GRB LAT"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "start_after": "rubin-vhe-lat-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "cluster_pointings",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_vhe_lat",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "r",
+          "i",
+          "z"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 2,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1
+        ]
+      }
+    },
+    {
+      "key": "rubin-vhe-gbm-n0",
+      "title": "Rubin VHE GBM GRB Night 0 (30 s: r, g, z, r, <=40 fields)",
+      "phase": "search",
+      "tiers": [
+        "gbm"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO VHE GRB GBM"
+      },
+      "start_minute": 0,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_vhe_gbm",
+        "flushtime_hours": 24,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "r",
+          "g",
+          "z",
+          "r"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-vhe-gbm-n1",
+      "title": "Rubin VHE GBM GRB Night 1 (30 s: g, r, i, z, <=40 fields)",
+      "phase": "characterization",
+      "tiers": [
+        "gbm"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO VHE GRB GBM"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 6,
+      "start_after": "rubin-vhe-gbm-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_vhe_gbm",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "r",
+          "i",
+          "z"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1
+        ]
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory optical localization of candidate Very High Energy (>100 GeV) Fermi-GBM and Fermi-LAT GRBs to enable IACT/CTAO follow-up and host redshifts.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

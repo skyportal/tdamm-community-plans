@@ -28,14 +28,19 @@ def test_all_schemas_are_valid_draft_2020_12(schema_path: Path) -> None:
     assert schema.get("$id"), f"{schema_path} must declare an $id"
 
 
-@pytest.mark.parametrize("plan_path", sorted(PLANS_DIR.glob("*.json")))
+@pytest.mark.parametrize("plan_path", sorted(PLANS_DIR.rglob("*.json")))
 def test_all_worked_plans_pass_validation(plan_path: Path) -> None:
     report = validate_plan_file(plan_path)
     assert report.ok, f"{plan_path.name} failed validation:\n" + "\n".join(report.errors)
 
 
 def _load_plan(name: str) -> dict:
-    return json.loads((PLANS_DIR / name).read_text(encoding="utf-8"))
+    direct = PLANS_DIR / name
+    if direct.is_file():
+        return json.loads(direct.read_text(encoding="utf-8"))
+    matches = list(PLANS_DIR.rglob(name))
+    assert len(matches) == 1, f"Expected 1 plan named {name}, found {matches}"
+    return json.loads(matches[0].read_text(encoding="utf-8"))
 
 
 def test_rejects_production_dry_run() -> None:

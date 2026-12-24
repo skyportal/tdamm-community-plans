@@ -11,10 +11,47 @@ from pathlib import Path
 from typing import Any
 
 from .evaluate import ALERTS_ROOT, evaluate_alert
-from .validate import PLANS_ROOT, REPO_ROOT, validate_plan
+from .validate import PLANS_ROOT, REPO_ROOT, discover_plan_paths, validate_plan
 
 PLANS_DIR = PLANS_ROOT
 DOCS_PLANS_DIR = REPO_ROOT / "docs" / "plans"
+
+TOPIC_ORDER: tuple[str, ...] = (
+    "gw",
+    "neutrino",
+    "grb",
+    "solar-system",
+    "galactic-sn",
+    "tde",
+    "xrb",
+)
+
+TOPIC_LABELS: dict[str, str] = {
+    "gw": "Gravitational Waves",
+    "neutrino": "High-Energy Neutrinos",
+    "grb": "Gamma-Ray Bursts",
+    "solar-system": "Solar System Objects",
+    "galactic-sn": "Galactic Supernovae",
+    "tde": "Tidal Disruption Events",
+    "xrb": "X-Ray Binaries",
+}
+
+
+def _topic_for_plan(path: Path, plan: dict[str, Any]) -> str:
+    try:
+        rel = path.resolve().relative_to(PLANS_DIR.resolve())
+        if len(rel.parts) >= 2:
+            return rel.parts[0]
+    except ValueError:
+        pass
+    return str(plan["trigger"]["trigger_type"]).replace("_", "-")
+
+
+def _topic_sort_key(topic: str) -> tuple[int, str]:
+    try:
+        return (TOPIC_ORDER.index(topic), topic)
+    except ValueError:
+        return (len(TOPIC_ORDER), topic)
 
 
 def _node_id(prefix: str, raw: str) -> str:
@@ -547,12 +584,12 @@ def render_plan_markdown(plan: dict[str, Any], source_relpath: str | None = None
 
 
 def render_index_markdown(plans: list[tuple[Path, dict[str, Any]]]) -> str:
-    """Render docs/plans/README.md with master decision tree and comparison table."""
+    """Render docs/plans/README.md with master decision tree and topic-grouped catalog."""
     plan_dicts = [p for _, p in plans]
     md: list[str] = [
         "# TDAMM Community Observing Plan Decision Trees",
         "",
-        "Auto-generated from [`plans/*.json`](../../plans/) by `tdamm-plans-visualize`.",
+        "Auto-generated from [`plans/<topic>/*.json`](../../plans/) by `tdamm-plans-visualize`.",
         "",
         "## Cross-Stream Alert Routing",
         "",
@@ -561,21 +598,33 @@ def render_index_markdown(plans: list[tuple[Path, dict[str, Any]]]) -> str:
         "```",
         "",
         "## Catalog of Community Observing Plans",
-        "",
-        "| Plan | Trigger | Mode | Governance | Steps | Release Policy | Diagram |",
-        "|---|---|---|---|---:|---|---|",
     ]
-    for _, plan in plans:
-        pid = plan["plan_id"]
-        ttype = plan["trigger"]["trigger_type"]
-        sub = plan["trigger"].get("subclass")
-        trig_lbl = f"`{ttype}/{sub}`" if sub else f"`{ttype}`"
-        gov_mode = (plan.get("governance") or {}).get("activation_mode", "automatic")
-        policy = (plan.get("attribution") or {}).get("data_release_policy", "—")
-        md.append(
-            f"| **{plan['title']}** | {trig_lbl} | `{plan['mode']}` | `{gov_mode}` | "
-            f"{len(plan['steps'])} | `{policy}` | [View Decision Tree]({pid}.md) |"
+    by_topic: dict[str, list[tuple[Path, dict[str, Any]]]] = {}
+    for path, plan in plans:
+        by_topic.setdefault(_topic_for_plan(path, plan), []).append((path, plan))
+
+    for topic in sorted(by_topic, key=_topic_sort_key):
+        heading = TOPIC_LABELS.get(topic, topic.replace("-", " ").title())
+        md.extend(
+            [
+                "",
+                f"### {heading} (`plans/{topic}/`)",
+                "",
+                "| Plan | Trigger | Mode | Governance | Steps | Release Policy | Diagram |",
+                "|---|---|---|---|---:|---|---|",
+            ]
         )
+        for _, plan in sorted(by_topic[topic], key=lambda item: item[1]["plan_id"]):
+            pid = plan["plan_id"]
+            ttype = plan["trigger"]["trigger_type"]
+            sub = plan["trigger"].get("subclass")
+            trig_lbl = f"`{ttype}/{sub}`" if sub else f"`{ttype}`"
+            gov_mode = (plan.get("governance") or {}).get("activation_mode", "automatic")
+            policy = (plan.get("attribution") or {}).get("data_release_policy", "—")
+            md.append(
+                f"| **{plan['title']}** | {trig_lbl} | `{plan['mode']}` | `{gov_mode}` | "
+                f"{len(plan['steps'])} | `{policy}` | [View Decision Tree]({pid}.md) |"
+            )
     md.append("")
     return "\n".join(md)
 
@@ -596,10 +645,16 @@ def render_html_dashboard(
         alert_replays.append(evaluate_alert(alert_obj, plan_dicts).to_dict())
 
     items_payload = []
-    for path, plan in plans:
+    for path, plan in sorted(
+        plans,
+        key=lambda item: (_topic_sort_key(_topic_for_plan(item[0], item[1])), item[1]["plan_id"]),
+    ):
+        topic = _topic_for_plan(path, plan)
         items_payload.append(
             {
                 "plan_id": plan["plan_id"],
+                "topic": topic,
+                "topic_label": TOPIC_LABELS.get(topic, topic.replace("-", " ").title()),
                 "title": plan["title"],
                 "description": plan.get("description", ""),
                 "version": plan["version"],
@@ -659,6 +714,10 @@ def render_html_dashboard(
     .nav-btn:hover {{ background: #1e293b; }}
     .nav-btn.active {{ background: #1d4ed8; color: #ffffff; }}
     .nav-meta {{ font-size: 0.72rem; opacity: 0.8; }}
+    .nav-group {{
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+      color: #94a3b8; margin: 10px 6px 4px;
+    }}
     main {{ flex: 1; padding: 28px 36px; max-width: 1280px; width: 100%; }}
     .card {{
       background: var(--card); border: 1px solid var(--border); border-radius: 12px;
@@ -720,13 +779,18 @@ def render_html_dashboard(
           <span class="nav-meta">${{DATA.plans.length}} community observing plans</span>
         </button>`
       ];
+      let currentTopic = null;
       for (const p of DATA.plans) {{
-        const hay = `${{p.plan_id}} ${{p.title}} ${{p.trigger_type}} ${{p.subclass}} ${{p.science_case}}`.toLowerCase();
+        const hay = `${{p.plan_id}} ${{p.title}} ${{p.topic}} ${{p.topic_label}} ${{p.trigger_type}} ${{p.subclass}} ${{p.science_case}}`.toLowerCase();
         if (q && !hay.includes(q)) continue;
+        if (p.topic !== currentTopic) {{
+          currentTopic = p.topic;
+          buttons.push(`<div class="nav-group">${{escHtml(p.topic_label)}}</div>`);
+        }}
         buttons.push(
           `<button class="nav-btn ${{selectedId === p.plan_id ? 'active' : ''}}" data-id="${{escHtml(p.plan_id)}}">
             <strong>${{escHtml(p.plan_id)}}</strong>
-            <span class="nav-meta">${{escHtml(p.trigger_type.toUpperCase())}} · ${{escHtml(p.mode)}} · v${{escHtml(p.version)}}</span>
+            <span class="nav-meta">${{escHtml(p.subclass || p.trigger_type)}} · ${{escHtml(p.mode)}} · v${{escHtml(p.version)}}</span>
           </button>`
         );
       }}
@@ -750,6 +814,7 @@ def render_html_dashboard(
       if (selectedId === "__overview__") {{
         const rows = DATA.plans.map(p => `
           <tr>
+            <td><code>plans/${{escHtml(p.topic)}}/</code></td>
             <td><a href="#${{escHtml(p.plan_id)}}" data-jump="${{escHtml(p.plan_id)}}"><strong>${{escHtml(p.plan_id)}}</strong></a></td>
             <td>${{escHtml(p.trigger_type.toUpperCase())}}${{p.subclass ? " / " + escHtml(p.subclass) : ""}}</td>
             <td>${{escHtml(p.mode)}}</td>
@@ -783,14 +848,14 @@ def render_html_dashboard(
         main.innerHTML = `
           <div class="card">
             <h2>Cross-Stream Alert Routing</h2>
-            <p style="color:var(--muted);margin-top:0">All validated community observing plans in <code>plans/*.json</code>.</p>
+            <p style="color:var(--muted);margin-top:0">All validated community observing plans in <code>plans/&lt;topic&gt;/*.json</code>.</p>
             <div class="diagram-wrap"><div class="mermaid">${{escHtml(DATA.master_tree)}}</div></div>
           </div>
           ${{replayCards ? `<div class="card"><h3>Real-World Alert Replay Traces</h3><p style="color:var(--muted);margin-top:0">Gate-by-gate evaluation of real and illustrative IceCube neutrino triggers against the mutually exclusive priority cascade.</p>${{replayCards}}</div>` : ""}}
           <div class="card">
             <h3>Catalog of Plans</h3>
             <table>
-              <thead><tr><th>Plan ID</th><th>Trigger</th><th>Mode</th><th>Governance</th><th>Data Release</th></tr></thead>
+              <thead><tr><th>Topic</th><th>Plan ID</th><th>Trigger</th><th>Mode</th><th>Governance</th><th>Data Release</th></tr></thead>
               <tbody>${{rows}}</tbody>
             </table>
           </div>`;
@@ -864,7 +929,7 @@ def render_html_dashboard(
 
 def load_plans(paths: list[Path]) -> list[tuple[Path, dict[str, Any]]]:
     loaded: list[tuple[Path, dict[str, Any]]] = []
-    for p in sorted(paths):
+    for p in discover_plan_paths(paths):
         plan = json.loads(p.read_text(encoding="utf-8"))
         report = validate_plan(plan)
         if not report.ok:
@@ -946,9 +1011,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "plans",
-        nargs="+",
+        nargs="*",
         type=Path,
-        help="Path(s) to campaign plan JSON files.",
+        help="Path(s) to campaign plan JSON files or directories (default: plans/).",
     )
     parser.add_argument(
         "--out-dir",

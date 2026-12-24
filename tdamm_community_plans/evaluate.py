@@ -647,7 +647,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     plans: list[dict[str, Any]] = []
-    for ppath in sorted(args.plans_dir.glob("*.json")):
+    for ppath in sorted(args.plans_dir.rglob("*.json")):
         plan = json.loads(ppath.read_text(encoding="utf-8"))
         vrep = validate_plan(plan)
         if not vrep.ok:

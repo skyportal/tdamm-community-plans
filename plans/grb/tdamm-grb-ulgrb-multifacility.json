@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/v1/core/plan.schema.json",
+  "$schema": "../../schema/v1/core/plan.schema.json",
   "schema_version": "1.0.0",
   "plan_id": "tdamm-grb-ulgrb-multifacility",
   "title": "TDAMM & Rubin Ultra-Long / Multiply-Triggered GRB Multi-Facility Plan",

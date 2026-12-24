@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/v1/core/plan.schema.json",
+  "$schema": "../../schema/v1/core/plan.schema.json",
   "schema_version": "1.0.0",
   "plan_id": "gw-bns-ir1-production",
   "title": "IGWN IR1 Multi-Facility Binary Neutron Star Kilonova Campaign",

@@ -1,0 +1,344 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-gw-unidentified-burst",
+  "title": "Rubin Observatory Unidentified Gravitational-Wave Burst ToO Strategy (Advisory Board)",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 8 high-risk/high-reward unidentified GW burst strategy. Removed from automated triggering in 2026; requires explicit vetting by the Rubin ToO Advisory Board for very high-significance multi-detector burst signals (Local Group SNe, NS bursts, high-mass merger+ringdown, or unknown sources), executing Gold or Silver tiling upon approval.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 8",
+    "rubin_scheduler.scheduler.example.too_surveys (GW_case_A)"
+  ],
+  "contacts": [
+    {
+      "name": "Rubin TVS-MMA Working Group",
+      "role": "Science Case Lead",
+      "affiliation": "LSST Transients and Variable Stars Science Collaboration"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "unidentified_burst",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "during_gw_run",
+    "criteria": {
+      "area_metric": "observable_90",
+      "max_area_deg2": 500,
+      "min_observable_probability": 0.1,
+      "max_far_hz": 3.2e-09,
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "tiers": [
+      {
+        "tier_id": "gold",
+        "title": "Gold Burst Localization (Omega_obs <= 100 deg^2)",
+        "max_area_deg2": 100,
+        "requires_advisory_board": true,
+        "notes": "Advisory Board vetted: Gold ugri/griz Night 0 + giz Nights 1-3."
+      },
+      {
+        "tier_id": "silver",
+        "title": "Silver Burst Localization (100 < Omega_obs <= 500 deg^2)",
+        "min_area_deg2": 100,
+        "max_area_deg2": 500,
+        "requires_advisory_board": true,
+        "notes": "Advisory Board vetted: Silver gi Nights 0-3."
+      }
+    ]
+  },
+  "objectives": {
+    "science_case": "gw_unidentified_burst",
+    "summary": "Enable rapid Advisory-Board-vetted Rubin follow-up of exceptionally high-significance multi-detector unmodeled GW burst triggers.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "tier_id": "gold",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 36,
+        "notes": "Board-approved Night 0 deep multi-band search."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "gold",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 96,
+        "results_within_hours": 120,
+        "notes": "Nights 1-3 evolution following Board approval."
+      },
+      {
+        "phase": "search",
+        "tier_id": "silver",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 36,
+        "notes": "Board-approved Silver Night 0 gi sweep."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "silver",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 96,
+        "results_within_hours": 120,
+        "notes": "Board-approved Silver Nights 1-3 gi monitoring."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "advisory_board_vetted",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Halt all observations immediately if the burst trigger is retracted."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 0.1,
+      "hours_per_trigger": 6.8,
+      "annual_time_budget_hours": 0.7,
+      "evaluation_horizon_years": 5.0
+    }
+  },
+  "steps": [
+    {
+      "key": "rubin-burst-gold-n0",
+      "title": "Rubin Gold Unidentified GW Burst Night 0 (ugri/griz, 30 s)",
+      "phase": "search",
+      "tiers": [
+        "gold"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Unidentified GW Burst"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1,
+          3,
+          5
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 6,
+      "require_approval": true,
+      "approval_timeout_minutes": 360,
+      "auto_send": false,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "u,g,r,i",
+        "bright_time_filters": "g,r,i,z",
+        "exposure_time": 30,
+        "n_scans": 3,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-burst-gold-n123",
+      "title": "Rubin Gold Unidentified GW Burst Nights 1-3 (giz, 3x30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "gold"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Unidentified GW Burst"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 12,
+      "start_after": "rubin-burst-gold-n0",
+      "require_approval": true,
+      "auto_send": false,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 3,
+        "filters": "g,i,z",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 3,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "key": "rubin-burst-silver-n0",
+      "title": "Rubin Silver Unidentified GW Burst Night 0 (gi, 30 s)",
+      "phase": "search",
+      "tiers": [
+        "silver"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Unidentified GW Burst"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1,
+          3
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 6,
+      "require_approval": true,
+      "approval_timeout_minutes": 360,
+      "auto_send": false,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_scans": 2,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 500,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-burst-silver-n123",
+      "title": "Rubin Silver Unidentified GW Burst Nights 1-3 (gi, 3x30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "silver"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Unidentified GW Burst"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 12,
+      "start_after": "rubin-burst-silver-n0",
+      "require_approval": true,
+      "auto_send": false,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 3,
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 3,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 500,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ]
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory ToO Advisory Board vetted follow-up plan for high-significance unmodeled gravitational-wave burst triggers.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

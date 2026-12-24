@@ -3,7 +3,7 @@
 - **Plan ID:** `tdamm-tde-nearby` · **Version:** `0.0.1` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `tde` / `nearby_tde` · **Science Case:** `tde_nearby`
 - **Data Release:** `immediate_public` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/tdamm-tde-nearby.json`](../../plans/tdamm-tde-nearby.json)
+- **Source JSON:** [`plans/tde/tdamm-tde-nearby.json`](../../plans/tde/tdamm-tde-nearby.json)
 
 Implements the 4th TDAMM Workshop White Paper Section 6.2 Community Observing Plan for nearby (<65 Mpc, z < 0.015) tidal disruption events. Captures pre-peak optical/spectroscopic/X-ray/radio rise within 24 hours, daily/logarithmic monitoring across weeks to months, and multi-year late-time QPE/outflow follow-up with immediate public data release.
 

@@ -3,7 +3,7 @@
 - **Plan ID:** `rubin-neutrino-standard` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `neutrino` / `standard_neutrino` · **Science Case:** `neutrino_counterpart`
 - **Data Release:** `rubin_alerts_immediate_pixels_80h` (proprietary period: `80 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/rubin-neutrino-standard.json`](../../plans/rubin-neutrino-standard.json)
+- **Source JSON:** [`plans/neutrino/rubin-neutrino-standard.json`](../../plans/neutrino/rubin-neutrino-standard.json)
 
 Implements Rubin ToO 2026 Section 3.1 (Figure 3 / Table 3) for individual IceCube and KM3NeT high-energy neutrino alerts with astrophysical probability P_astro > 40% (strictly evaluated on p_astro, not signalness), >=90% localization in one Rubin pointing, |b| > 10 deg, and airmass < 2.0.
 

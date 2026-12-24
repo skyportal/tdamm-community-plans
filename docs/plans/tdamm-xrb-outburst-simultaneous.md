@@ -3,7 +3,7 @@
 - **Plan ID:** `tdamm-xrb-outburst-simultaneous` · **Version:** `0.0.1` · **Status:** `draft` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `xrb` / `bright_lmxrb_outburst` · **Science Case:** `xrb_outburst`
 - **Data Release:** `immediate_public` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/tdamm-xrb-outburst-simultaneous.json`](../../plans/tdamm-xrb-outburst-simultaneous.json)
+- **Source JSON:** [`plans/xrb/tdamm-xrb-outburst-simultaneous.json`](../../plans/xrb/tdamm-xrb-outburst-simultaneous.json)
 
 Implements the 4th TDAMM Workshop White Paper Section 6.3 Community Observing Plan for exceptionally bright or predictable Low-Mass Black Hole X-ray Binary outbursts. Enforces strict multiwavelength simultaneity between NICER fast X-ray timing, VLA sub-array radio, and LCO optical photometry across rising hard-state and state-transition phases.
 

@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/v1/core/plan.schema.json",
+  "$schema": "../../schema/v1/core/plan.schema.json",
   "schema_version": "1.0.0",
   "plan_id": "ztf-gw-bns-nsbh-search",
   "title": "ZTF Wide-Field GW BNS/NSBH Search Plan (Broad Triggers)",

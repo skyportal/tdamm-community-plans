@@ -1,0 +1,272 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-grb-merger-long",
+  "title": "Rubin Observatory Merger-Driven Long GRB ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 4.2 (Table 7) Merger-Driven Long GRB strategy. Triggered by the real-time Rubin TVS ML ensemble (Dimple+24, Negro+25, Zhu+25; joint probability product P_i > 0.5) on Fermi-GBM Likely LONG GRBs (T90 > 2 s, 90% area > 1 deg^2, 50% area < 360 deg^2, >50% accessible within 12 h) outside active IGWN runs, executing Nights 0, 1, 7, and 14 to discover kilonovae and test for accompanying supernovae.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 4.2, Table 7 & Table 12"
+  ],
+  "contacts": [
+    {
+      "name": "Tomas Ahumada",
+      "role": "GRB Science Case Lead",
+      "affiliation": "California Institute of Technology"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "merger_long_grb",
+    "alert_channels": [
+      "gcn_kafka",
+      "gcn_circular"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "exclude_gw_runs",
+    "criteria": {
+      "duration_t90_sec": {
+        "min": 2.0
+      },
+      "min_ml_merger_probability": 0.5,
+      "area_metric": "full_50",
+      "min_area_deg2": 1.0,
+      "max_area_deg2": 360,
+      "min_observable_probability": 0.5,
+      "observable_within_hours": 12,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0
+    },
+    "broker_filters": [
+      "boom:rubin-grb-afterglow"
+    ]
+  },
+  "objectives": {
+    "science_case": "grb_merger_long",
+    "summary": "Localize ML-flagged merger-driven long GRBs (GRB 211211A / 230307A analogs) within hours for spectroscopic hand-off and monitor Nights 7 and 14 to detect or rule out an accompanying GRB-SN.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Night 0 r,g,r (30 s) sequence for rapid afterglow/blue-KN discovery (~1 hr)."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 36,
+        "results_within_hours": 48,
+        "notes": "Night 1 g,r,z (30 s) color evolution (~1 hr)."
+      },
+      {
+        "phase": "late_time",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 360,
+        "results_within_hours": 384,
+        "notes": "Nights 7 and 14 r-band (30 s, ~20 min each) to constrain or detect an underlying GRB-SN."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort queued epochs upon GRB retraction."
+      },
+      {
+        "condition": "skymap_updated",
+        "action": "retile_next_epoch",
+        "notes": "Restrict subsequent epochs to the updated smaller localization."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 2.0,
+      "hours_per_trigger": 2.6,
+      "annual_time_budget_hours": 5.4
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Drop Nights 7 and 14 if the localization already falls in the routine LSST WFD footprint.",
+        "science_impact": "Relies on WFD visits for late-time GRB-SN limits."
+      },
+      {
+        "priority": 2,
+        "description": "Drop g-band on Night 1 (retain r and z) or raise the minimum observable area threshold.",
+        "science_impact": "Reduces blue SED coverage on Night 1 or annual trigger count."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-merger-lgrb-n0",
+      "title": "Rubin Merger-Driven Long GRB Night 0 (30 s: r, g, r)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Merger Long GRB"
+      },
+      "start_minute": 0,
+      "end_minute": 720,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_merger_long",
+        "flushtime_hours": 24,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "r",
+          "g",
+          "r"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-merger-lgrb-n1",
+      "title": "Rubin Merger-Driven Long GRB Night 1 (30 s: g, r, z)",
+      "phase": "characterization",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Merger Long GRB"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 6,
+      "start_after": "rubin-merger-lgrb-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_merger_long",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "r",
+          "z"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1
+        ]
+      }
+    },
+    {
+      "key": "rubin-merger-lgrb-n7-14",
+      "title": "Rubin Merger-Driven Long GRB Nights 7 & 14 SN Check (30 s: r)",
+      "phase": "late_time",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Merger Long GRB"
+      },
+      "start_minute": 10080,
+      "end_minute": 21600,
+      "cadence": {
+        "epoch_offsets_hours": [
+          168.0,
+          336.0
+        ]
+      },
+      "expected_turnaround_hours": 12,
+      "start_after": "rubin-merger-lgrb-n1",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_merger_long",
+        "flushtime_hours": 72,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "r",
+        "exposure_time": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          7,
+          14
+        ]
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory ToO follow-up of ML-identified merger-driven long GRBs to discover kilonovae and test for accompanying supernovae.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

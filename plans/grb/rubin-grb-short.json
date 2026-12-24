@@ -1,0 +1,231 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-grb-short",
+  "title": "Rubin Observatory Short Gamma-Ray Burst (Fermi-GBM) ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 4.1 (Table 6) Short GRB strategy. Targets poorly localized Fermi-GBM Likely SHORT GRBs (T90 < 2 s, 90% area > 1 deg^2, 50% area < 360 deg^2, >50% accessible within 12 h) outside active IGWN observing runs with Night 0 (r,z,r) and Night 1 (g,r,z) 30 s tiling to discover faint optical afterglows and kilonovae.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 4.1, Table 6 & Table 12"
+  ],
+  "contacts": [
+    {
+      "name": "Tomas Ahumada",
+      "role": "GRB Science Case Lead",
+      "affiliation": "California Institute of Technology"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "short_grb",
+    "alert_channels": [
+      "gcn_kafka"
+    ],
+    "kafka_topics": [
+      "gcn.notices.fermi.gbm.flt_pos",
+      "gcn.notices.fermi.gbm.gnd_pos",
+      "gcn.notices.fermi.gbm.fin_pos"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "exclude_gw_runs",
+    "criteria": {
+      "duration_t90_sec": {
+        "max": 2.0
+      },
+      "area_metric": "full_50",
+      "min_area_deg2": 1.0,
+      "max_area_deg2": 360,
+      "min_observable_probability": 0.5,
+      "observable_within_hours": 12,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0
+    },
+    "broker_filters": [
+      "boom:rubin-grb-afterglow"
+    ]
+  },
+  "objectives": {
+    "science_case": "grb_afterglow",
+    "summary": "Tile poorly localized Fermi-GBM short GRBs (<=360 deg^2, <=40 fields/filter) across 2 nights in r,z,r and g,r,z (30 s) to localize faint afterglows to sub-arcsecond precision for host redshift and kilonova follow-up.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Night 0 r,z,r (30 s) sequence spaced by >=30 min to catch rapid intra-night fading and reject asteroids (~1 hr)."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 36,
+        "results_within_hours": 48,
+        "notes": "Night 1 g,r,z (30 s) sequence to measure multi-band decline and color (~1 hr)."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Cease observations immediately if the GRB trigger is retracted."
+      },
+      {
+        "condition": "skymap_updated",
+        "action": "retile_next_epoch",
+        "notes": "Target only the revised smaller localization if an improved skymap arrives before counterpart discovery."
+      },
+      {
+        "condition": "counterpart_confirmed",
+        "action": "abort_immediately",
+        "notes": "Cease wide-field search once the optical counterpart is unambiguously confirmed."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 6.0,
+      "hours_per_trigger": 2.0,
+      "annual_time_budget_hours": 12.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Raise the minimum observable area fraction above 50% to accept fewer, better-placed short GRBs.",
+        "science_impact": "Reduces annual sample size while keeping per-event recovery probability high."
+      },
+      {
+        "priority": 2,
+        "description": "Drop g-band on Night 1 (retain r and z).",
+        "science_impact": "Loses blue SED resolution while preserving red afterglow color."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-sgrb-n0",
+      "title": "Rubin Short GRB Night 0 (30 s: r, z, r)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Short GRB"
+      },
+      "start_minute": 0,
+      "end_minute": 720,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_short",
+        "flushtime_hours": 24,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "r",
+          "z",
+          "r"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-sgrb-n1",
+      "title": "Rubin Short GRB Night 1 (30 s: g, r, z)",
+      "phase": "characterization",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Short GRB"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 6,
+      "start_after": "rubin-sgrb-n0",
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_short",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "r",
+          "z"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 40,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1
+        ]
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory wide-field search for faint optical afterglows and kilonovae of poorly localized Fermi-GBM short GRBs.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

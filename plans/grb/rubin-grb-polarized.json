@@ -1,0 +1,211 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-grb-polarized",
+  "title": "Rubin Observatory Prompt-Polarization GRB (COSI / POLAR-2) ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 4.4 (Table 9) strategy for GRBs with prompt gamma-ray polarization measurements from COSI and POLAR-2 (launching 2027). Targets bursts carrying a real-time high-polarization flag with 90% area > 1 deg^2, 50% area < 50 deg^2, and >90% accessibility within 12 h using 3-pointing cluster observations on Nights 0 (g,r,z,g) and 1 (r,g,z,r).",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 4.4, Table 9 & Table 12"
+  ],
+  "contacts": [
+    {
+      "name": "Tomas Ahumada",
+      "role": "GRB Science Case Lead",
+      "affiliation": "California Institute of Technology"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "polarized_grb",
+    "alert_channels": [
+      "gcn_kafka",
+      "gcn_circular"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "always",
+    "criteria": {
+      "require_high_polarization_flag": true,
+      "area_metric": "full_50",
+      "min_area_deg2": 1.0,
+      "max_area_deg2": 50,
+      "min_observable_probability": 0.9,
+      "observable_within_hours": 12,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0
+    },
+    "broker_filters": [
+      "boom:rubin-grb-afterglow"
+    ]
+  },
+  "objectives": {
+    "science_case": "grb_polarized",
+    "summary": "Build the first sample of GRBs with joint prompt gamma-ray polarization, host redshift, and afterglow-derived jet geometry using 3-field Rubin clusters (~12 min/trigger).",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Night 0 g,r,z,g (30 s, <=3 pointings, ~6 min) for rapid sub-arcsec localization and optical/radio/X-ray polarimetry hand-off."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 36,
+        "results_within_hours": 48,
+        "notes": "Night 1 r,g,z,r (30 s, <=3 pointings, ~6 min) for afterglow color and decay rate."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort queued visits upon COSI/POLAR-2 retraction."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 4.0,
+      "hours_per_trigger": 0.15,
+      "annual_time_budget_hours": 0.6
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Change Night 0 to r,z,r and drop g and the second r exposure on Night 1.",
+        "science_impact": "Reduces SED resolution while preserving r-z color."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-pol-grb-n0",
+      "title": "Rubin Prompt-Polarization GRB Night 0 (30 s: g, r, z, g, <=3 fields)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Polarized GRB"
+      },
+      "start_minute": 0,
+      "end_minute": 720,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 2,
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "cluster_pointings",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_polarized",
+        "flushtime_hours": 24,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "r",
+          "z",
+          "g"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 3,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-pol-grb-n1",
+      "title": "Rubin Prompt-Polarization GRB Night 1 (30 s: r, g, z, r, <=3 fields)",
+      "phase": "characterization",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Polarized GRB"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "start_after": "rubin-pol-grb-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "cluster_pointings",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_polarized",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "r",
+          "g",
+          "z",
+          "r"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 3,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1
+        ]
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory optical localization of COSI and POLAR-2 prompt-polarization GRBs to enable host redshifts, jet geometry, and multi-wavelength polarimetry.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

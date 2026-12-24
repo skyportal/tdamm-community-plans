@@ -1,0 +1,204 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-grb-cluster-local",
+  "title": "Rubin Observatory Local Galaxy Cluster / Nearby Galaxy Coincident GRB ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 4.6 (Table 11) strategy for Fermi-GBM / IPN GRBs spatially coincident with local (z < 0.025) galaxy clusters (>50% overlap within R_200) or large nearby galaxies (>80% overlap, e.g. LMC/SMC/M31/M82). Covers the ~20 deg^2 overlap footprint with 3-4 Rubin pointings on Nights 0 (g,z,g) and 1 (g,r,z) to probe faint/extincted afterglows, kilonovae, and extragalactic magnetar giant flares down to M_r = -11.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 4.6, Table 11 & Table 12"
+  ],
+  "contacts": [
+    {
+      "name": "Tomas Ahumada",
+      "role": "GRB Science Case Lead",
+      "affiliation": "California Institute of Technology"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "grb",
+    "subclass": "cluster_local_grb",
+    "alert_channels": [
+      "gcn_kafka",
+      "gcn_circular"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "always",
+    "criteria": {
+      "max_redshift": 0.025,
+      "min_cluster_overlap_fraction": 0.5,
+      "min_local_galaxy_overlap_fraction": 0.8,
+      "area_metric": "full_50",
+      "min_area_deg2": 1.0,
+      "max_area_deg2": 50,
+      "min_observable_probability": 0.5,
+      "observable_within_hours": 12,
+      "min_galactic_latitude_deg": 10,
+      "max_airmass": 2.0
+    },
+    "broker_filters": [
+      "boom:rubin-grb-afterglow"
+    ]
+  },
+  "objectives": {
+    "science_case": "grb_cluster_local",
+    "summary": "Cover the GRB-cluster or GRB-nearby-galaxy overlap (3-4 Rubin pointings, ~12 min/trigger) to discover nearby low-luminosity GRBs, cluster-outskirt kilonovae, and magnetar giant flares.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Night 0 g,z,g (30 s, <=4 fields, ~6 min)."
+      },
+      {
+        "phase": "characterization",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 36,
+        "results_within_hours": 48,
+        "notes": "Night 1 g,r,z (30 s, <=4 fields, ~6 min)."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort queued cluster-overlap visits upon GRB retraction."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 3.0,
+      "hours_per_trigger": 0.2,
+      "annual_time_budget_hours": 0.6
+    }
+  },
+  "steps": [
+    {
+      "key": "rubin-cluster-grb-n0",
+      "title": "Rubin Cluster/Local-Galaxy GRB Night 0 (30 s: g, z, g, <=4 fields)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Cluster GRB"
+      },
+      "start_minute": 0,
+      "end_minute": 720,
+      "cadence": {
+        "epoch_offsets_hours": [
+          0.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 2,
+      "cancel_on_confirmed_counterpart": true,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "cluster_pointings",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_cluster_local",
+        "flushtime_hours": 24,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "z",
+          "g"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 4,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ]
+      }
+    },
+    {
+      "key": "rubin-cluster-grb-n1",
+      "title": "Rubin Cluster/Local-Galaxy GRB Night 1 (30 s: g, r, z, <=4 fields)",
+      "phase": "characterization",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO Cluster GRB"
+      },
+      "start_minute": 1440,
+      "end_minute": 2880,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24.0
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "start_after": "rubin-cluster-grb-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "cluster_pointings",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GRB_cluster_local",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filter_sequence": [
+          "g",
+          "r",
+          "z"
+        ],
+        "exposure_time": 30,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "max_fields": 4,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1
+        ]
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory follow-up of GRBs spatially coincident with local (z < 0.025) galaxy clusters and nearby galaxies.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true
+  }
+}

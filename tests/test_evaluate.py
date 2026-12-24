@@ -18,7 +18,7 @@ from tdamm_community_plans.evaluate import (
 )
 from tdamm_community_plans.validate import PLANS_ROOT
 
-ALL_PLANS = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(PLANS_ROOT.glob("*.json"))]
+ALL_PLANS = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(PLANS_ROOT.rglob("*.json"))]
 ALL_ALERTS = sorted(ALERTS_ROOT.glob("*.json"))
 
 

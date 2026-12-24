@@ -25,14 +25,13 @@ schema/v1/
     soar-ghts.schema.json       # SOAR Goodman spectrograph/imager (SOARGHTSAPI)
     vla.schema.json             # VLA / broadband radio follow-up & sub-arraying
 plans/
-  gw-bns-ir1-rehearsal.json         # IGWN IR1 dry-run rehearsal drill
-  gw-bns-ir1-production.json        # IGWN IR1 multi-facility BNS kilonova campaign
-  gw-bbh-agn.json                   # Longer-baseline BBH / AGN-disk flare campaign
-  rubin-gw-bns-ir1.json             # Rubin ToO 2026 IR1 BNS Gold/Silver/Bronze strategy
-  rubin-neutrino-ehe.json           # Rubin ToO 2026 EHE (>1 PeV) neutrino deep campaign
-  tdamm-grb-ulgrb-multifacility.json # TDAMM + Rubin ultra-long GRB multiwavelength plan
-  tdamm-tde-nearby.json             # TDAMM nearby (<65 Mpc) TDE pre-peak to multi-year plan
-  tdamm-xrb-outburst-simultaneous.json # TDAMM bright LMXRB strictly simultaneous campaign
+  gw/                               # Gravitational waves (BNS, NSBH, BBH, SSM, lensed BNS, bursts, triage, characterization)
+  neutrino/                         # High-energy neutrinos (standard, EHE >1 PeV, MM coincidence)
+  grb/                              # Gamma-ray bursts (short, merger-long, VHE, polarized, ultra-long, cluster/local, lensed)
+  solar-system/                     # Solar system objects (JPL Scout small PHA potential impactors)
+  galactic-sn/                      # Galactic supernovae (SNEWS neutrino burst)
+  tde/                              # Tidal disruption events (nearby <65 Mpc)
+  xrb/                              # X-ray binaries (bright LMXRB strictly simultaneous outburst)
 tdamm_community_plans/
   validate.py                 # Offline JSON Schema + semantic validator CLI
   visualize.py                # Mermaid decision-tree & interactive HTML generator CLI
@@ -49,7 +48,7 @@ tests/
 Browse rendered Mermaid decision trees directly on GitHub in [docs/plans/README.md](docs/plans/README.md), or regenerate the Markdown docs and standalone interactive HTML viewer locally:
 
 ```bash
-tdamm-plans-visualize plans/*.json --out-dir docs/plans --html docs/index.html
+tdamm-plans-visualize plans --out-dir docs/plans --html docs/index.html
 ```
 
 On every pull request, GitHub Actions validates changed plans, posts a live Mermaid decision-tree preview as a PR comment (and Job Summary), and publishes the interactive HTML viewer to GitHub Pages on pushes to `main`.
@@ -70,10 +69,10 @@ pip install tdamm-community-plans
 pip install -e ".[dev]"
 
 # Validate all community observing plans
-tdamm-plans-validate plans/*.json
+tdamm-plans-validate plans
 
 # Regenerate Mermaid decision trees
-tdamm-plans-visualize plans/*.json --out-dir docs/plans
+tdamm-plans-visualize plans --out-dir docs/plans
 
 # Run the full test suite
 pytest -q
@@ -86,7 +85,7 @@ import json
 from pathlib import Path
 from tdamm_community_plans import compile_to_skyportal
 
-plan = json.loads(Path("plans/rubin-gw-bns-ir1.json").read_text())
+plan = json.loads(Path("plans/gw/rubin-gw-bns-ir1.json").read_text())
 
 skyportal_body = compile_to_skyportal(
     plan,

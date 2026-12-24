@@ -3,7 +3,7 @@
 - **Plan ID:** `rubin-gw-bns-ir1` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` / `bns` · **Science Case:** `bns_kilonova`
 - **Data Release:** `rubin_alerts_immediate_pixels_80h` (proprietary period: `80 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/rubin-gw-bns-ir1.json`](../../plans/rubin-gw-bns-ir1.json)
+- **Source JSON:** [`plans/gw/rubin-gw-bns-ir1.json`](../../plans/gw/rubin-gw-bns-ir1.json)
 
 Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 2.1 Binary Neutron Star merger strategy for IGWN IR1. Implements Initial-only human-vetted alert filtering, chirp-mass and Omega_obs cuts, Gold/Silver/Bronze tier selection, 3x30 s multi-exposure depth (avoiding long single-exposure CCD artifacts and shallow IR1 templates), 30-minute intra-night asteroid rejection, and Rubin ToO Advisory Board escalation rules.
 

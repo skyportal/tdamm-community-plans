@@ -3,7 +3,7 @@
 - **Plan ID:** `rubin-neutrino-ehe` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `neutrino` / `ehe_neutrino` · **Science Case:** `neutrino_ehe`
 - **Data Release:** `rubin_alerts_immediate_pixels_80h` (proprietary period: `80 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/rubin-neutrino-ehe.json`](../../plans/rubin-neutrino-ehe.json)
+- **Source JSON:** [`plans/neutrino/rubin-neutrino-ehe.json`](../../plans/neutrino/rubin-neutrino-ehe.json)
 
 Implements Rubin ToO 2026 Section 3.2 (Table 4 / Figure 3) for extremely-high-energy (>1 PeV) IceCube and KM3NeT neutrino alerts with P_astro > 50%. Highest-priority branch in the mutually exclusive neutrino decision tree.
 

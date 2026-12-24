@@ -3,7 +3,7 @@
 - **Plan ID:** `rubin-neutrino-coincidence` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `neutrino` / `neutrino_mm_coincidence` · **Science Case:** `neutrino_coincidence`
 - **Data Release:** `rubin_alerts_immediate_pixels_80h` (proprietary period: `80 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/rubin-neutrino-coincidence.json`](../../plans/rubin-neutrino-coincidence.json)
+- **Source JSON:** [`plans/neutrino/rubin-neutrino-coincidence.json`](../../plans/neutrino/rubin-neutrino-coincidence.json)
 
 Implements Rubin ToO 2026 Section 3.3 (Figure 3 / Table 5) for high-energy IceCube/KM3NeT neutrino alerts with P_astro > 30% that are spatially (intersecting 90% contours) and temporally (|delta T| < 10 min) coincident with a high-confidence LVK BNS/NSBH skymap or poorly localized GRB. Augments rather than replaces wide-area GW/GRB tiling.
 

@@ -1,0 +1,420 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-gw-ssm-ir1",
+  "title": "Rubin Observatory IR1 Sub-Solar Mass Merger ToO Strategy (Gold/Silver)",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 2.3 Sub-Solar Mass (SSM) merger strategy for IGWN IR1. Triggers automatically on dedicated SSM search pipeline alerts with FAR < 1/3 yr, HasSSM >= 50%, Omega_obs <= 500 deg^2 (Gold < 100 deg^2, Silver < 500 deg^2), and >10% cumulative probability outside |b| > 10 deg; Bronze SSM events (>500 deg^2) are escalated to the Rubin ToO Advisory Board.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 2.3",
+    "Anand et al. (2025), GCN 43257 (S251112cm Rubin follow-up)"
+  ],
+  "contacts": [
+    {
+      "name": "Shreya Anand",
+      "role": "GW Science Case Lead",
+      "affiliation": "Stanford University / KIPAC"
+    },
+    {
+      "name": "Xander J. Hall",
+      "role": "SSM Section Contributor",
+      "affiliation": "Carnegie Mellon University"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "ssm",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "during_gw_run",
+    "criteria": {
+      "pipeline_filter": "ssm",
+      "area_metric": "observable_90",
+      "max_area_deg2": 500,
+      "trim_to_area_deg2": 500,
+      "min_observable_probability": 0.1,
+      "max_distance_mpc": null,
+      "max_far_hz": 1.1e-08,
+      "min_has_ssm": 0.5,
+      "min_galactic_latitude_deg": 10,
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "tiers": [
+      {
+        "tier_id": "gold",
+        "title": "Gold SSM Localization (Omega_obs <= 100 deg^2)",
+        "max_area_deg2": 100,
+        "notes": "Night 0: 3 scans ugri (griz in bright time), 30 s; Nights 1-3: 1 scan giz, 3x30 s."
+      },
+      {
+        "tier_id": "silver",
+        "title": "Silver SSM Localization (100 < Omega_obs <= 500 deg^2)",
+        "min_area_deg2": 100,
+        "max_area_deg2": 500,
+        "notes": "Night 0: 2 scans gi (or gz), 30 s; Nights 1-3: 1 scan gi (or gz), 3x30 s (~17.5 hr total)."
+      },
+      {
+        "tier_id": "bronze",
+        "title": "Bronze SSM Localization (500 < Omega_obs <= 1500 deg^2)",
+        "min_area_deg2": 500,
+        "max_area_deg2": 1500,
+        "requires_advisory_board": true,
+        "notes": "No automated triggering on Bronze SSM events; escalate to Rubin ToO Advisory Board."
+      }
+    ],
+    "broker_filters": [
+      "boom:rubin-gw-kilonova"
+    ]
+  },
+  "objectives": {
+    "science_case": "ssm_merger",
+    "summary": "Perform daily 4-night Rubin follow-up of well-localized SSM merger candidates (<=500 deg^2) to detect or constrain classical/PBH-NS kilonovae and infant superkilonovae out to 400 Mpc.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "tier_id": "gold",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Gold Night 0 three-scan ugri/griz discovery."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "gold",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 96,
+        "results_within_hours": 120,
+        "notes": "Gold Nights 1-3 deeper 3x30 s giz monitoring."
+      },
+      {
+        "phase": "search",
+        "tier_id": "silver",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 12,
+        "results_within_hours": 24,
+        "notes": "Silver Night 0 two-scan gi/gz discovery."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "silver",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 96,
+        "results_within_hours": 120,
+        "notes": "Silver Nights 1-3 deeper 3x30 s gi/gz monitoring."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "hybrid",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Halt all queued Rubin SSM observations upon IGWN retraction."
+      },
+      {
+        "condition": "custom",
+        "action": "escalate_to_advisory_board",
+        "notes": "If a follow-on NSBH merger is detected within 4 days of the SSM merger, Advisory Board decides whether to extend the campaign."
+      },
+      {
+        "condition": "very_large_skymap",
+        "action": "escalate_to_advisory_board",
+        "notes": "Bronze SSM events (Omega_obs > 500 deg^2) require explicit Rubin ToO Advisory Board review."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 1.0,
+      "hours_per_trigger": 17.5,
+      "annual_time_budget_hours": 17.5,
+      "evaluation_horizon_years": 2.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Use single 30 s exposures and fewer filters on Nights 1-3.",
+        "science_impact": "Reduces sensitivity to faint, fast PBH-NS kilonova models."
+      },
+      {
+        "priority": 2,
+        "description": "Apply a stricter FAR threshold below 1 per 3 years.",
+        "science_impact": "Selects only the highest-significance SSM candidates."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-ssm-gold-n0",
+      "title": "Rubin Gold SSM Night 0 (3 scans ugri/griz, 30 s)",
+      "phase": "search",
+      "tiers": [
+        "gold"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 SSM Gold"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1,
+          3,
+          5
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 4,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_SSM_gold",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "u,g,r,i",
+        "bright_time_filters": "g,r,i,z",
+        "band_pick_rules": [
+          {
+            "band_start": "z",
+            "band_end": "u",
+            "max_distance_mpc": null,
+            "check_mounted": true,
+            "require_dark": true
+          }
+        ],
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 3,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-ssm-gold-n123",
+      "title": "Rubin Gold SSM Nights 1-3 (giz, 3x30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "gold"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 SSM Gold"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 12,
+      "start_after": "rubin-ssm-gold-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_SSM_gold",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 3,
+        "filters": "g,i,z",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 3,
+        "n_scans": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-ssm-silver-n0",
+      "title": "Rubin Silver SSM Night 0 (2 scans gi, 30 s)",
+      "phase": "search",
+      "tiers": [
+        "silver"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 SSM Silver"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1,
+          3
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 6,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_SSM_silver",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 2,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 500,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-ssm-silver-n123",
+      "title": "Rubin Silver SSM Nights 1-3 (gi, 3x30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "silver"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 SSM Silver"
+      },
+      "start_minute": 1440,
+      "end_minute": 5760,
+      "cadence": {
+        "epoch_offsets_hours": [
+          24,
+          48,
+          72
+        ],
+        "min_visit_separation_minutes": 30
+      },
+      "expected_turnaround_hours": 12,
+      "start_after": "rubin-ssm-silver-n0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "GW_SSM_silver",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 3,
+        "filters": "g,i",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 3,
+        "n_scans": 1,
+        "min_visit_separation_minutes": 30,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 500,
+        "galactic_plane_avoidance_deg": 10,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          2,
+          3
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory LSSTCam IR1 Sub-Solar Mass merger follow-up campaign searching for kilonovae, PBH-NS mergers, and infant superkilonovae.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

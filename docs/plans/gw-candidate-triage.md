@@ -3,7 +3,7 @@
 - **Plan ID:** `gw-candidate-triage` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` / `bns` · **Science Case:** `bns_kilonova`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/gw-candidate-triage.json`](../../plans/gw-candidate-triage.json)
+- **Source JSON:** [`plans/gw/gw-candidate-triage.json`](../../plans/gw/gw-candidate-triage.json)
 
 Decoupled candidate-triage plan that activates whenever broker/survey candidates (from ZTF, Rubin, DECam, WINTER, or TNS) fall inside a GW BNS/NSBH localization. Fans out LCO, WINTER, SEDM, and SOAR follow-up across up to 10 ranked candidates and automatically cancels remaining unconfirmed triage requests once a counterpart is confirmed.
 

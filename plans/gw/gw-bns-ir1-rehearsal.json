@@ -1,5 +1,5 @@
 {
-  "$schema": "../schema/v1/core/plan.schema.json",
+  "$schema": "../../schema/v1/core/plan.schema.json",
   "schema_version": "1.0.0",
   "plan_id": "gw-bns-ir1-rehearsal",
   "title": "IGWN IR1 Binary Neutron Star Rehearsal Drill",

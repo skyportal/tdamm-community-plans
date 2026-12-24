@@ -13,7 +13,12 @@ PLANS_DIR = Path(__file__).resolve().parents[1] / "plans"
 
 
 def _load(name: str) -> dict:
-    return json.loads((PLANS_DIR / name).read_text(encoding="utf-8"))
+    direct = PLANS_DIR / name
+    if direct.is_file():
+        return json.loads(direct.read_text(encoding="utf-8"))
+    matches = list(PLANS_DIR.rglob(name))
+    assert len(matches) == 1, f"Expected 1 plan named {name}, found {matches}"
+    return json.loads(matches[0].read_text(encoding="utf-8"))
 
 
 def test_rubin_gw_bns_ir1_compiles_all_three_tiers_to_too_scripted_survey():
@@ -90,3 +95,17 @@ def test_compile_to_rubin_fbs_rejects_non_rubin_plan():
     plan = _load("gw-bns-ir1-production.json")
     with pytest.raises(ValueError, match="no Rubin"):
         compile_to_rubin_fbs(plan)
+
+
+def test_all_rubin_plans_compile_to_valid_fbs_surveys():
+    rubin_plans = sorted(PLANS_DIR.rglob("rubin-*.json"))
+    assert len(rubin_plans) >= 18
+    for path in rubin_plans:
+        plan = json.loads(path.read_text(encoding="utf-8"))
+        assert validate_plan(plan).ok, f"{path} failed validation"
+        surveys = compile_to_rubin_fbs(plan)
+        assert surveys, f"{path} produced no ToOScriptedSurvey entries"
+        for s in surveys:
+            assert s["survey_class"] == "ToOScriptedSurvey"
+            assert len(s["times"]) == len(s["bands_at_times"]) == len(s["nvis"]) == len(s["exptimes"])
+            assert len(s["times"]) >= 1

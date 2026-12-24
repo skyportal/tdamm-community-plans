@@ -3,7 +3,7 @@
 - **Plan ID:** `gw-counterpart-characterization` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` / `bns` · **Science Case:** `bns_kilonova`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/gw-counterpart-characterization.json`](../../plans/gw-counterpart-characterization.json)
+- **Source JSON:** [`plans/gw/gw-counterpart-characterization.json`](../../plans/gw/gw-counterpart-characterization.json)
 
 Standalone characterization campaign triggered automatically as soon as any candidate on a GW BNS/NSBH event is marked confirmed (independent of which survey or broker discovered it). Dispatches deep optical spectroscopy (SOAR), multi-band photometric monitoring (LCO), and X-ray afterglow observations (NICER).
 

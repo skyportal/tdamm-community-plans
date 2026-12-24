@@ -1,0 +1,460 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-gw-lensed-bns-ir1",
+  "title": "Rubin Observatory IR1 Gravitationally Lensed BNS Merger ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 5.1 Gravitationally Lensed BNS merger strategy for IGWN IR1. Selects human-vetted Initial LVK alerts in the mass gap (p(HasMassGap) >= 0.9 or 2.3 <= M_chirp <= 5.5 M_sun with p(NSBH) < 0.1) and Omega_90 <= 1800 deg^2, executing an 'as deep as possible in 5 hr per epoch for 3 epochs' g/r strategy using multiples of 30 s exposures to detect rapidly fading z~1-2 lensed kilonovae for JWST confirmation.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 5.1",
+    "Smith et al. (2023), MNRAS 520, 702; Smith et al. (2025), Phil. Trans. R. Soc. A 383",
+    "rubin_scheduler.scheduler.example.too_surveys (lensed_BNS_case_A / lensed_BNS_case_B)"
+  ],
+  "contacts": [
+    {
+      "name": "Graham P. Smith",
+      "role": "Gravitational Lensing Science Case Lead",
+      "affiliation": "University of Birmingham"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "lensed_bns",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "during_gw_run",
+    "criteria": {
+      "area_metric": "full_90",
+      "max_area_deg2": 1800,
+      "max_distance_mpc": null,
+      "max_far_hz": 1.6e-08,
+      "min_has_mass_gap": 0.9,
+      "max_nsbh_prob": 0.1,
+      "chirp_mass_solar": {
+        "min": 2.3,
+        "max": 5.5,
+        "min_probability": 0.9
+      },
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "tiers": [
+      {
+        "tier_id": "compact",
+        "title": "Compact Lensed BNS Localization (Omega_90 <= 15 deg^2)",
+        "max_area_deg2": 15,
+        "notes": "5 hr/epoch -> ~150x30 s g-band (g~27.5) and ~100x30 s r-band (r~27.0) per pointing across 3 epochs."
+      },
+      {
+        "tier_id": "wide",
+        "title": "Wide Lensed BNS Localization (15 < Omega_90 <= 1800 deg^2)",
+        "min_area_deg2": 15,
+        "max_area_deg2": 1800,
+        "notes": "5 hr/epoch scaled to area (down to 1x30 s g and 1x30 s r at 1800 deg^2, g~24.8, r~24.5) across 3 epochs."
+      }
+    ],
+    "broker_filters": [
+      "boom:rubin-lensed-kilonova"
+    ]
+  },
+  "objectives": {
+    "science_case": "lensed_bns",
+    "summary": "Acquire 3 deep g/r epochs (5 hr/epoch; Night 0, +24 h, +2-5 d post-epoch 2) to detect >=1 mag/day rest-UV fading of a magnified z~1-2 lensed kilonova and hand off candidates to JWST/NIRCam.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "tier_id": "compact",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 48,
+        "notes": "Epoch 1 ultra-deep g/r stack within first night (~5 hr)."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "compact",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 144,
+        "results_within_hours": 192,
+        "notes": "Epochs 2 (+24 h) and 3 (+2-5 d after epoch 2) to measure rapid fading and serve as post-hoc template."
+      },
+      {
+        "phase": "search",
+        "tier_id": "wide",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 48,
+        "notes": "Epoch 1 wide g/r sweep within first night (~5 hr)."
+      },
+      {
+        "phase": "characterization",
+        "tier_id": "wide",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 144,
+        "results_within_hours": 192,
+        "notes": "Epochs 2 and 3 to isolate rapidly fading lensed kilonovae against strong-lens watchlists."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Halt immediately if the mass-gap GW candidate is retracted."
+      },
+      {
+        "condition": "skymap_updated",
+        "action": "retile_next_epoch",
+        "notes": "Re-scale per-pointing 30 s visit counts within the 5 hr/epoch envelope if Omega_90 updates."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 0.02,
+      "hours_per_trigger": 15.0,
+      "annual_time_budget_hours": 0.3,
+      "evaluation_horizon_years": 5.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Tighten the maximum Omega_90 sky-localization threshold below 1800 deg^2.",
+        "science_impact": "Reduces trigger probability in IR1 while maintaining full depth and 3-epoch fading discrimination on accepted events."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-lbns-cmp-e1-g",
+      "title": "Rubin Compact Lensed BNS Epoch 1 g-band (150x30 s)",
+      "phase": "search",
+      "tiers": [
+        "compact"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 Lensed BNS"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1.0
+        ]
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "lensed_BNS_case_B",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 150,
+        "filters": "g",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "internal_epoch",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-lbns-cmp-e1-r",
+      "title": "Rubin Compact Lensed BNS Epoch 1 r-band (100x30 s)",
+      "phase": "search",
+      "tiers": [
+        "compact"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 Lensed BNS"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1.0
+        ]
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "lensed_BNS_case_B",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 100,
+        "filters": "r",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "internal_epoch",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-lbns-cmp-e23-g",
+      "title": "Rubin Compact Lensed BNS Epochs 2 & 3 g-band (150x30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "compact"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 Lensed BNS"
+      },
+      "start_minute": 1440,
+      "end_minute": 10080,
+      "cadence": {
+        "epoch_offsets_hours": [
+          25.0,
+          97.0
+        ]
+      },
+      "expected_turnaround_hours": 24,
+      "start_after": "rubin-lbns-cmp-e1-g",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "lensed_BNS_case_B",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 150,
+        "filters": "g",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          4
+        ],
+        "data_processing": {
+          "template_source": "internal_epoch",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-lbns-cmp-e23-r",
+      "title": "Rubin Compact Lensed BNS Epochs 2 & 3 r-band (100x30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "compact"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 Lensed BNS"
+      },
+      "start_minute": 1440,
+      "end_minute": 10080,
+      "cadence": {
+        "epoch_offsets_hours": [
+          25.0,
+          97.0
+        ]
+      },
+      "expected_turnaround_hours": 24,
+      "start_after": "rubin-lbns-cmp-e1-r",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "lensed_BNS_case_B",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 100,
+        "filters": "r",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          4
+        ],
+        "data_processing": {
+          "template_source": "internal_epoch",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-lbns-wide-e1",
+      "title": "Rubin Wide Lensed BNS Epoch 1 (g,r 30 s, <=1800 deg^2)",
+      "phase": "search",
+      "tiers": [
+        "wide"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 Lensed BNS"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1.0
+        ]
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "lensed_BNS_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "g,r",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 1800,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    },
+    {
+      "key": "rubin-lbns-wide-e23",
+      "title": "Rubin Wide Lensed BNS Epochs 2 & 3 (g,r 30 s)",
+      "phase": "characterization",
+      "tiers": [
+        "wide"
+      ],
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 Lensed BNS"
+      },
+      "start_minute": 1440,
+      "end_minute": 10080,
+      "cadence": {
+        "epoch_offsets_hours": [
+          25.0,
+          97.0
+        ]
+      },
+      "expected_turnaround_hours": 24,
+      "start_after": "rubin-lbns-wide-e1",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "lensed_BNS_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "g,r",
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "trim_area_deg2": 1800,
+        "dither": true,
+        "epoch_nights": [
+          1,
+          4
+        ],
+        "data_processing": {
+          "template_source": "internal_epoch",
+          "coadd_policy": "post_embargo_80h"
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory LSSTCam IR1 search for gravitationally lensed binary neutron star kilonovae to enable JWST confirmation.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

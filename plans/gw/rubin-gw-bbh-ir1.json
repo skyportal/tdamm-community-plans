@@ -1,0 +1,266 @@
+{
+  "$schema": "../../schema/v1/core/plan.schema.json",
+  "schema_version": "1.0.0",
+  "plan_id": "rubin-gw-bbh-ir1",
+  "title": "Rubin Observatory IR1 Binary Black Hole Merger ToO Strategy",
+  "description": "Machine-readable encoding of the Rubin ToO 2026 Red Team Report Section 2.2 Binary Black Hole (BBH) merger strategy for IGWN IR1. Selects high-mass (M_chirp >= 22 M_sun), well-localized (full 90% area < 100 deg^2, >70% accessible) BBH mergers and executes 5 log-spaced epochs (Days 0, 3, 8, 10, 40) in gri (dark) or riz (bright) with 30 s exposures to discover AGN-disk flares and other EM counterparts.",
+  "version": "0.0.1",
+  "status": "review",
+  "mode": "production",
+  "dry_run": false,
+  "enabled": true,
+  "references": [
+    "Margutti et al. (2026), Envisioning the Vera C. Rubin Observatory LSST Target of Opportunity Program: Revised Strategy 2026, Section 2.2",
+    "rubin_scheduler.scheduler.example.too_surveys (BBH_case_A/B/C)"
+  ],
+  "contacts": [
+    {
+      "name": "Antonella Palmese",
+      "role": "BBH Science Case Lead",
+      "affiliation": "Carnegie Mellon University"
+    },
+    {
+      "name": "Michael Coughlin",
+      "role": "Campaign Coordinator",
+      "affiliation": "University of Minnesota"
+    }
+  ],
+  "trigger": {
+    "trigger_type": "gw",
+    "subclass": "bbh",
+    "alert_channels": [
+      "gcn_kafka",
+      "gracedb"
+    ],
+    "notice_stage": [
+      "initial",
+      "retraction_excluded"
+    ],
+    "active_season_constraint": "during_gw_run",
+    "criteria": {
+      "area_metric": "full_90",
+      "max_area_deg2": 100,
+      "min_observable_probability": 0.7,
+      "max_distance_mpc": null,
+      "max_far_hz": 1.6e-08,
+      "max_has_ns": 0.1,
+      "chirp_mass_solar": {
+        "min": 22.0,
+        "min_probability": 0.9
+      },
+      "require_grb": false,
+      "require_broker_match": false
+    },
+    "broker_filters": [
+      "boom:rubin-gw-agn-flare"
+    ]
+  },
+  "objectives": {
+    "science_case": "bbh_agn_flare",
+    "summary": "Execute 5 log-spaced 30 s gri/riz epochs (Days 0, 3, 8, 10, 40) over well-localized massive BBH mergers (<100 deg^2) in the LSST footprint to identify AGN-disk flares and distinguish them from nuclear SNe and TDEs.",
+    "phase_objectives": [
+      {
+        "phase": "search",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 24,
+        "results_within_hours": 48,
+        "notes": "Day 0 prompt baseline epoch to reject pre-existing AGN flares and capture fast day-timescale transients (~0.43 hr)."
+      },
+      {
+        "phase": "monitoring",
+        "min_facilities": 1,
+        "required_wavelengths": [
+          "optical"
+        ],
+        "observe_within_hours": 984,
+        "results_within_hours": 1008,
+        "notes": "Log-spaced follow-up epochs on Days 3, 8, 10, and 40 (~2.15 hr total per BBH)."
+      }
+    ]
+  },
+  "governance": {
+    "activation_mode": "automatic",
+    "advisory_body": "Rubin ToO Advisory Board",
+    "review_sla_hours": 24,
+    "communication_channels": [
+      "gcn_circular",
+      "tns_astronote",
+      "treasure_map"
+    ],
+    "notify_on_activation": true,
+    "notify_on_abort": true,
+    "escalation_rules": [
+      {
+        "condition": "event_retracted",
+        "action": "abort_immediately",
+        "notes": "Abort remaining BBH epochs immediately upon IGWN retraction."
+      },
+      {
+        "condition": "classification_changed",
+        "action": "auto_start_and_escalate",
+        "notes": "If a BBH changes classification to BNS/NSBH during Chilean night, begin automated NS strategy immediately and alert the Advisory Board."
+      },
+      {
+        "condition": "skymap_updated",
+        "action": "retile_next_epoch",
+        "notes": "Update scheduled pointings to revised skymap for the next epoch."
+      }
+    ],
+    "resource_budget": {
+      "expected_triggers_per_year": 2.0,
+      "hours_per_trigger": 2.15,
+      "annual_time_budget_hours": 4.3,
+      "evaluation_horizon_years": 2.0
+    },
+    "downscoping_options": [
+      {
+        "priority": 1,
+        "description": "Use two filters per epoch (gr in dark time, ri in bright time) instead of three (gri/riz).",
+        "science_impact": "Reduces color leverage for separating AGN flares from nuclear SNe and TDEs."
+      },
+      {
+        "priority": 2,
+        "description": "Raise the chirp mass threshold from M_chirp >= 22 M_sun to M_chirp >= 44 M_sun.",
+        "science_impact": "Focuses on the highest-mass hierarchical BBH mergers most likely to reside in AGN disks."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "key": "rubin-bbh-day0",
+      "title": "Rubin BBH Day 0 Baseline (gri dark / riz bright, 30 s)",
+      "phase": "search",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 BBH"
+      },
+      "start_minute": 60,
+      "end_minute": 1440,
+      "cadence": {
+        "epoch_offsets_hours": [
+          1
+        ]
+      },
+      "expected_turnaround_hours": 12,
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "BBH_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "r,z,i",
+        "bright_time_filters": "r,i,z",
+        "band_pick_rules": [
+          {
+            "band_start": "z",
+            "band_end": "g",
+            "max_distance_mpc": null,
+            "check_mounted": true,
+            "require_dark": true
+          }
+        ],
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          0
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    },
+    {
+      "key": "rubin-bbh-log-epochs",
+      "title": "Rubin BBH Log-Spaced Epochs Days 3, 8, 10, 40 (gri/riz, 30 s)",
+      "phase": "monitoring",
+      "request_kind": "observation_plan",
+      "facility": {
+        "facility_id": "rubin",
+        "instrument": "LSSTCam",
+        "wavelength_regime": "optical",
+        "program_hint": "Rubin ToO IR1 BBH"
+      },
+      "start_minute": 4320,
+      "end_minute": 60480,
+      "cadence": {
+        "epoch_offsets_hours": [
+          72,
+          192,
+          240,
+          960
+        ]
+      },
+      "expected_turnaround_hours": 24,
+      "start_after": "rubin-bbh-day0",
+      "auto_send": true,
+      "payload": {
+        "pointing_mode": "tiling",
+        "scheduler": "rubin_fbs",
+        "rubin_too_type": "BBH_case_A",
+        "flushtime_hours": 48,
+        "n_snaps": 1,
+        "n_visits": 1,
+        "filters": "r,z,i",
+        "bright_time_filters": "r,i,z",
+        "band_pick_rules": [
+          {
+            "band_start": "z",
+            "band_end": "g",
+            "max_distance_mpc": null,
+            "check_mounted": true,
+            "require_dark": true
+          }
+        ],
+        "exposure_time": 30,
+        "n_exposures_per_visit": 1,
+        "n_scans": 1,
+        "maximum_airmass": 2.0,
+        "integrated_probability": 90,
+        "dither": true,
+        "epoch_nights": [
+          3,
+          8,
+          10,
+          40
+        ],
+        "data_processing": {
+          "template_source": "rubin_or_decam",
+          "coadd_policy": "none"
+        }
+      }
+    }
+  ],
+  "attribution": {
+    "auto_publish": true,
+    "data_release_policy": "rubin_alerts_immediate_pixels_80h",
+    "proprietary_period_hours": 80,
+    "public_summary": "Rubin Observatory LSSTCam IR1 Binary Black Hole merger follow-up campaign searching for AGN-disk flares over Days 0, 3, 8, 10, and 40.",
+    "archive_targets": [
+      "Rubin Science Platform",
+      "Treasure Map",
+      "GCN"
+    ],
+    "require_doi_for_products": true,
+    "credit_roles": [
+      "strategy_design",
+      "trigger_advocate",
+      "facility_execution",
+      "broker_filtering",
+      "data_reduction_and_analysis",
+      "community_data_product_citation"
+    ]
+  }
+}

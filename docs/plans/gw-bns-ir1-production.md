@@ -3,7 +3,7 @@
 - **Plan ID:** `gw-bns-ir1-production` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `gw` · **Science Case:** `bns_kilonova`
 - **Data Release:** `quicklook_immediate_reduced_24h` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/gw-bns-ir1-production.json`](../../plans/gw-bns-ir1-production.json)
+- **Source JSON:** [`plans/gw/gw-bns-ir1-production.json`](../../plans/gw/gw-bns-ir1-production.json)
 
 Coordinated optical, near-infrared, spectroscopic, and X-ray observing plan for well-localized IGWN Interim Run 1 binary neutron star mergers. Enforces explicit per-phase facility quorum and result-turnaround constraints so rapid optical/NIR discoveries feed spectroscopic and X-ray characterization without redundant telescope triggers.
 

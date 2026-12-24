@@ -3,7 +3,7 @@
 - **Plan ID:** `tdamm-grb-ulgrb-multifacility` · **Version:** `0.0.1` · **Status:** `review` · **Mode:** `production` (dry-run: `False`)
 - **Trigger:** `grb` / `ultra_long_grb` · **Science Case:** `grb_ultra_long`
 - **Data Release:** `immediate_public` (proprietary period: `0 h`, auto-publish: `True`)
-- **Source JSON:** [`plans/tdamm-grb-ulgrb-multifacility.json`](../../plans/tdamm-grb-ulgrb-multifacility.json)
+- **Source JSON:** [`plans/grb/tdamm-grb-ulgrb-multifacility.json`](../../plans/grb/tdamm-grb-ulgrb-multifacility.json)
 
 Coordinated multi-wavelength observing plan for ultra-long (T90 > 500 s) and multiply-triggered GRBs combining Rubin ToO 2026 Section 4.5 (Table 10) optical localization with 4th TDAMM Workshop White Paper Section 6.1 rapid optical, spectroscopic, X-ray, and logarithmic radio follow-up.
 

@@ -19,7 +19,7 @@ from tdamm_community_plans.visualize import (
     render_trigger_decision_tree,
 )
 
-ALL_PLAN_PATHS = sorted(PLANS_DIR.glob("*.json"))
+ALL_PLAN_PATHS = sorted(PLANS_DIR.rglob("*.json"))
 
 
 @pytest.mark.parametrize("plan_path", ALL_PLAN_PATHS)
@@ -45,7 +45,7 @@ def test_plan_diagrams_render_clean_mermaid(plan_path: Path) -> None:
 
 
 def test_rubin_bns_tree_contains_all_tiers_and_escalations() -> None:
-    plan = json.loads((PLANS_DIR / "rubin-gw-bns-ir1.json").read_text(encoding="utf-8"))
+    plan = json.loads((PLANS_DIR / "gw" / "rubin-gw-bns-ir1.json").read_text(encoding="utf-8"))
     tree = render_trigger_decision_tree(plan)
     for expected in (
         "Gold BNS Localization",
@@ -88,21 +88,21 @@ def test_master_tree_and_html_dashboard_include_all_plans(tmp_path: Path) -> Non
 
 
 def test_committed_docs_plans_are_in_sync() -> None:
-    """Guard against plans/*.json changing without regenerating docs/plans/*.md."""
+    """Guard against plans/<topic>/*.json changing without regenerating docs/plans/*.md."""
     plans = [(p, json.loads(p.read_text(encoding="utf-8"))) for p in ALL_PLAN_PATHS]
 
     expected_index = render_index_markdown(plans)
     actual_index = (DOCS_PLANS_DIR / "README.md").read_text(encoding="utf-8")
     assert actual_index == expected_index, (
         "docs/plans/README.md is out of date; run: "
-        "tdamm-plans-visualize plans/*.json --out-dir docs/plans"
+        "tdamm-plans-visualize plans --out-dir docs/plans"
     )
 
     for path, plan in plans:
-        rel = f"plans/{path.name}"
+        rel = path.resolve().relative_to(PLANS_DIR.resolve().parent).as_posix()
         expected = render_plan_markdown(plan, source_relpath=rel)
         actual = (DOCS_PLANS_DIR / f"{plan['plan_id']}.md").read_text(encoding="utf-8")
         assert actual == expected, (
             f"docs/plans/{plan['plan_id']}.md is out of date; run: "
-            "tdamm-plans-visualize plans/*.json --out-dir docs/plans"
+            "tdamm-plans-visualize plans --out-dir docs/plans"
         )

@@ -442,6 +442,24 @@ def _validate_objectives(
             )
 
 
+def discover_plan_paths(paths: list[Path] | None = None) -> list[Path]:
+    """Expand file and directory paths into a sorted, deduplicated list of plan JSON files."""
+    inputs = paths if paths else [PLANS_ROOT]
+    found: list[Path] = []
+    seen: set[Path] = set()
+    for p in inputs:
+        if p.is_dir():
+            candidates = sorted(p.rglob("*.json"))
+        else:
+            candidates = [p]
+        for cand in candidates:
+            key = cand.resolve()
+            if key not in seen:
+                seen.add(key)
+                found.append(cand)
+    return found
+
+
 def validate_plan_file(path: Path, schema_root: Path = SCHEMA_ROOT) -> ValidationReport:
     plan = json.loads(path.read_text(encoding="utf-8"))
     return validate_plan(plan, schema_root=schema_root)
@@ -453,9 +471,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument(
         "plans",
-        nargs="+",
+        nargs="*",
         type=Path,
-        help="Path(s) to campaign plan JSON files.",
+        help="Path(s) to campaign plan JSON files or directories (default: plans/).",
     )
     parser.add_argument(
         "--schema-root",
@@ -464,9 +482,10 @@ def main(argv: list[str] | None = None) -> int:
         help="Override path to schema/v1 directory.",
     )
     args = parser.parse_args(argv)
+    plan_paths = discover_plan_paths(args.plans)
 
     had_error = False
-    for plan_path in args.plans:
+    for plan_path in plan_paths:
         report = validate_plan_file(plan_path, schema_root=args.schema_root)
         if report.ok:
             print(f"OK   {plan_path}")
