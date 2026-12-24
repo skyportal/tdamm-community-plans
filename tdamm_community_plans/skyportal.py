@@ -242,6 +242,7 @@ def compile_to_skyportal(
     filter_map = dict(broker_filter_map or {})
 
     raw_criteria = dict(trigger.get("criteria") or {})
+    tier_cfg: dict[str, Any] | None = None
     if tier_id is not None:
         tiers = {t["tier_id"]: t for t in (trigger.get("tiers") or [])}
         if tier_id not in tiers:
@@ -255,6 +256,16 @@ def compile_to_skyportal(
             raw_criteria["max_area_deg2"] = tier_cfg["max_area_deg2"]
         if "max_distance_mpc" in tier_cfg:
             raw_criteria["max_distance_mpc"] = tier_cfg["max_distance_mpc"]
+
+    gov = plan.get("governance") or {}
+    activation_mode = gov.get("activation_mode", "automatic")
+    tier_requires_board = bool(tier_cfg and tier_cfg.get("requires_advisory_board"))
+    if activation_mode == "notify_only":
+        decision_mode = "notify_only"
+    elif activation_mode == "advisory_board_vetted" or tier_requires_board:
+        decision_mode = "advisory"
+    else:
+        decision_mode = "execute"
 
     supported_keys = SKYPORTAL_CRITERIA_KEYS_BY_TRIGGER[trigger_type]
     unsupported_criteria = sorted(k for k in raw_criteria if k not in supported_keys)
@@ -339,7 +350,8 @@ def compile_to_skyportal(
             continue
 
         request_kind = step.get("request_kind", "observation_plan")
-        auto_send = bool(step.get("auto_send", False))
+        auto_send = False if tier_requires_board else bool(step.get("auto_send", False))
+        require_approval = bool(step.get("require_approval", False)) or tier_requires_board
         if (
             auto_send
             and not is_rehearsal_dry_run
@@ -382,7 +394,7 @@ def compile_to_skyportal(
             "end_minute": step["end_minute"],
             "payload": payload,
             "auto_send": auto_send,
-            "require_approval": bool(step.get("require_approval", False)),
+            "require_approval": require_approval,
             "check_observability": bool(step.get("check_observability", False)),
             "require_quality_check": bool(step.get("require_quality_check", False)),
             "accepted_quality": list(step.get("accepted_quality", ["pass"])),
@@ -418,6 +430,7 @@ def compile_to_skyportal(
         "enabled": bool(plan.get("enabled", True)),
         "trigger_type": trigger["trigger_type"],
         "mode": mode,
+        "decision_mode": decision_mode,
         "dry_run": dry_run,
         "auto_publish": bool((plan.get("attribution") or {}).get("auto_publish", False)),
         "criteria": criteria,

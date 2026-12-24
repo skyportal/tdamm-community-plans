@@ -17,7 +17,7 @@ flowchart TD
     no_too["No Campaign / No ToO"]
     gate -->|No| no_too
     gov_gate{"TDAMM Trigger Advocate Committee Approval (SLA ≤ 12h)?"}
-    gate -->|Yes| gov_gate
+    gate -->|Notify| gov_gate
     gov_reject["Declined by Advisory Committee"]
     gov_gate -->|Reject| gov_reject
     exec_plan["Activate Campaign (8 steps)"]

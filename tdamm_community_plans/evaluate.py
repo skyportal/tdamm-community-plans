@@ -41,8 +41,15 @@ class PlanEvaluation:
     title: str
     priority_rank: int
     matched: bool
+    outcome: str = ""  # "pass" | "notify" | "fail"
+    matched_tier_id: str | None = None
+    advisory_reason: str | None = None
     skipped_reason: str | None = None
     checks: list[GateCheck] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.outcome:
+            self.outcome = "pass" if self.matched else "fail"
 
     @property
     def failed_checks(self) -> list[GateCheck]:
@@ -54,6 +61,9 @@ class PlanEvaluation:
             "title": self.title,
             "priority_rank": self.priority_rank,
             "matched": self.matched,
+            "outcome": self.outcome,
+            "matched_tier_id": self.matched_tier_id,
+            "advisory_reason": self.advisory_reason,
             "skipped_reason": self.skipped_reason,
             "checks": [c.to_dict() for c in self.checks],
         }
@@ -67,6 +77,7 @@ class AlertEvaluationReport:
     trigger_type: str
     summary: str
     selected_plan_id: str | None
+    selected_outcome: str | None = None  # "pass" | "notify" | None
     evaluations: list[PlanEvaluation] = field(default_factory=list)
 
     def to_dict(self) -> dict[str, Any]:
@@ -75,26 +86,34 @@ class AlertEvaluationReport:
             "trigger_type": self.trigger_type,
             "summary": self.summary,
             "selected_plan_id": self.selected_plan_id,
+            "selected_outcome": self.selected_outcome,
             "evaluations": [e.to_dict() for e in self.evaluations],
         }
 
 
 @dataclass
 class NotificationSubscription:
-    """User subscription for pass, fail, or both trigger outcomes on a single plan."""
+    """User subscription for pass, notify (human decision), fail, or both trigger outcomes on a single plan."""
 
     subscriber: str
     plan_id: str
-    notify_on: str = "pass"  # "pass" | "fail" | "both"
+    notify_on: str = "pass"  # "pass" | "notify" | "fail" | "both"
     channels: list[str] = field(default_factory=lambda: ["skyportal_in_app"])
 
-    def matches(self, passed: bool) -> bool:
+    def matches(self, outcome_or_passed: str | bool) -> bool:
+        outcome = (
+            ("pass" if outcome_or_passed else "fail")
+            if isinstance(outcome_or_passed, bool)
+            else str(outcome_or_passed).lower()
+        )
         if self.notify_on == "both":
             return True
         if self.notify_on == "pass":
-            return passed
+            return outcome in ("pass", "notify")
+        if self.notify_on == "notify":
+            return outcome == "notify"
         if self.notify_on == "fail":
-            return not passed
+            return outcome == "fail"
         return False
 
 
@@ -105,7 +124,7 @@ class NotificationDispatch:
     subscriber: str
     plan_id: str
     alert_id: str
-    outcome: str  # "pass" | "fail"
+    outcome: str  # "pass" | "notify" | "fail"
     channels: list[str]
     message: str
 
@@ -131,14 +150,18 @@ def resolve_notification_dispatches(
         ev = eval_by_plan.get(sub.plan_id)
         if ev is None or ev.skipped_reason is not None:
             continue
-        if not sub.matches(ev.matched):
+        if not sub.matches(ev.outcome):
             continue
-        if ev.matched:
+        if ev.outcome == "pass":
             outcome = "pass"
             msg = (
                 f"[{report.alert_id}] PASSED {ev.plan_id} "
                 f"(all {len(ev.checks)} trigger gates satisfied)"
             )
+        elif ev.outcome == "notify":
+            outcome = "notify"
+            reason = ev.advisory_reason or "human decision requested"
+            msg = f"[{report.alert_id}] NOTIFY {ev.plan_id} — {reason}"
         else:
             outcome = "fail"
             reasons = "; ".join(f"{c.name}: {c.detail}" for c in ev.failed_checks)
@@ -160,12 +183,17 @@ def check_expected_outcome(
     alert: dict[str, Any],
     report: AlertEvaluationReport,
 ) -> list[str]:
-    """Verify a replay report matches expected_plan_id and optional expected_failed_gates."""
+    """Verify a replay report matches expected_plan_id, optional expected_outcome, and expected_failed_gates."""
     errors: list[str] = []
     if "expected_plan_id" in alert and report.selected_plan_id != alert["expected_plan_id"]:
         errors.append(
             f"{report.alert_id}: expected selected_plan_id={alert['expected_plan_id']!r}, "
             f"got {report.selected_plan_id!r}"
+        )
+    if "expected_outcome" in alert and report.selected_outcome != alert["expected_outcome"]:
+        errors.append(
+            f"{report.alert_id}: expected selected_outcome={alert['expected_outcome']!r}, "
+            f"got {report.selected_outcome!r}"
         )
     expected_gates = alert.get("expected_failed_gates")
     if isinstance(expected_gates, dict):
@@ -534,11 +562,49 @@ def evaluate_alert_against_plan(
             )
 
     matched = all(c.passed for c in checks)
+    matched_tier_id: str | None = None
+    matched_tier: dict[str, Any] | None = None
+    if matched and trigger.get("tiers"):
+        area_val = alert.get("area_deg2")
+        if area_val is None:
+            area_val = alert.get("observable_area_90_deg2") or alert.get("area_90_deg2")
+        dist_val = alert.get("distance_mpc")
+        for tier in trigger.get("tiers") or []:
+            if "min_area_deg2" in tier and (area_val is None or area_val <= tier["min_area_deg2"]):
+                continue
+            if "max_area_deg2" in tier and (area_val is None or area_val > tier["max_area_deg2"]):
+                continue
+            if "max_distance_mpc" in tier and (
+                dist_val is None or dist_val > tier["max_distance_mpc"]
+            ):
+                continue
+            matched_tier = tier
+            matched_tier_id = tier["tier_id"]
+            break
+
+    gov = plan.get("governance") or {}
+    act_mode = gov.get("activation_mode", "automatic")
+    advisory_body = gov.get("advisory_body") or "Advisory Board"
+    advisory_reason: str | None = None
+    if not matched:
+        outcome = "fail"
+    elif matched_tier is not None and matched_tier.get("requires_advisory_board"):
+        outcome = "notify"
+        advisory_reason = f"tier '{matched_tier_id}' requires {advisory_body} decision"
+    elif act_mode in {"advisory_board_vetted", "notify_only"}:
+        outcome = "notify"
+        advisory_reason = f"{act_mode} ({advisory_body} decision requested)"
+    else:
+        outcome = "pass"
+
     return PlanEvaluation(
         plan_id=plan["plan_id"],
         title=plan["title"],
         priority_rank=int(trigger.get("priority_rank", 99)),
         matched=matched,
+        outcome=outcome,
+        matched_tier_id=matched_tier_id,
+        advisory_reason=advisory_reason,
         checks=checks,
     )
 
@@ -558,6 +624,7 @@ def evaluate_alert(
     )
 
     claimed_plan_id: str | None = None
+    claimed_outcome: str | None = None
     claimed_exclusions: set[str] = set()
     evaluations: list[PlanEvaluation] = []
 
@@ -573,6 +640,7 @@ def evaluate_alert(
                     title=plan["title"],
                     priority_rank=int(plan["trigger"].get("priority_rank", 99)),
                     matched=False,
+                    outcome="fail",
                     skipped_reason=f"Superseded by higher-priority plan '{claimed_plan_id}'",
                 )
             )
@@ -582,6 +650,7 @@ def evaluate_alert(
         evaluations.append(ev)
         if ev.matched and claimed_plan_id is None:
             claimed_plan_id = pid
+            claimed_outcome = ev.outcome
             claimed_exclusions = plan_exclusions
 
     return AlertEvaluationReport(
@@ -589,17 +658,19 @@ def evaluate_alert(
         trigger_type=a_type,
         summary=str(alert.get("summary", "")),
         selected_plan_id=claimed_plan_id,
+        selected_outcome=claimed_outcome,
         evaluations=evaluations,
     )
 
 
 def format_report_text(report: AlertEvaluationReport) -> str:
     """Format an AlertEvaluationReport as a readable CLI audit trail."""
-    decision = (
-        f"TRIGGER -> {report.selected_plan_id}"
-        if report.selected_plan_id
-        else "NO TRIGGER (all candidate plans rejected)"
-    )
+    if report.selected_plan_id and report.selected_outcome == "notify":
+        decision = f"NOTIFY (human decision) -> {report.selected_plan_id}"
+    elif report.selected_plan_id:
+        decision = f"TRIGGER -> {report.selected_plan_id}"
+    else:
+        decision = "NO TRIGGER (all candidate plans rejected)"
     lines = [
         f"=== Alert: {report.alert_id} ({report.trigger_type}) ===",
     ]
@@ -610,8 +681,16 @@ def format_report_text(report: AlertEvaluationReport) -> str:
         if ev.skipped_reason:
             lines.append(f"  [SKIP] P{ev.priority_rank} {ev.plan_id}: {ev.skipped_reason}")
             continue
-        tag = "PASS" if ev.matched else "FAIL"
-        lines.append(f"  [{tag}] P{ev.priority_rank} {ev.plan_id}")
+        if ev.outcome == "notify":
+            tag = "NOTIFY"
+            suffix = f" ({ev.advisory_reason})" if ev.advisory_reason else ""
+        elif ev.outcome == "pass":
+            tag = "PASS"
+            suffix = ""
+        else:
+            tag = "FAIL"
+            suffix = ""
+        lines.append(f"  [{tag}] P{ev.priority_rank} {ev.plan_id}{suffix}")
         for chk in ev.checks:
             mark = "ok  " if chk.passed else "FAIL"
             lines.append(f"       - {mark} {chk.name}: {chk.detail}")

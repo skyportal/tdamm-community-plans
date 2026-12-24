@@ -9,8 +9,8 @@
   "properties": {
     "activation_mode": {
       "type": "string",
-      "enum": ["automatic", "advisory_board_vetted", "hybrid"],
-      "description": "Automatic (no human in the loop), advisory_board_vetted (requires explicit committee approval before execution), or hybrid (automated first epoch with board oversight of subsequent epochs/exceptions)."
+      "enum": ["automatic", "advisory_board_vetted", "hybrid", "notify_only"],
+      "description": "Automatic (no human in the loop), advisory_board_vetted (requires explicit committee approval before execution), hybrid (automated first epoch with board oversight of subsequent epochs/exceptions), or notify_only (evaluate criteria and notify humans/advisory board to decide without queuing telescope steps)."
     },
     "advisory_body": {
       "type": "string",
@@ -56,7 +56,7 @@
     "notification_subscriptions": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Opt-in per-plan trigger-evaluation notification policy allowing astronomers/advocates to subscribe to pass, fail, or both outcomes with gate-by-gate audit traces.",
+      "description": "Opt-in per-plan trigger-evaluation notification policy allowing astronomers/advocates to subscribe to pass, notify (human-decision), fail, or both/all outcomes with gate-by-gate audit traces.",
       "properties": {
         "allow_self_subscribe": {
           "type": "boolean",
@@ -67,16 +67,16 @@
           "type": "array",
           "minItems": 1,
           "uniqueItems": true,
-          "default": ["pass", "fail", "both"],
+          "default": ["pass", "notify", "fail", "both"],
           "description": "Subscription trigger modes offered to users for this plan.",
           "items": {
             "type": "string",
-            "enum": ["pass", "fail", "both"]
+            "enum": ["pass", "notify", "fail", "both"]
           }
         },
         "default_outcome": {
           "type": "string",
-          "enum": ["none", "pass", "fail", "both"],
+          "enum": ["none", "pass", "notify", "fail", "both"],
           "default": "pass",
           "description": "Default notification preference when a user subscribes without specifying an outcome filter."
         },

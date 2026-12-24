@@ -177,3 +177,97 @@ def test_retracted_neutrino_is_rejected() -> None:
     alert["retracted"] = True
     report = evaluate_alert(alert, ALL_PLANS)
     assert report.selected_plan_id is None
+
+
+def test_advisory_board_and_notify_only_outcomes() -> None:
+    """Advisory-board-vetted and notify_only plans emit outcome='notify' (human decision)."""
+    from copy import deepcopy
+
+    from tdamm_community_plans.skyportal import compile_to_skyportal
+    from tdamm_community_plans.validate import validate_plan
+    from tdamm_community_plans.visualize import render_plan_markdown
+
+    burst_plan = next(p for p in ALL_PLANS if p["plan_id"] == "rubin-gw-unidentified-burst")
+    gw_alert = {
+        "alert_id": "S260701burst",
+        "trigger_type": "gw",
+        "notice_stage": "initial",
+        "retracted": False,
+        "area_deg2": 45.0,
+        "observable_probability": 0.85,
+        "far_hz": 1e-10,
+        "expected_plan_id": "rubin-gw-unidentified-burst",
+        "expected_outcome": "notify",
+    }
+    report = evaluate_alert(gw_alert, [burst_plan])
+    assert report.selected_plan_id == "rubin-gw-unidentified-burst"
+    assert report.selected_outcome == "notify"
+    assert check_expected_outcome(gw_alert, report) == []
+    ev = report.evaluations[0]
+    assert ev.matched is True
+    assert ev.outcome == "notify"
+    assert ev.matched_tier_id == "gold"
+    assert "Rubin ToO Advisory Board" in (ev.advisory_reason or "")
+    rendered = format_report_text(report)
+    assert "NOTIFY (human decision) -> rubin-gw-unidentified-burst" in rendered
+    assert "[NOTIFY]" in rendered
+
+    # Subscription routing: notify, pass, and both receive 'notify'; fail does not
+    subs = [
+        NotificationSubscription("board@example.org", "rubin-gw-unidentified-burst", notify_on="notify"),
+        NotificationSubscription("pass@example.org", "rubin-gw-unidentified-burst", notify_on="pass"),
+        NotificationSubscription("fail@example.org", "rubin-gw-unidentified-burst", notify_on="fail"),
+        NotificationSubscription("both@example.org", "rubin-gw-unidentified-burst", notify_on="both"),
+    ]
+    dispatches = resolve_notification_dispatches(report, subs)
+    assert {d.subscriber for d in dispatches} == {
+        "board@example.org",
+        "pass@example.org",
+        "both@example.org",
+    }
+    assert all(d.outcome == "notify" and "NOTIFY rubin-gw-unidentified-burst" in d.message for d in dispatches)
+
+    # notify-only subscriber does NOT receive automatic 'pass' outcomes
+    ic_pass = json.loads((ALERTS_ROOT / "icecube-260708a.json").read_text(encoding="utf-8"))
+    rep_auto = evaluate_alert(ic_pass, ALL_PLANS)
+    assert rep_auto.selected_outcome == "pass"
+    notify_only_sub = [NotificationSubscription("board@example.org", "rubin-neutrino-standard", notify_on="notify")]
+    assert resolve_notification_dispatches(rep_auto, notify_only_sub) == []
+
+    # Step-less notify_only plan validates, evaluates to 'notify', compiles with decision_mode='notify_only', and renders
+    notify_plan = deepcopy(burst_plan)
+    notify_plan["plan_id"] = "rubin-gw-burst-advisory-notify"
+    notify_plan["governance"]["activation_mode"] = "notify_only"
+    notify_plan["steps"] = []
+    notify_plan["trigger"].pop("tiers", None)
+    notify_plan["objectives"]["phase_objectives"] = [
+        {
+            "phase": "search",
+            "min_facilities": 1,
+            "required_wavelengths": ["optical"],
+            "observe_within_hours": 24,
+            "results_within_hours": 36,
+        }
+    ]
+    vrep = validate_plan(notify_plan)
+    assert vrep.ok, vrep.errors
+    rep_notify = evaluate_alert(gw_alert, [notify_plan])
+    assert rep_notify.selected_plan_id == "rubin-gw-burst-advisory-notify"
+    assert rep_notify.selected_outcome == "notify"
+    compiled_notify = compile_to_skyportal(notify_plan, group_id=1)
+    assert compiled_notify["decision_mode"] == "notify_only"
+    assert compiled_notify["steps"] == []
+    assert "Human Decision Only" in render_plan_markdown(notify_plan)
+
+    # Advisory tier (very_large) compiles to SkyPortal with decision_mode='advisory'
+    bns_plan = next(p for p in ALL_PLANS if p["plan_id"] == "rubin-gw-bns-ir1")
+    compiled_vl = compile_to_skyportal(
+        bns_plan,
+        group_id=1,
+        allocation_map={"rubin": 10},
+        broker_filter_map={"boom:rubin-gw-kilonova": 5},
+        tier_id="very_large",
+        strict=False,
+    )
+    assert compiled_vl["decision_mode"] == "advisory"
+    assert all(s["require_approval"] is True and s["auto_send"] is False for s in compiled_vl["steps"])

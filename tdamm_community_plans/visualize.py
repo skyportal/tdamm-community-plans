@@ -329,11 +329,17 @@ def render_trigger_decision_tree(plan: dict[str, Any]) -> str:
                 lines.append(f'    tier_eval -->|"{_esc(bound_lbl)}"| {tnode}')
                 lines.append(f"    style {tnode} fill:#dcfce7,stroke:#16a34a,color:#1f2937")
     else:
-        if act_mode == "advisory_board_vetted":
+        if act_mode == "notify_only":
+            lines.append(
+                f'    exec_plan["Notify {_esc(body)}{sla_str}<br/>Human Decision Only (No Auto-Execution)"]'
+            )
+            lines.append("    gate -->|Notify| exec_plan")
+            lines.append("    style exec_plan fill:#fef3c7,stroke:#d97706,color:#1f2937")
+        elif act_mode == "advisory_board_vetted":
             lines.append(
                 f'    gov_gate{{"{_esc(body)} Approval{sla_str}?"}}'
             )
-            lines.append("    gate -->|Yes| gov_gate")
+            lines.append("    gate -->|Notify| gov_gate")
             lines.append('    gov_reject["Declined by Advisory Committee"]')
             lines.append("    gov_gate -->|Reject| gov_reject")
             lines.append(
@@ -341,6 +347,7 @@ def render_trigger_decision_tree(plan: dict[str, Any]) -> str:
             )
             lines.append("    gov_gate -->|Approve| exec_plan")
             lines.append("    style gov_gate fill:#fef3c7,stroke:#d97706,color:#1f2937")
+            lines.append("    style exec_plan fill:#dcfce7,stroke:#16a34a,color:#1f2937")
         else:
             lbl = (
                 f"Auto-Activate ({len(plan['steps'])} steps)"
@@ -349,7 +356,7 @@ def render_trigger_decision_tree(plan: dict[str, Any]) -> str:
             )
             lines.append(f'    exec_plan["{lbl}"]')
             lines.append("    gate -->|Yes| exec_plan")
-        lines.append("    style exec_plan fill:#dcfce7,stroke:#16a34a,color:#1f2937")
+            lines.append("    style exec_plan fill:#dcfce7,stroke:#16a34a,color:#1f2937")
 
     # Add dynamic escalation rules branch if defined.
     escalations = gov.get("escalation_rules") or []
@@ -824,16 +831,20 @@ def render_html_dashboard(
           </tr>`).join("");
         const replayCards = (DATA.alert_replays || []).map(r => {{
           const decBadge = r.selected_plan_id
-            ? `<span class="badge prod">TRIGGER → ${{escHtml(r.selected_plan_id)}}</span>`
+            ? r.selected_outcome === "notify"
+              ? `<span class="badge rehearsal">NOTIFY → ${{escHtml(r.selected_plan_id)}}</span>`
+              : `<span class="badge prod">TRIGGER → ${{escHtml(r.selected_plan_id)}}</span>`
             : `<span class="badge rehearsal">NO TRIGGER</span>`;
           const evalRows = (r.evaluations || []).map(ev => {{
             if (ev.skipped_reason) {{
               return `<li><code>P${{ev.priority_rank}} ${{escHtml(ev.plan_id)}}</code>: <em>${{escHtml(ev.skipped_reason)}}</em></li>`;
             }}
             const failed = (ev.checks || []).filter(c => !c.passed);
-            const detail = ev.matched
-              ? `<strong style="color:#166534">PASS</strong> (all ${{(ev.checks || []).length}} gates passed)`
-              : `<strong style="color:#b91c1c">FAIL</strong> — ${{failed.map(c => `${{escHtml(c.name)}}: ${{escHtml(c.detail)}}`).join("; ")}}`;
+            const detail = ev.outcome === "notify"
+              ? `<strong style="color:#b45309">NOTIFY</strong> — ${{escHtml(ev.advisory_reason || "human decision requested")}}`
+              : ev.matched
+                ? `<strong style="color:#166534">PASS</strong> (all ${{(ev.checks || []).length}} gates passed)`
+                : `<strong style="color:#b91c1c">FAIL</strong> — ${{failed.map(c => `${{escHtml(c.name)}}: ${{escHtml(c.detail)}}`).join("; ")}}`;
             return `<li><code>P${{ev.priority_rank}} ${{escHtml(ev.plan_id)}}</code>: ${{detail}}</li>`;
           }}).join("");
           return `

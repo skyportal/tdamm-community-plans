@@ -106,9 +106,9 @@
     },
     "steps": {
       "type": "array",
-      "minItems": 1,
+      "minItems": 0,
       "maxItems": 30,
-      "description": "Ordered list of coordinated facility steps. Dependencies (start_after, fallback_for, cancel_if_observed, simultaneous_with) must reference earlier steps.",
+      "description": "Ordered list of coordinated facility steps (may be empty only when governance.activation_mode is 'notify_only'). Dependencies (start_after, fallback_for, cancel_if_observed, simultaneous_with) must reference earlier steps.",
       "items": {
         "$ref": "step.schema.json"
       }
@@ -136,6 +136,22 @@
             "properties": { "auto_publish": { "const": false } }
           }
         }
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "required": ["governance"],
+          "properties": {
+            "governance": {
+              "required": ["activation_mode"],
+              "properties": { "activation_mode": { "const": "notify_only" } }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": { "steps": { "minItems": 1 } }
       }
     }
   ]

@@ -406,6 +406,12 @@ def _validate_objectives(
                 f"{label}: observe_within_hours ({obs_hours}) cannot exceed results_within_hours ({res_hours})"
             )
 
+        if (
+            (plan.get("governance") or {}).get("activation_mode") == "notify_only"
+            and not plan.get("steps")
+        ):
+            continue
+
         phase_steps = [
             s
             for s in steps_by_phase.get(phase, [])
