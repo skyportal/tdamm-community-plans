@@ -27,6 +27,9 @@ SKYPORTAL_GW_CRITERIA_KEYS = frozenset(
         "max_nsbh_prob",
         "min_galactic_latitude_deg",
         "chirp_mass_solar",
+        "alert_group",
+        "alert_search",
+        "min_instruments",
         "require_grb",
         "require_broker_match",
         "require_confirmed_counterpart",
@@ -288,12 +291,19 @@ def compile_to_skyportal(
         ]
         if stages:
             criteria["notice_stage"] = stages
-        # If the plan uses max_has_ns (e.g. BBH) or SSM/MassGap cuts without min_has_ns,
-        # explicitly set min_has_ns=None so SkyPortal does not apply its default BNS cut.
+        # If the plan uses max_has_ns (e.g. BBH), Burst-only alert_group, or SSM/MassGap
+        # cuts without min_has_ns, explicitly set min_has_ns=None so SkyPortal does not
+        # apply its default BNS cut.
         if "min_has_ns" not in criteria and any(
-            k in criteria for k in ("max_has_ns", "min_has_ssm", "min_has_mass_gap")
+            k in criteria
+            for k in ("max_has_ns", "min_has_ssm", "min_has_mass_gap", "alert_group")
         ):
             criteria["min_has_ns"] = None
+        if (
+            "max_distance_mpc" not in criteria
+            and criteria.get("alert_group") == ["Burst"]
+        ):
+            criteria["max_distance_mpc"] = None
     elif trigger_type == "neutrino":
         if trigger.get("alert_streams"):
             criteria["alert_streams"] = list(trigger["alert_streams"])

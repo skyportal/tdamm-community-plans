@@ -289,6 +289,26 @@
           "default": false,
           "description": "Wait for a cross-matched optical/IR alert-broker candidate before creating the campaign."
         },
+        "alert_group": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["CBC", "Burst"]
+          },
+          "uniqueItems": true,
+          "description": "Allowed LVK gravitational-wave alert groups (e.g. ['Burst'] for unmodeled GW bursts, ['CBC'] for compact binary coalescences)."
+        },
+        "alert_search": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "Allowed LVK search pipelines/sub-searches (e.g. ['AllSky'] to exclude cWB-BBH burst searches)."
+        },
+        "min_instruments": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Minimum number of participating GW detectors (e.g. 2 for multi-detector burst signals)."
+        },
         "require_confirmed_counterpart": {
           "type": "boolean",
           "default": false,
